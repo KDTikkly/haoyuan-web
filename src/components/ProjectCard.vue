@@ -1,137 +1,111 @@
 <template>
   <!--
-    ProjectCard.vue — 孟菲斯极简卡片
-    核心视觉：黑色粗描边 + Hard offset shadow（硬偏移阴影）
-    Hover 状态：阴影收缩（物理按下感） + SVG 角括号线绘动画
+    ProjectCard.vue — 暖中性毛玻璃项目卡片
+    核心视觉：glass-card (rounded-2xl + blur(16px)) + 克制赤陶橙高亮 + 轻浮 hover
   -->
   <article
     ref="cardRef"
-    class="
-      group relative cursor-pointer select-none
-      bg-warm-beige
-      border-[3px] border-ink
-      transition-[transform,box-shadow] duration-150 ease-out
-      shadow-hard
-      hover:shadow-hard-sm
-      hover:translate-x-[3px] hover:translate-y-[3px]
-      active:shadow-none active:translate-x-[5px] active:translate-y-[5px]
-    "
+    class="glass-card group relative cursor-pointer select-none overflow-hidden rounded-2xl"
     @click="$emit('open', project)"
     @mouseenter="onEnter"
     @mouseleave="onLeave"
   >
     <!-- ── 封面区 ─────────────────────────────────────────────────── -->
-    <div class="relative aspect-[16/9] overflow-hidden border-b-[3px] border-ink">
-      <!-- cover → gallery fallback → Memphis 色块兜底 -->
+    <div class="relative aspect-[16/9] overflow-hidden border-b" style="border-color: var(--border-glass);">
+      <!-- cover → gallery fallback → 柔和色块兜底 -->
       <img
         v-if="!bothFailed"
         :src="coverSrc"
         :alt="project.title"
-        class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+        class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
         @error="onCoverError"
       />
-      <!-- 最终兜底：Memphis 色块 -->
       <div
         v-else
-        class="w-full h-full flex items-center justify-center border-b-[3px] border-ink"
-        :style="{ background: accentColor }"
+        class="w-full h-full flex items-center justify-center"
+        :style="{ background: 'var(--accent-soft)' }"
       >
-        <span class="font-mono text-xs font-bold text-ink/60 uppercase tracking-widest">
+        <span class="font-mono text-xs font-bold uppercase tracking-widest" style="color: var(--accent);">
           {{ project.tags[0] ?? 'PROJECT' }}
         </span>
       </div>
 
-      <!-- Featured badge -->
+      <!-- Featured status pill -->
       <span
         v-if="project.featured"
-        class="
-          absolute top-3 left-3
-          px-2 py-0.5
-          font-mono text-[11px] font-bold tracking-widest uppercase
-          border-2 border-ink
-          bg-memphis-yellow text-ink
-        "
-      >★ FEATURED</span>
+        class="glass-pill active absolute top-3 left-3 px-2.5 py-0.5 font-mono text-[11px] font-semibold tracking-wider uppercase"
+      >
+        <span class="w-1.5 h-1.5 rounded-full" style="background: var(--accent);"></span>
+        FEATURED
+      </span>
 
-      <!-- 右上角 accent 色块装饰 -->
-      <div
-        class="absolute top-0 right-0 w-8 h-8 border-b-[3px] border-l-[3px] border-ink"
-        :style="{ backgroundColor: accentColor }"
-      />
+      <!-- Optional location badge -->
+      <span
+        v-if="project.location?.name"
+        class="glass-pill absolute bottom-3 right-3 px-2.5 py-0.5 font-mono text-[10px] tracking-wide"
+      >
+        {{ project.location.name }}
+      </span>
     </div>
 
     <!-- ── 卡片主体 ────────────────────────────────────────────────── -->
     <div class="p-5">
       <!-- Tags -->
-      <div class="flex flex-wrap gap-2 mb-3">
+      <div class="flex flex-wrap gap-1.5 mb-3">
         <span
           v-for="tag in project.tags"
           :key="tag"
-          class="
-            inline-flex items-center
-            px-2.5 py-0.5
-            font-mono text-[11px] font-bold tracking-wide
-            border-2 border-ink
-          "
-          :style="{ backgroundColor: tagColor(tag) }"
+          class="glass-pill px-2.5 py-0.5 font-mono text-[11px] font-medium tracking-wide"
         >{{ tag }}</span>
       </div>
 
       <!-- 标题 / 副标题 -->
-      <h3 class="font-display font-extrabold text-lg leading-tight text-ink mb-1 line-clamp-2">
+      <h3 class="font-display font-bold text-lg leading-snug mb-1 line-clamp-2 transition-colors group-hover:text-accent" style="color: var(--text-primary);">
         {{ project.title }}
       </h3>
-      <p class="font-mono text-xs text-ink/60 mb-3 tracking-wide">
+      <p class="font-mono text-xs mb-3 tracking-wide" style="color: var(--text-muted);">
         {{ project.subtitle }}
       </p>
 
       <!-- 描述 -->
-      <p class="text-sm text-ink/70 leading-relaxed line-clamp-3 mb-5">
+      <p class="text-sm leading-relaxed line-clamp-3 mb-5" style="color: var(--text-secondary);">
         {{ project.description }}
       </p>
 
       <!-- Footer -->
-      <div class="flex items-center justify-between border-t-2 border-ink pt-3">
-        <span class="font-mono text-xs text-ink/50">{{ project.date }}</span>
+      <div class="flex items-center justify-between border-t pt-3" style="border-color: var(--border-glass);">
+        <span class="font-mono text-xs tabular-nums" style="color: var(--text-muted);">{{ project.date }}</span>
 
-        <!-- 箭头按钮 — 有独立的硬阴影 -->
         <span
-          class="
-            w-8 h-8 flex items-center justify-center
-            border-2 border-ink font-bold text-sm
-            shadow-[2px_2px_0_0_#1A1A1A]
-            transition-[transform,box-shadow] duration-150
-            group-hover:shadow-none group-hover:translate-x-[2px] group-hover:translate-y-[2px]
-          "
-          :style="{ backgroundColor: accentColor }"
+          class="w-8 h-8 rounded-xl flex items-center justify-center font-bold text-sm transition-all duration-200
+                 group-hover:translate-x-0.5"
+          style="background: var(--accent-soft); color: var(--accent); border: 1px solid var(--border-glass);"
         >→</span>
       </div>
     </div>
 
-    <!-- ── SVG hover 角括号装饰（GSAP 线绘动画） ────────────────────── -->
+    <!-- ── SVG hover 角括号装饰（保留 ref 兼容 GSAP 逻辑） ──────────────── -->
     <svg
       ref="svgDecor"
       class="pointer-events-none absolute inset-0 w-full h-full opacity-0 overflow-visible"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <!-- 左上角括号 -->
       <polyline
         ref="lineTL"
-        points="0,28 0,0 28,0"
-        stroke="#1A1A1A"
-        stroke-width="3"
+        points="0,24 0,0 24,0"
+        stroke="var(--accent)"
+        stroke-width="2"
         fill="none"
-        stroke-linecap="square"
+        stroke-linecap="round"
       />
-      <!-- 右下角括号 -->
       <polyline
         ref="lineBR"
-        :points="`${W},${H - 28} ${W},${H} ${W - 28},${H}`"
-        stroke="#1A1A1A"
-        stroke-width="3"
+        :points="`${W},${H - 24} ${W},${H} ${W - 24},${H}`"
+        stroke="var(--accent)"
+        stroke-width="2"
         fill="none"
-        stroke-linecap="square"
+        stroke-linecap="round"
       />
     </svg>
   </article>

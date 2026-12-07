@@ -18,17 +18,14 @@
       </div>
 
       <!-- ════════════════════════════════════════════
-           实时数据看板（4 个可交互 Brutalist 统计卡片）
+           实时数据看板（4 个可交互 Glass 统计卡片）
       ════════════════════════════════════════════ -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         <div
           v-for="(stat, idx) in statsDisplay"
           :key="stat.labelEn"
-          class="border-[3px] border-ink p-5 bg-warm-white shadow-[6px_6px_0_0_#1A1A1A]
-                 flex flex-col gap-1.5 relative overflow-hidden group cursor-pointer select-none
-                 transition-[transform,box-shadow] duration-150
-                 hover:shadow-[8px_8px_0_0_#1A1A1A] hover:-translate-y-[4px]"
-          :class="{ 'shadow-[2px_2px_0_0_#1A1A1A] translate-x-[4px] translate-y-[4px]': activeStatIdx === idx }"
+          class="glass-card rounded-2xl p-5 flex flex-col gap-1.5 relative overflow-hidden group cursor-pointer select-none"
+          :style="activeStatIdx === idx ? { borderColor: 'var(--accent)' } : {}"
           @click.stop="toggleStat(idx)"
           role="button"
           :aria-expanded="activeStatIdx === idx"
@@ -36,95 +33,65 @@
           <!-- 顶部色块装饰 -->
           <span
             class="absolute top-0 left-0 w-full transition-all duration-300"
-            :class="activeStatIdx === idx ? 'h-[6px]' : 'h-[3px] group-hover:h-[5px]'"
+            :class="activeStatIdx === idx ? 'h-[3px]' : 'h-[2px] opacity-60 group-hover:opacity-100'"
             :style="{ background: stat.color }"
             aria-hidden="true"
           ></span>
 
           <!-- 标签行 + 数据来源 badge -->
-          <div class="flex items-center justify-between pt-1.5">
-            <span class="font-mono text-[9px] text-ink/40 uppercase tracking-wider">
+          <div class="flex items-center justify-between pt-1">
+            <span class="font-mono text-[10px] uppercase tracking-wider" style="color: var(--text-muted);">
               {{ locale === 'en' ? stat.labelEn : stat.label }}
             </span>
             <span
-              class="font-mono text-[7px] font-bold px-1 py-0.5 border border-ink/20"
-              :style="{ background: stat.color + '28', color: stat.color }"
+              class="font-mono text-[9px] font-semibold px-2 py-0.5 rounded-full"
+              :style="{ background: stat.color + '20', color: stat.color }"
             >{{ stat.source }}</span>
           </div>
 
-          <!-- 几何形状背景锚点（视觉中心装饰） -->
-          <span
-            class="absolute bottom-3 right-3 opacity-10 pointer-events-none"
-            aria-hidden="true"
-          >
-            <svg v-if="idx % 3 === 0" width="56" height="56" viewBox="0 0 56 56">
-              <circle cx="28" cy="28" r="24" :fill="stat.color" stroke="#1A1A1A" stroke-width="3"/>
-            </svg>
-            <svg v-else-if="idx % 3 === 1" width="56" height="56" viewBox="0 0 56 56">
-              <rect x="4" y="4" width="48" height="48" :fill="stat.color" stroke="#1A1A1A" stroke-width="3"/>
-            </svg>
-            <svg v-else width="56" height="56" viewBox="0 0 56 56">
-              <polygon points="28,4 52,52 4,52" :fill="stat.color" stroke="#1A1A1A" stroke-width="3"/>
-            </svg>
-          </span>
-
           <!-- 加载骨架 -->
           <div v-if="stat.loading" class="flex items-end gap-1 h-12">
-            <span class="font-display font-extrabold text-4xl animate-pulse bg-ink/10 rounded w-20 h-10 inline-block"></span>
+            <span class="font-display font-extrabold text-4xl animate-pulse bg-ink/10 rounded-xl w-20 h-10 inline-block"></span>
           </div>
 
           <!-- CountUp 数值 + 趋势箭头 -->
-          <div v-else class="flex items-end gap-2 leading-none">
+          <div v-else class="flex items-end gap-2 leading-none py-1">
             <span
               :ref="(el) => setStatRef(idx, el)"
-              class="font-display font-extrabold text-4xl leading-none tabular-nums"
+              class="font-display font-extrabold text-3xl sm:text-4xl leading-none tabular-nums"
               :style="{ color: stat.color }"
             >{{ stat.value }}</span>
             <span
               v-if="stat.trend"
-              class="font-mono text-xs font-bold mb-0.5 opacity-70"
+              class="font-mono text-xs font-bold mb-0.5 opacity-80 tabular-nums"
               :style="{ color: stat.color }"
             >{{ stat.trend }}</span>
           </div>
 
           <!-- 描述 + 展开图标 -->
           <div class="flex items-center justify-between">
-            <span class="font-mono text-[8.5px] text-ink/35 uppercase tracking-widest leading-tight">
+            <span class="font-mono text-[10px] uppercase tracking-wider leading-tight" style="color: var(--text-secondary);">
               {{ locale === 'en' ? stat.descEn : stat.desc }}
             </span>
-            <!-- 展开箭头 -->
             <span
-              class="font-mono text-[11px] font-black border-[3px] border-ink w-4 h-4 flex items-center justify-center
+              class="font-mono text-[11px] font-bold rounded-full w-5 h-5 flex items-center justify-center
                      transition-transform duration-300 flex-shrink-0"
-              :style="{ borderColor: stat.color, color: stat.color, transform: activeStatIdx === idx ? 'rotate(180deg)' : 'rotate(0deg)' }"
+              :style="{ background: stat.color + '18', color: stat.color, transform: activeStatIdx === idx ? 'rotate(180deg)' : 'rotate(0deg)' }"
               aria-hidden="true"
             >↓</span>
           </div>
-
-          <!-- 底部装饰线（hover 展开） -->
-          <span
-            class="absolute bottom-0 left-0 h-[2px] transition-all duration-300"
-            :class="activeStatIdx === idx ? 'w-full' : 'w-0 group-hover:w-full'"
-            :style="{ background: stat.color }"
-            aria-hidden="true"
-          ></span>
         </div>
       </div>
 
       <!-- ════════════════════════════════════════════
            一级功能入口：VIEW FULL LIBRARY
-           位于 Stats 卡片下方、两个 Section 上方
       ════════════════════════════════════════════ -->
       <div class="mb-8 relative">
         <button
-          class="full-library-btn w-full flex items-center justify-center gap-3
-                 border-[3px] border-ink bg-memphis-yellow text-ink
-                 font-mono font-black uppercase tracking-widest
-                 shadow-[6px_6px_0_0_#1A1A1A]
-                 hover:shadow-[8px_8px_0_0_#1A1A1A] hover:-translate-y-[2px]
-                 active:shadow-[2px_2px_0_0_#1A1A1A] active:translate-y-[2px]
-                 transition-all duration-150 select-none
-                 py-4 px-6 relative overflow-hidden"
+          class="glass-card w-full flex items-center justify-center gap-3 rounded-2xl
+                 font-mono font-bold uppercase tracking-widest
+                 py-4 px-6 relative overflow-hidden select-none"
+          style="background: var(--accent-soft); border-color: var(--accent); color: var(--accent);"
           @click="showLibraryPortal = true"
           :aria-label="locale === 'en' ? 'View full game library' : '展示全部游戏库'"
         >

@@ -2,183 +2,280 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ════════════════════════════════════════════
+   Design Tokens — Warm Neutral + Terracotta + AI Glassmorphism
+   Light: #FAF9F6 / rgba(255,255,255,0.72) / #18181B
+   Dark : #141413 / rgba(28,28,26,0.68)   / #F4F4F0
+════════════════════════════════════════════ */
+:root {
+  --bg-canvas: #FAF9F6;
+  --bg-glass: rgba(255, 255, 255, 0.72);
+  --bg-glass-strong: rgba(255, 255, 255, 0.84);
+  --border-glass: rgba(24, 24, 27, 0.08);
+  --border-glass-hover: rgba(217, 119, 87, 0.38);
+  --text-primary: #18181B;
+  --text-secondary: #52525B;
+  --text-muted: #71717A;
+  --accent: #D97757;
+  --accent-soft: rgba(217, 119, 87, 0.16);
+  --status-green: #10B981;
+  --shadow-glass: 0 4px 20px -2px rgba(24, 24, 27, 0.06), 0 1px 3px rgba(24, 24, 27, 0.04);
+  --shadow-glass-hover: 0 12px 28px -4px rgba(24, 24, 27, 0.10), 0 4px 12px -2px rgba(217, 119, 87, 0.12);
+}
+
+:root.dark {
+  --bg-canvas: #141413;
+  --bg-glass: rgba(28, 28, 26, 0.68);
+  --bg-glass-strong: rgba(28, 28, 26, 0.84);
+  --border-glass: rgba(255, 255, 255, 0.10);
+  --border-glass-hover: rgba(217, 119, 87, 0.48);
+  --text-primary: #F4F4F0;
+  --text-secondary: #A8A29E;
+  --text-muted: #78716C;
+  --accent: #D97757;
+  --accent-soft: rgba(217, 119, 87, 0.16);
+  --status-green: #10B981;
+  --shadow-glass: 0 4px 24px -2px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-glass-hover: 0 14px 32px -4px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
 /* ── Global base ── */
 *, *::before, *::after { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
 
 body {
-  @apply bg-warm-white text-ink font-sans antialiased;
+  @apply font-sans antialiased;
   min-height: 100vh;
-  /* HCI v7.9：全局基础 15px + 1.65 行高，确保中文可读性 */
+  overflow-x: clip;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
   font-size: 15px;
   line-height: 1.65;
-  color: #1A1A1A;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Dark mode compatibility overrides for legacy Tailwind utilities */
+:root.dark .text-ink { color: var(--text-primary); }
+:root.dark .text-ink\/80 { color: rgba(244, 244, 240, 0.85); }
+:root.dark .text-ink\/70 { color: rgba(244, 244, 240, 0.74); }
+:root.dark .text-ink\/60 { color: rgba(244, 244, 240, 0.64); }
+:root.dark .text-ink\/50 { color: rgba(244, 244, 240, 0.54); }
+:root.dark .text-ink\/40 { color: rgba(244, 244, 240, 0.44); }
+:root.dark .bg-warm-white { background-color: #1C1C1A; }
+:root.dark .bg-warm-beige { background-color: #222220; }
+:root.dark .border-ink { border-color: rgba(255, 255, 255, 0.14); }
+
+/* ════════════════════════════════════════════
+   Glassmorphism Utility Classes
+════════════════════════════════════════════ */
+
+/* 顶部导航栏 / 浮层（20px 强毛玻璃） */
+.glass-surface {
+  background: var(--bg-glass-strong);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-glass);
+}
+
+/* 内容卡片（16px 毛玻璃 + 圆角 16px + 克制悬浮反馈） */
+.glass-card {
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid var(--border-glass);
+  border-radius: 1rem; /* rounded-2xl */
+  box-shadow: var(--shadow-glass);
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.glass-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-glass-hover);
+  box-shadow: var(--shadow-glass-hover);
+}
+
+/* 状态徽章与筛选胶囊（rounded-full + 毛玻璃） */
+.glass-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 9999px;
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid var(--border-glass);
+  color: var(--text-primary);
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.glass-pill:hover {
+  border-color: var(--border-glass-hover);
+  transform: translateY(-1px);
+}
+
+.glass-pill.active,
+.glass-pill--active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* 等宽数字对齐（统计数值 / 年份 / Steam 数据） */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 /* ════════════════════════════════════════════
-   HCI Typography System v7.9
-   Display / Card / Body-ZH / Body-EN / Tag 统一规范
-   对比度：主文 #000/#1A1A1A > 12:1，次要信息 #333 > 7:1
+   HCI Typography System
 ════════════════════════════════════════════ */
 
-/* Display 大标题：视觉冲击力 */
 .type-display {
   @apply font-display font-black tracking-tight;
-  font-size: clamp(2.25rem, 5vw, 3rem);   /* 响应式 36px→48px */
+  font-size: clamp(2.25rem, 5vw, 3rem);
   line-height: 1.1;
 }
 
-/* 卡片标题：紧凑字间距，清晰层级 */
 .type-card-title {
   @apply font-display font-extrabold text-xl tracking-tight leading-tight;
 }
 
-/* 中文正文：1.6 行高，防止文字堆叠 */
 .type-body-zh {
   font-size: 15px;
   line-height: 1.65;
-  @apply font-sans text-ink/80;
+  color: var(--text-secondary);
 }
 
-/* 技术标签 */
 .type-tag {
   @apply font-mono uppercase tracking-wider;
   font-size: 12px;
   line-height: 1.4;
 }
 
-/* 移动端标题缩减 20% */
 @media (max-width: 640px) {
   h1.font-display { font-size: clamp(1.75rem, 8vw, 2.5rem) !important; }
   h2.font-display { font-size: clamp(1.25rem, 5vw, 1.75rem) !important; }
 }
 
-/* ════════════════════════════════════════════
-   HCI v7.9 全站字体层级规范（追加）
-   确保 Brutalist 风格下中英双端极致可读性
-════════════════════════════════════════════ */
-
-/* 英文等宽正文：JetBrains Mono 14px，轻量行高 */
 .type-body-en {
   font-family: 'JetBrains Mono', monospace;
   font-size: 14px;
   line-height: 1.6;
-  color: #1A1A1A;  /* 最高对比度 */
+  color: var(--text-primary);
 }
 
-/* 次要/辅助信息：#333，对比度 > 7:1 */
 .type-secondary {
-  color: #333333;
+  color: var(--text-secondary);
   font-size: 13px;
   line-height: 1.5;
 }
 
-/* ── 全局 p 段落兜底：中文内容行高保障 ── */
-p {
-  line-height: 1.65;
-}
+p { line-height: 1.65; }
+.font-mono { line-height: 1.5; }
 
-/* ── font-mono 基础规范：不强制字号，保留 Tailwind 工具类优先级 ── */
-/* 注意：不在此设置 font-size，避免覆盖 text-[9px] 等 Tailwind 工具类 */
-.font-mono {
-  line-height: 1.5;
-}
-
-/* ── 重要说明文本（卡片内正文描述等）── */
 .prose-zh {
   font-size: 15px;
   line-height: 1.7;
-  color: #1A1A1A;
+  color: var(--text-primary);
   letter-spacing: 0.01em;
 }
 
-/* ── 移动端增大可读字号 ── */
 @media (max-width: 640px) {
-  /* 正文不缩，保持 15px 可读性底线 */
-  body { font-size: 15px; }
-  /* mono 标签：移动端保持 line-height 即可，不强制字号 */
+  body { font-size: 15px; letter-spacing: 0.015em; }
   .font-mono { line-height: 1.5; }
 }
 
-/* ════════════════════════════════════════════
-   HCI v8.1 Mobile Touch & Interaction Rules
-════════════════════════════════════════════ */
-
-/* 全局按钮 active 物理缩放反馈（符合 Material / HIG 标准） */
+/* ── Mobile Touch & Interaction Rules ── */
 button:active,
 a[role="button"]:active,
 [role="button"]:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
   transition: transform 0.08s ease;
 }
 
-/* 保证所有按钮最小触控高度 44px（Apple HIG 标准） */
 @media (max-width: 640px) {
   button,
   a[role="button"],
   [role="button"],
   input[type="button"],
   input[type="submit"] {
-    min-height: 44px;
+    min-height: 40px;
   }
 }
 
-/* 中文字间距：小屏增加 tracking，防止局促 */
-@media (max-width: 640px) {
-  body {
-    letter-spacing: 0.02em;
-  }
-}
-
-/* ── Memphis grid background (subtle) ── */
+/* ── Subtle dot/grid background ── */
 .grid-bg {
   background-image:
-    linear-gradient(rgba(26,26,26,0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(26,26,26,0.06) 1px, transparent 1px);
+    linear-gradient(var(--border-glass) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border-glass) 1px, transparent 1px);
   background-size: 40px 40px;
 }
 
-/* ── Hard-shadow button base ── */
+/* ── Restrained button & card compatibility classes ── */
 .btn-hard {
   @apply relative inline-flex items-center justify-center
-         font-display font-semibold border-3 border-ink
-         bg-warm-white text-ink cursor-pointer select-none
-         transition-all duration-100 ease-out;
-  box-shadow: 5px 5px 0 0 #1A1A1A;
+         font-display font-semibold rounded-xl cursor-pointer select-none
+         transition-all duration-150 ease-out;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-glass);
 }
-.btn-hard:hover { box-shadow: 7px 7px 0 0 #1A1A1A; }
+.btn-hard:hover {
+  border-color: var(--border-glass-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-glass-hover);
+}
 .btn-hard:active {
-  transform: translate(4px, 4px);
-  box-shadow: 1px 1px 0 0 #1A1A1A;
+  transform: translateY(0);
 }
 
-/* ── Hard-shadow card base ── */
 .card-hard {
-  @apply border-3 border-ink bg-warm-white
-         transition-all duration-150 ease-out;
-  box-shadow: 5px 5px 0 0 #1A1A1A;
+  @apply rounded-2xl transition-all duration-200 ease-out;
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-glass);
 }
 .card-hard:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 8px 8px 0 0 #1A1A1A;
+  transform: translateY(-2px);
+  border-color: var(--border-glass-hover);
+  box-shadow: var(--shadow-glass-hover);
 }
 
-/* ── Pill filter tag ── */
 .pill {
-  @apply inline-flex items-center px-4 py-1.5
-         font-mono text-sm border-2 border-ink
-         cursor-pointer select-none
-         transition-all duration-100;
+  @apply inline-flex items-center px-4 py-1.5 rounded-full
+         font-mono text-sm cursor-pointer select-none
+         transition-all duration-150;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  color: var(--text-primary);
 }
 .pill.active {
-  @apply bg-ink text-warm-white;
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 /* ── Scrollbar ── */
 ::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: #FAF8F5; }
-::-webkit-scrollbar-thumb { background: #1A1A1A; border-radius: 0; }
+::-webkit-scrollbar-track { background: var(--bg-canvas); }
+::-webkit-scrollbar-thumb { background: var(--border-glass-hover); border-radius: 9999px; }
 
 /* ── SVG line drawing animation ── */
 .svg-line {

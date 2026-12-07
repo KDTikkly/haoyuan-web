@@ -1,18 +1,19 @@
 <template>
   <div class="min-h-screen flex flex-col">
 
-    <!-- Navbar — B站三段式布局（Memphis/Brutalist 设计语言） -->
-    <header class="fixed top-0 left-0 right-0 z-50 border-b-[3px] border-ink bg-warm-white/95 backdrop-blur-sm">
+    <!-- Navbar — 暖中性毛玻璃顶部导航（blur(20px) + 1px 克制描边） -->
+    <header class="glass-surface fixed top-0 left-0 right-0 z-50 border-x-0 border-t-0">
 
-      <!-- ── 第一行：Logo | 搜索栏 | 语言切换 ── -->
-      <div class="w-full h-14 flex items-stretch border-b-[2px] border-ink/15">
+      <!-- ── 第一行：Logo | 搜索栏 | 主题切换 + 语言切换 ── -->
+      <div class="w-full h-14 flex items-stretch border-b" style="border-color: var(--border-glass);">
 
         <!-- 左区：Logo -->
         <RouterLink
           to="/"
           class="logo-mark flex items-center gap-2 font-display font-black tracking-tight select-none
-                 px-4 border-r-[3px] border-ink shrink-0 h-full
+                 px-4 border-r shrink-0 h-full
                  sm:px-5 sm:gap-2.5"
+          style="border-color: var(--border-glass);"
           aria-label="Corealis — 返回首页"
           @click="handleNavClick('/', $event)"
         >
@@ -23,11 +24,11 @@
             class="logo-icon flex-shrink-0 w-[18px] h-[18px] sm:w-[20px] sm:h-[20px]"
             aria-hidden="true"
           >
-            <rect x="5" y="5" width="13" height="13" fill="#FFD600" stroke="#1A1A1A" stroke-width="2"/>
-            <rect x="2" y="2" width="13" height="13" fill="#FAF8F5" stroke="#1A1A1A" stroke-width="2.5"/>
-            <rect x="7.5" y="7.5" width="3" height="3" fill="#1A1A1A"/>
+            <rect x="5" y="5" width="13" height="13" rx="3" fill="#D97757" stroke="currentColor" stroke-width="1.8"/>
+            <rect x="2" y="2" width="13" height="13" rx="3" fill="var(--bg-canvas)" stroke="currentColor" stroke-width="2"/>
+            <circle cx="8.5" cy="8.5" r="1.8" fill="currentColor"/>
           </svg>
-          <span class="logo-text leading-none text-[15px] font-black tracking-[-0.02em] text-ink sm:text-[17px]">
+          <span class="logo-text leading-none text-[15px] font-black tracking-[-0.02em] sm:text-[17px]" style="color: var(--text-primary);">
             Corealis
           </span>
         </RouterLink>
@@ -44,8 +45,9 @@
                 v-if="!searchQuery && !searchFocused"
                 :key="phIndex"
                 class="search-ph-ghost pointer-events-none absolute left-0 top-0 h-[38px] flex items-center
-                       px-4 font-mono text-[12px] font-normal text-ink/28 select-none
+                       px-4 font-mono text-[12px] font-normal select-none
                        overflow-hidden whitespace-nowrap max-w-[calc(100%-52px)]"
+                style="color: var(--text-muted);"
                 aria-hidden="true"
               >{{ locale === 'en' ? phLinesEn[phIndex] : phLinesZh[phIndex] }}</span>
             </transition>
@@ -58,11 +60,11 @@
               aria-autocomplete="list"
               aria-controls="global-search-list"
               :aria-activedescendant="activeIdx >= 0 ? `gs-item-${activeIdx}` : undefined"
-              class="search-input flex-1 font-mono text-[13px] font-bold bg-warm-white text-ink
-                     border-[3px] border-ink border-r-0
+              class="search-input flex-1 font-mono text-[13px] font-medium
+                     rounded-l-xl border border-r-0
                      px-4 py-0 h-[38px]
-                     outline-none placeholder-transparent
-                     focus:bg-[#FFFBE8]"
+                     outline-none placeholder-transparent transition-colors"
+              style="background: var(--bg-glass); color: var(--text-primary); border-color: var(--border-glass);"
               placeholder=" "
               autocomplete="off"
               spellcheck="false"
@@ -72,18 +74,15 @@
               @keydown="onSearchKeydown"
             />
             <button
-              class="search-btn h-[38px] px-5 font-mono font-black text-[12px] tracking-widest uppercase
-                     bg-memphis-yellow border-[3px] border-ink
-                     shadow-[3px_3px_0_0_#1A1A1A]
-                     hover:shadow-[5px_5px_0_0_#1A1A1A] hover:-translate-x-[1px] hover:-translate-y-[1px]
-                     active:shadow-none active:translate-x-[3px] active:translate-y-[3px]
-                     transition-none"
+              class="search-btn h-[38px] px-4 font-mono font-semibold text-[12px] tracking-wider uppercase
+                     rounded-r-xl border transition-colors"
+              style="background: var(--accent-soft); border-color: var(--border-glass); color: var(--accent);"
               aria-label="Search"
               @click.prevent="doSearch"
             >
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <circle cx="6.5" cy="6.5" r="4.5" stroke="#1A1A1A" stroke-width="2.5"/>
-                <line x1="10" y1="10" x2="15" y2="15" stroke="#1A1A1A" stroke-width="2.5" stroke-linecap="square"/>
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor" stroke-width="2"/>
+                <line x1="10" y1="10" x2="15" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
               </svg>
             </button>
 
@@ -93,9 +92,8 @@
                 v-if="searchIsOpen"
                 id="global-search-list"
                 role="listbox"
-                class="search-dropdown absolute left-0 right-0 top-[42px] z-[200]
-                       border-[3px] border-ink overflow-hidden"
-                style="background:#FAF8F5; box-shadow: 5px 5px 0 0 #1A1A1A;"
+                class="glass-surface search-dropdown absolute left-0 right-0 top-[44px] z-[200]
+                       rounded-2xl overflow-hidden"
               >
                 <!-- 本地结果列表 -->
                 <ul>
@@ -105,7 +103,8 @@
                     :id="`gs-item-${idx}`"
                     role="option"
                     :aria-selected="activeIdx === idx"
-                    class="gs-row flex items-center gap-2.5 px-4 py-2.5 cursor-pointer border-b border-ink/8 group"
+                    class="gs-row flex items-center gap-2.5 px-4 py-2.5 cursor-pointer border-b group"
+                    style="border-color: var(--border-glass);"
                     :class="activeIdx === idx ? 'gs-row--active' : ''"
                     @mousedown.prevent="pickResult(item)"
                     @mousemove="activeIdx = idx"
@@ -115,23 +114,19 @@
 
                     <!-- 文字区 -->
                     <div class="flex-1 min-w-0">
-                      <!-- 标题（关键词高亮） -->
-                      <p class="font-mono font-black text-[12px] text-ink truncate leading-tight">
+                      <p class="font-mono font-bold text-[12px] truncate leading-tight" style="color: var(--text-primary);">
                         <template v-for="(part, pi) in (locale === 'en' ? item.highlightsEn : item.highlights)" :key="pi">
                           <mark v-if="part.highlight" class="gs-highlight">{{ part.text }}</mark>
                           <span v-else>{{ part.text }}</span>
                         </template>
                       </p>
-                      <!-- 描述 -->
-                      <p class="font-mono text-[10px] text-ink/45 truncate leading-snug mt-0.5">
+                      <p class="font-mono text-[10px] truncate leading-snug mt-0.5" style="color: var(--text-muted);">
                         {{ item.desc }}
                       </p>
                     </div>
 
                     <!-- 类型 badge -->
-                    <span class="flex-shrink-0 font-mono text-[8px] font-bold uppercase tracking-wider
-                                 px-1.5 py-0.5 border border-ink/15 text-ink/35
-                                 group-hover:border-ink/50 group-hover:text-ink/60">
+                    <span class="glass-pill flex-shrink-0 font-mono text-[9px] font-semibold uppercase tracking-wider px-2 py-0.5">
                       {{ locale === 'en' ? item.typeLabel.en : item.typeLabel.zh }}
                     </span>
                   </li>
@@ -139,9 +134,10 @@
                   <!-- 空结果提示 -->
                   <li
                     v-if="searchResults.length === 0"
-                    class="px-4 py-2.5 border-b border-ink/8"
+                    class="px-4 py-2.5 border-b"
+                    style="border-color: var(--border-glass);"
                   >
-                    <p class="font-mono text-[11px] text-ink/35">
+                    <p class="font-mono text-[11px]" style="color: var(--text-muted);">
                       {{ locale === 'en' ? 'No local results' : '暂无本地匹配' }}
                     </p>
                   </li>
@@ -156,31 +152,31 @@
                     @mousedown.prevent="doSearch"
                     @mousemove="activeIdx = searchResults.length"
                   >
-                    <svg class="flex-shrink-0 w-4 h-4 opacity-50" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <svg class="flex-shrink-0 w-4 h-4 opacity-60" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                       <circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor" stroke-width="2"/>
                       <line x1="10" y1="10" x2="14.5" y2="14.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                     </svg>
-                    <span class="font-mono text-[11px] font-bold text-ink/55">
+                    <span class="font-mono text-[11px] font-semibold" style="color: var(--text-secondary);">
                       {{ locale === 'en'
                         ? `Search "${searchQuery}" on the web`
                         : `在网上搜索 "${searchQuery}"` }}
                     </span>
-                    <span class="ml-auto font-mono text-[8px] text-ink/25 uppercase tracking-widest">↗ WEB</span>
+                    <span class="ml-auto font-mono text-[9px] uppercase tracking-widest" style="color: var(--text-muted);">↗ WEB</span>
                   </li>
                 </ul>
 
                 <!-- 底部快捷键提示 -->
-                <div class="flex items-center gap-3 px-4 py-1.5 border-t border-ink/10 bg-ink/4">
-                  <span class="font-mono text-[8px] text-ink/25 flex items-center gap-1">
-                    <kbd class="border border-ink/20 px-0.5 text-[7px]">↑↓</kbd>
+                <div class="flex items-center gap-3 px-4 py-1.5 border-t" style="border-color: var(--border-glass);">
+                  <span class="font-mono text-[9px] flex items-center gap-1" style="color: var(--text-muted);">
+                    <kbd class="border rounded px-1 text-[8px]" style="border-color: var(--border-glass);">↑↓</kbd>
                     {{ locale === 'en' ? 'navigate' : '导航' }}
                   </span>
-                  <span class="font-mono text-[8px] text-ink/25 flex items-center gap-1">
-                    <kbd class="border border-ink/20 px-0.5 text-[7px]">↵</kbd>
+                  <span class="font-mono text-[9px] flex items-center gap-1" style="color: var(--text-muted);">
+                    <kbd class="border rounded px-1 text-[8px]" style="border-color: var(--border-glass);">↵</kbd>
                     {{ locale === 'en' ? 'select' : '选择' }}
                   </span>
-                  <span class="font-mono text-[8px] text-ink/25 flex items-center gap-1">
-                    <kbd class="border border-ink/20 px-0.5 text-[7px]">Esc</kbd>
+                  <span class="font-mono text-[9px] flex items-center gap-1" style="color: var(--text-muted);">
+                    <kbd class="border rounded px-1 text-[8px]" style="border-color: var(--border-glass);">Esc</kbd>
                     {{ locale === 'en' ? 'close' : '关闭' }}
                   </span>
                 </div>
@@ -191,24 +187,33 @@
 
         <!-- 手机端搜索按钮（sm 以上隐藏） -->
         <button
-          class="sm:hidden flex items-center justify-center w-[48px] shrink-0 border-l-[3px] border-ink ml-auto
-                 bg-transparent transition-colors duration-100 hover:bg-memphis-yellow active:bg-memphis-yellow"
-          :class="mobileSearchOpen ? 'bg-memphis-yellow' : ''"
+          class="sm:hidden flex items-center justify-center w-[46px] shrink-0 border-l ml-auto bg-transparent transition-colors"
+          style="border-color: var(--border-glass); color: var(--text-primary);"
+          :style="mobileSearchOpen ? { background: 'var(--accent-soft)', color: 'var(--accent)' } : {}"
           aria-label="搜索"
           @click="toggleMobileSearch"
         >
-          <svg v-if="!mobileSearchOpen" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-            <circle cx="7.5" cy="7.5" r="5" stroke="#1A1A1A" stroke-width="2.5"/>
-            <line x1="11.5" y1="11.5" x2="17" y2="17" stroke="#1A1A1A" stroke-width="2.5" stroke-linecap="square"/>
+          <svg v-if="!mobileSearchOpen" width="17" height="17" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <circle cx="7.5" cy="7.5" r="5" stroke="currentColor" stroke-width="2"/>
+            <line x1="11.5" y1="11.5" x2="17" y2="17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
           </svg>
           <svg v-else width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <line x1="2" y1="2" x2="14" y2="14" stroke="#1A1A1A" stroke-width="2.5" stroke-linecap="square"/>
-            <line x1="14" y1="2" x2="2" y2="14" stroke="#1A1A1A" stroke-width="2.5" stroke-linecap="square"/>
+            <line x1="2" y1="2" x2="14" y2="14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <line x1="14" y1="2" x2="2" y2="14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
           </svg>
         </button>
 
-        <!-- 右区：语言切换 -->
-        <div class="flex items-center justify-center px-3 sm:px-5 shrink-0 border-l-[3px] border-ink sm:ml-0">
+        <!-- 右区：明暗主题切换 + 语言切换 -->
+        <div class="flex items-center justify-center gap-2 px-3 sm:px-5 shrink-0 border-l sm:ml-0" style="border-color: var(--border-glass);">
+          <button
+            type="button"
+            class="glass-pill px-2.5 py-1 font-mono text-xs font-semibold"
+            :aria-label="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
+            :title="isDark ? 'Light Mode' : 'Dark Mode'"
+            @click="toggleTheme"
+          >
+            <span aria-hidden="true">{{ isDark ? '☀' : '☾' }}</span>
+          </button>
           <LangToggle />
         </div>
       </div>
@@ -404,6 +409,35 @@ import { useGlobalSearch } from '@/composables/useGlobalSearch'
 
 const { t, locale } = useI18n()
 const router = useRouter()
+
+// ── 明暗主题切换（同步 :root.dark 与 localStorage）──
+const THEME_KEY = 'haoyuan-theme'
+const isDark = ref(false)
+
+function applyTheme(dark) {
+  isDark.value = dark
+  if (typeof document !== 'undefined') {
+    document.documentElement.classList.toggle('dark', dark)
+  }
+}
+
+function toggleTheme() {
+  const next = !isDark.value
+  applyTheme(next)
+  try {
+    localStorage.setItem(THEME_KEY, next ? 'dark' : 'light')
+  } catch { /* ignore */ }
+}
+
+// 初始化主题（优先读用户偏好，否则跟随系统）
+try {
+  const saved = localStorage.getItem(THEME_KEY)
+  if (saved === 'dark' || saved === 'light') {
+    applyTheme(saved === 'dark')
+  } else if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
+    applyTheme(true)
+  }
+} catch { /* ignore */ }
 
 // ── 搜索框动态 placeholder ──
 // 语气低调、功能引导型，吸引力弱于画板 / AI agent 入口

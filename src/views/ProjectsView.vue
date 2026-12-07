@@ -2,13 +2,13 @@
   <div class="max-w-6xl mx-auto px-6 py-16">
 
     <!-- ── Page Header ── -->
-    <div class="mb-16 border-b-[3px] border-ink pb-8">
-      <div class="inline-flex items-center gap-2 border-2 border-ink px-3 py-1 font-mono text-xs mb-6 bg-memphis-blue text-warm-white">
-        <span class="w-2 h-2 rounded-full bg-warm-white"></span>
+    <div class="mb-12 border-b pb-8" style="border-color: var(--border-glass);">
+      <div class="glass-pill px-3.5 py-1 font-mono text-xs font-medium mb-5">
+        <span class="w-2 h-2 rounded-full" style="background: var(--status-green);"></span>
         {{ $t('projects.badge') }}
       </div>
-      <h1 class="font-display font-extrabold text-5xl mb-3">{{ $t('projects.title') }}</h1>
-      <p class="font-mono text-sm text-ink/60 tracking-widest uppercase">
+      <h1 class="font-display font-extrabold text-4xl sm:text-5xl mb-3 tracking-tight" style="color: var(--text-primary);">{{ $t('projects.title') }}</h1>
+      <p class="font-mono text-sm tracking-wider uppercase" style="color: var(--text-muted);">
         {{ $t('projects.subtitle') }}
       </p>
     </div>
@@ -181,38 +181,22 @@
     </div>
 
     <!-- ── Filter Pills + Sort Toggle ── -->
-    <div class="flex flex-wrap items-center gap-3 mb-10">
+    <div class="flex flex-wrap items-center gap-2.5 mb-10">
       <button
         v-for="tag in allTags"
         :key="tag"
-        class="
-          px-4 py-1.5
-          font-mono text-xs font-bold tracking-wide uppercase
-          border-2 border-ink
-          transition-[transform,box-shadow,background-color] duration-150
-        "
-        :class="activeTag === tag
-          ? 'bg-ink text-warm-beige shadow-none translate-x-[3px] translate-y-[3px]'
-          : 'bg-warm-beige text-ink shadow-[3px_3px_0_0_#1A1A1A] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px]'"
+        class="glass-pill px-4 py-1.5 font-mono text-xs font-semibold tracking-wide uppercase"
+        :class="{ active: activeTag === tag }"
         @click="toggleTag(tag)"
       >{{ tag }}</button>
 
       <!-- Divider -->
-      <span class="w-px h-5 bg-ink/20 hidden sm:block"></span>
+      <span class="w-px h-5 hidden sm:block" style="background: var(--border-glass);"></span>
 
       <!-- Sort toggle -->
       <button
-        class="
-          flex items-center gap-1.5
-          px-4 py-1.5
-          font-mono text-xs font-bold tracking-wide uppercase
-          border-2 border-ink
-          transition-[transform,box-shadow,background-color] duration-150
-          shadow-[3px_3px_0_0_#1A1A1A]
-          hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px]
-          active:shadow-none active:translate-x-[3px] active:translate-y-[3px]
-        "
-        :class="sortByDate ? 'bg-memphis-yellow text-ink' : 'bg-warm-beige text-ink'"
+        class="glass-pill px-4 py-1.5 font-mono text-xs font-semibold tracking-wide uppercase"
+        :class="{ active: sortByDate }"
         @click="sortByDate = !sortByDate"
       >
         <span>{{ sortByDate
