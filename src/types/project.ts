@@ -9,6 +9,12 @@ export interface ExternalLink {
   url: string
 }
 
+export interface ProjectLocation {
+  name: string
+  lat: number
+  lng: number
+}
+
 export interface Project {
   id: string
   title: string
@@ -17,14 +23,17 @@ export interface Project {
   cover: string
   description: string
   content_type: 'markdown' | 'embed'
-  content_path: string
+  content_path?: string
   media: MediaItem[]
   external_links: ExternalLink[]
+  location?: ProjectLocation
   featured: boolean
   date: string
 }
 
 export interface ProjectsResponse {
   data: Project[]
-  total: number
+  meta?: {
+    total: number
+  }
 }

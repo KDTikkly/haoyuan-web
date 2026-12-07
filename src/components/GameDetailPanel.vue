@@ -297,6 +297,7 @@ import { ref, computed, watch, reactive } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { marked } from 'marked'
 import MemphisCover from '@/components/MemphisCover.vue'
+import { fetchGamingReview } from '@/api/gamingService'
 
 interface LocalGame {
   id: string
@@ -375,9 +376,7 @@ async function loadReview() {
   reviewLoading.value = true
   reviewError.value   = ''
   try {
-    const res = await fetch(props.selectedGame.reviewMarkdown)
-    if (!res.ok) throw new Error(`Failed to load review (${res.status})`)
-    reviewContent.value = await res.text()
+    reviewContent.value = await fetchGamingReview(props.selectedGame.id)
   } catch (err: any) {
     reviewError.value   = err.message || 'Unable to load review'
     reviewContent.value = ''

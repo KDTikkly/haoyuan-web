@@ -168,6 +168,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import DrawingPayModal from './DrawingPayModal.vue'
+import { analyzeImage } from '@/api/aiService'
 
 // ─── 常量 ───
 const FREE_LIMIT = 23
@@ -279,20 +280,15 @@ async function aiGuess() {
 
   try {
     const imageData = drawCanvas.value!.toDataURL('image/png')
-    const res = await fetch('/api/vision', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ image: imageData }),
-    })
-    const data = await res.json()
-    guessResult.value = data.result || data.error || '??'
+    const data = await analyzeImage(imageData)
+    guessResult.value = data.text || '??'
 
     if (!isUnlocked.value) {
       guessCount.value++
       // 恰好用完第 23 次后，下次触发弹窗
     }
-  } catch {
-    guessResult.value = '网络异常，AI 正在发呆中...'
+  } catch (err: any) {
+    guessResult.value = err?.message || '网络异常，AI 正在发呆中...'
   } finally {
     isGuessing.value = false
   }

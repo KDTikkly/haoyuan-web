@@ -1,27 +1,24 @@
 /**
- * aiService.ts — 多模型 AI 视觉分析服务层 (v8.3)
+ * aiService.ts — 多模型 AI 视觉分析 & SSE 聊天服务层
  *
- * 设计原则：
- * - 统一 Vision 调用接口，屏蔽底层模型差异
- * - 所有 API Key 仅存于 Vercel 后端环境变量中，前端代码零 key
- * - Gemini 与 DeepSeek 均通过后端代理 /api/vision 调用
- * - 调用方无需关心底层 endpoint / headers 差异
+ * 统一指向 haoyuan-api:
+ * - Vision: POST /api/v1/ai/vision（真实传递 model 字段）
+ * - Chat SSE: buildApiUrl('/api/v1/ai/chat')
  */
+import { ref } from 'vue'
+import http, { buildApiUrl, unwrapData, type ApiEnvelope } from './http'
 
 export type AiModel = 'gemini-vision' | 'deepseek-v4-pro'
 
 // ── 模型元数据 ────────────────────────────────────────────────────────────────
 export const MODEL_META: Record<AiModel, { label: string; tag: string; color: string }> = {
-  'gemini-vision':  { label: 'Gemini Vision',   tag: '◈ GEMINI',  color: '#FFD600' },
+  'gemini-vision':   { label: 'Gemini Vision',   tag: '◈ GEMINI', color: '#FFD600' },
   'deepseek-v4-pro': { label: 'DeepSeek V4 Pro', tag: '◆ DSEEK',  color: '#2979FF' },
 }
 
 // ── 当前选中模型（全局响应式）────────────────────────────────────────────────
-import { ref } from 'vue'
-
 export const selectedVisionModel = ref<AiModel>('gemini-vision')
 
-// ── 核心方法：分析涂鸦图像 ────────────────────────────────────────────────────
 export interface VisionResult {
   text: string
   model: AiModel
@@ -29,28 +26,30 @@ export interface VisionResult {
 }
 
 /**
- * 根据当前选中的模型调用后端代理 API 分析图像
- * API Key 存于 Vercel 环境变量，前端仅传 model 标识
+ * 返回 SSE 聊天接口完整 URL
  */
-export async function analyzeImage(imageBase64: string): Promise<VisionResult> {
-  const model = selectedVisionModel.value
-  return analyzeViaProxy(imageBase64, model)
+export function getChatStreamUrl(): string {
+  return buildApiUrl('/api/v1/ai/chat')
 }
 
-// ── 统一代理请求（Gemini & DeepSeek 均走 /api/vision）────────────────────────
-async function analyzeViaProxy(imageBase64: string, model: AiModel): Promise<VisionResult> {
-  const res = await fetch('/api/vision', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ image: imageBase64, model }),
-  })
-
-  const data = await res.json()
-
-  if (data.result) {
-    return { text: data.result, model }
+/**
+ * 根据当前选中的模型调用后端 /api/v1/ai/vision 分析涂鸦图像
+ */
+export async function analyzeImage(imageBase64: string, modelOverride?: AiModel): Promise<VisionResult> {
+  const model = modelOverride ?? selectedVisionModel.value
+  const { data } = await http.post<ApiEnvelope<{ result: string; model?: AiModel }>>(
+    '/api/v1/ai/vision',
+    { image: imageBase64, model },
+    { timeout: 30_000 }
+  )
+  const payload = unwrapData(data)
+  if (payload?.result) {
+    return {
+      text: payload.result,
+      model: payload.model ?? model,
+    }
   }
-  throw new Error(data.error || `${model} 分析失败`)
+  throw new Error(`${model} 分析失败`)
 }
 
 /**
