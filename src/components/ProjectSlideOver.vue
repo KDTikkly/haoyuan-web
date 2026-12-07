@@ -110,6 +110,7 @@ import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { marked } from 'marked'
 import { coverRotateIndex, GALLERY_URLS } from '@/utils/cloudinaryFallbackPool'
+import { fetchProjectContent } from '@/api/projectService'
 
 const props = defineProps({
   project: { type: Object, default: null },
@@ -155,28 +156,16 @@ const markdownHtml = ref('')
 const contentError = ref(false)
 
 async function loadContent(proj) {
-  if (!proj || !proj.content_path) {
+  if (!proj || !proj.id) {
     markdownHtml.value = ''
     contentError.value = false
     return
   }
   contentError.value = false
   try {
-    // content_path 支持字符串或 { zh, en } 双语对象
     const lang = locale.value ?? 'zh'
-    const path = typeof proj.content_path === 'object'
-      ? (lang === 'en' ? proj.content_path.en : proj.content_path.zh)
-      : proj.content_path
-
-    const res = await fetch(path)
-    const contentType = res.headers.get('content-type') ?? ''
-    if (!res.ok || contentType.includes('text/html')) {
-      contentError.value = true
-      markdownHtml.value = ''
-      return
-    }
-    const md = await res.text()
-    if (md.trimStart().startsWith('<!')) {
+    const md = await fetchProjectContent(proj.id, lang)
+    if (!md || md.trimStart().startsWith('<!')) {
       contentError.value = true
       markdownHtml.value = ''
       return

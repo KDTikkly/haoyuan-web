@@ -4,22 +4,15 @@ import App from './App.vue'
 import { i18n } from './i18n'
 import './assets/css/main.css'
 
-import HomeView from './views/HomeView.vue'
-import ExperienceView from './views/ExperienceView.vue'
-import ProjectsView from './views/ProjectsView.vue'
-import GamingView from './views/GamingView.vue'
-import ResumeView from './views/ResumeView.vue'
-import AdminView from './views/AdminView.vue'
-
 const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', name: 'home', component: HomeView },
-    { path: '/experience', name: 'experience', component: ExperienceView },
-    { path: '/projects', name: 'projects', component: ProjectsView },
-    { path: '/gaming', name: 'gaming', component: GamingView },
-    { path: '/resume', name: 'resume', component: ResumeView },
-    { path: '/hidden-admin', name: 'admin', component: AdminView },
+    { path: '/', name: 'home', component: () => import('./views/HomeView.vue') },
+    { path: '/experience', name: 'experience', component: () => import('./views/ExperienceView.vue') },
+    { path: '/projects', name: 'projects', component: () => import('./views/ProjectsView.vue') },
+    { path: '/gaming', name: 'gaming', component: () => import('./views/GamingView.vue') },
+    { path: '/resume', name: 'resume', component: () => import('./views/ResumeView.vue') },
+    { path: '/hidden-admin', name: 'admin', component: () => import('./views/AdminView.vue') },
   ],
   scrollBehavior: () => ({ top: 0 })
 })
