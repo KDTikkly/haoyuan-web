@@ -1,6 +1,7 @@
 node_modules/
 dist/
 dist-ssr/
+.env
 .env.local
 .env.*.local
 build_out.txt
@@ -13,3 +14,4 @@ public/assets/gallery/
 public/assets/covers/
 public/assets/images/games/
 .vercel
+.env*
