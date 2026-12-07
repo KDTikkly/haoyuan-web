@@ -904,6 +904,8 @@ import GameCard from '@/components/GameCard.vue'
 import FullLibraryPortal from '@/components/FullLibraryPortal.vue'
 import { pickRandomFallback } from '@/utils/cloudinaryFallbackPool'
 import { useDeepOverlay } from '@/composables/useDeepOverlay'
+import { fetchSteamSummary, fetchSteamAchievements } from '@/api/steamService'
+import { fetchGamingProfiles } from '@/api/gamingService'
 const { locale } = useI18n()
 const { enterDeepOverlay, leaveDeepOverlay } = useDeepOverlay()
 
@@ -959,26 +961,17 @@ async function loadSteamData() {
   steamLoading.value = true
   steamError.value   = ''
   try {
-    const res = await fetch('/api/steam')
-    let data: any = {}
-    try { data = await res.json() } catch {
-      throw new Error(`HTTP ${res.status} — invalid JSON response`)
-    }
-    if (!res.ok || data.error) {
-      const codeMap: Record<string, string> = {
-        MISSING_KEY:       locale.value === 'en' ? '[MISSING_KEY] STEAM_API_KEY not set' : '[MISSING_KEY] 未配置 STEAM_API_KEY',
-        MISSING_ID:        locale.value === 'en' ? '[MISSING_ID] STEAM_ID not set'       : '[MISSING_ID] 未配置 STEAM_ID',
-        INVALID_ID_FORMAT: locale.value === 'en' ? '[INVALID_ID] Must be 17-digit SteamID64' : '[INVALID_ID] 应为 17 位 SteamID64',
-        STEAM_AUTH_ERROR:  locale.value === 'en' ? '[AUTH] Invalid key or private profile' : '[AUTH] Key 无效或资料私密',
-        NETWORK_ERROR:     locale.value === 'en' ? '[NETWORK] Cannot reach Steam API' : '[NETWORK] 无法连接 Steam API',
-      }
-      const msg = data.code && codeMap[data.code] ? codeMap[data.code] : (data.error ?? `HTTP ${res.status}`)
-      throw new Error(msg)
-    }
+    const data = await fetchSteamSummary()
     steamGames.value = data.recentGames ?? []
     if (data.ownedStats) ownedStats.value = data.ownedStats
   } catch (e: any) {
-    steamError.value = e.message ?? (locale.value === 'en' ? 'Unknown error' : '未知错误')
+    const codeMap: Record<string, string> = {
+      STEAM_NOT_CONFIGURED: locale.value === 'en' ? '[UNCONFIGURED] Steam service not configured' : '[未配置] Steam 服务未配置',
+      STEAM_INVALID_CONFIG: locale.value === 'en' ? '[INVALID_ID] Must be 17-digit SteamID64' : '[INVALID_ID] 应为 17 位 SteamID64',
+      STEAM_AUTH_ERROR:     locale.value === 'en' ? '[AUTH] Invalid key or private profile' : '[AUTH] Key 无效或资料私密',
+      STEAM_UPSTREAM_ERROR: locale.value === 'en' ? '[NETWORK] Cannot reach Steam API' : '[NETWORK] 无法连接 Steam API',
+    }
+    steamError.value = (e?.code && codeMap[e.code]) ? codeMap[e.code] : (e?.message ?? (locale.value === 'en' ? 'Unknown error' : '未知错误'))
   } finally {
     steamLoading.value = false
   }
@@ -1026,13 +1019,8 @@ async function fetchAchievements(appid: number) {
 
   steamAchievements.value[appid] = { total: 0, unlocked: 0, pct: 0, loading: true }
   try {
-    const res = await fetch(`/api/steam-achievements?appid=${appid}`)
-    if (res.ok) {
-      const d = await res.json()
-      steamAchievements.value[appid] = { total: d.total ?? 0, unlocked: d.unlocked ?? 0, pct: d.pct ?? 0 }
-    } else {
-      steamAchievements.value[appid] = { total: 0, unlocked: 0, pct: 0 }
-    }
+    const d = await fetchSteamAchievements(appid)
+    steamAchievements.value[appid] = { total: d.total ?? 0, unlocked: d.unlocked ?? 0, pct: d.pct ?? 0 }
   } catch {
     steamAchievements.value[appid] = { total: 0, unlocked: 0, pct: 0 }
   }
@@ -1064,15 +1052,14 @@ function daysAgo(ts: number): string {
 }
 
 // ════════════════════════════════════════════
-//  本地 JSON 游戏数据
+//  本地 JSON 游戏数据（已迁移至后端 /api/v1/gaming）
 // ════════════════════════════════════════════
 const localGames   = ref<LocalGame[]>([])
 const gamesLoading = ref(true)
 
 async function loadLocalGames() {
   try {
-    const res = await fetch('/data/gaming.json')
-    if (res.ok) localGames.value = await res.json()
+    localGames.value = await fetchGamingProfiles()
   } catch { /* 静默失败 */ } finally {
     gamesLoading.value = false
   }

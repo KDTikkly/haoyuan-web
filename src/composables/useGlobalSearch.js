@@ -9,6 +9,8 @@
  */
 
 import { ref } from 'vue'
+import { fetchProjects } from '@/api/projectService'
+import { fetchGeo } from '@/api/geoService'
 
 // ════════════════════════════════════════════
 //  本地静态索引
@@ -55,14 +57,11 @@ async function loadDynamicIndex() {
   if (dynamicIndexLoaded) return
   dynamicIndexLoaded = true
   try {
-    const res = await fetch('/api/projects')
-    if (!res.ok) return
-    const data = await res.json()
-    const list = Array.isArray(data) ? data : (data.projects || [])
+    const list = await fetchProjects()
     for (const p of list) {
       dynamicIndex.push({
-        title:   p.title   || '',
-        titleEn: p.titleEn || p.title || '',
+        title:   p.title || '',
+        titleEn: p.title || '',
         desc:    p.description || p.subtitle || '',
         tags:    Array.isArray(p.tags) ? p.tags : [],
         route:   '/projects',
@@ -79,8 +78,8 @@ let cachedEngine = null
 async function getSearchEngine() {
   if (cachedEngine) return cachedEngine
   try {
-    const res = await fetch('/api/geo', { cache: 'force-cache' })
-    cachedEngine = res.ok ? ((await res.json()).engine || 'google') : 'google'
+    const geo = await fetchGeo()
+    cachedEngine = geo.engine || 'google'
   } catch { cachedEngine = 'google' }
   return cachedEngine
 }

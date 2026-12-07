@@ -538,6 +538,7 @@ import { OpticsEngine } from '@/utils/OpticsEngine.js'
 import { useDeepOverlay } from '@/composables/useDeepOverlay'
 import { useEasterEgg2 } from '@/composables/useEasterEgg2'
 import { selectedVisionModel, switchVisionModel, MODEL_META, type AiModel } from '@/api/aiService'
+import { buildApiUrl } from '@/api/http'
 
 const { locale } = useI18n()
 const { isAdmin, unlockAdmin } = useAdmin()
@@ -1623,74 +1624,97 @@ async function sendMessage() {
   abortController = new AbortController()
 
   try {
-    const response = await fetch('/api/chat', {
+    const response = await fetch(buildApiUrl('/api/v1/ai/chat'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message, turnCount: conversationTurns.value.length - 1 }),
       signal: abortController.signal,
     })
 
-    // JSON 错误响应（rate limit、400 等，此时 SSE headers 未发送）
+    // JSON 错误响应（rate limit、400、503 等，此时 SSE headers 未发送）
     const contentType = response.headers.get('content-type') || ''
     if (contentType.includes('application/json')) {
       const data = await response.json().catch(() => ({}))
-      if (data.isOverQuota) {
+      const errCode = data?.error?.code || data?.code
+      const errMsg =
+        data?.error?.message ||
+        (typeof data?.error === 'string' ? data.error : '') ||
+        `HTTP ${response.status}`
+      if (data.isOverQuota || errCode === 'OVER_QUOTA') {
         isOverQuota.value = true
         isStreaming.value = false
         isLoading.value = false
-        // 移除空 ai turn
         conversationTurns.value[conversationTurns.value.length - 1].ai = '—'
         return
       }
-      throw new Error(data.error || `HTTP ${response.status}`)
+      throw new Error(errMsg)
     }
 
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
 
-    // ─── SSE 流读取 ───
+    // ─── SSE 流读取（维护跨 chunk 行缓冲区，修复分片截断 BUG-05）───
     const reader = response.body?.getReader()
     if (!reader) throw new Error('No response body')
 
     const decoder = new TextDecoder()
     const turnIdx = conversationTurns.value.length - 1
+    let buffer = ''
+
+    const processLine = async (rawLine: string): Promise<boolean> => {
+      const line = rawLine.trim()
+      if (!line.startsWith('data:')) return false
+      const raw = line.slice(5).trim()
+      if (!raw) return false
+      if (raw === '[DONE]') return true
+
+      try {
+        const parsed = JSON.parse(raw)
+
+        // 后端通过 SSE 传来的错误事件
+        if (parsed.error) {
+          const msg = typeof parsed.error === 'string' ? parsed.error : (parsed.error.message || 'AI error')
+          const code = parsed.code || parsed.error?.code
+          if (code === 'OVER_QUOTA') {
+            isOverQuota.value = true
+            conversationTurns.value[turnIdx].ai = '—'
+          } else {
+            error.value = msg
+            conversationTurns.value[turnIdx].ai = '—'
+          }
+          return true
+        }
+
+        // 正常文本流
+        if (parsed.text) {
+          conversationTurns.value[turnIdx].ai += parsed.text
+          await nextTick()
+          scrollToBottom()
+        }
+      } catch {
+        // 忽略 JSON 解析异常
+      }
+      return false
+    }
 
     outer: while (true) {
       const { done, value } = await reader.read()
-      if (done) break
+      if (done) {
+        buffer += decoder.decode()
+        if (buffer.trim()) {
+          for (const tailLine of buffer.split('\n')) {
+            if (await processLine(tailLine)) break outer
+          }
+        }
+        break
+      }
 
-      const chunk = decoder.decode(value, { stream: true })
-      const lines = chunk.split('\n')
+      buffer += decoder.decode(value, { stream: true })
+      const lines = buffer.split('\n')
+      // 将未闭合的尾行留回 buffer，等待下一包拼接
+      buffer = lines.pop() ?? ''
 
       for (const line of lines) {
-        if (!line.startsWith('data: ')) continue
-        const raw = line.slice(6).trim()
-
-        if (raw === '[DONE]') break outer
-
-        try {
-          const parsed = JSON.parse(raw)
-
-          // 后端通过 SSE 传来的错误事件（v6.0 新格式）
-          if (parsed.error) {
-            if (parsed.code === 'OVER_QUOTA') {
-              isOverQuota.value = true
-              conversationTurns.value[turnIdx].ai = '—'
-            } else {
-              error.value = parsed.error
-              conversationTurns.value[turnIdx].ai = '—'
-            }
-            break outer
-          }
-
-          // 正常文本流
-          if (parsed.text) {
-            conversationTurns.value[turnIdx].ai += parsed.text
-            await nextTick()
-            scrollToBottom()
-          }
-        } catch {
-          // 忽略 JSON 解析异常
-        }
+        if (await processLine(line)) break outer
       }
     }
 

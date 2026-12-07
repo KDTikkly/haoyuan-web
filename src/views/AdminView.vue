@@ -155,8 +155,50 @@
                 <input v-model="form.tagsRaw" type="text" placeholder="Vue, AI, Design" class="admin-input" />
               </div>
               <div>
-                <label class="admin-label">COVER PATH</label>
-                <input v-model="form.cover" type="text" placeholder="/assets/covers/cosmolyra.png" class="admin-input" />
+                <label class="admin-label">COVER URL</label>
+                <input v-model="form.cover" type="text" placeholder="https://res.cloudinary.com/..." class="admin-input" />
+              </div>
+            </div>
+
+            <!-- Optional Geographic Location -->
+            <div class="border-[3px] border-ink/20 p-4 bg-warm-beige/40 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="admin-label !mb-0">LOCATION 地理坐标 (可选)</label>
+                <div class="flex flex-wrap gap-1.5">
+                  <button
+                    v-for="preset in CITY_PRESETS"
+                    :key="preset.name"
+                    type="button"
+                    class="px-2.5 py-1 border-2 border-ink bg-warm-white font-mono text-[10px] font-bold
+                           hover:bg-memphis-yellow transition-colors"
+                    @click="applyCityPreset(preset)"
+                  >
+                    {{ preset.label }}
+                  </button>
+                  <button
+                    v-if="form.location_name || form.location_lat !== '' || form.location_lng !== ''"
+                    type="button"
+                    class="px-2 py-1 border-2 border-ink/40 bg-warm-white font-mono text-[10px] text-ink/60
+                           hover:border-memphis-coral hover:text-memphis-coral transition-colors"
+                    @click="clearLocation"
+                  >
+                    CLEAR
+                  </button>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="admin-label">CITY / NAME</label>
+                  <input v-model="form.location_name" type="text" placeholder="Shenzhen, CN" class="admin-input" />
+                </div>
+                <div>
+                  <label class="admin-label">LAT (-90 ~ 90)</label>
+                  <input v-model="form.location_lat" type="number" step="any" placeholder="22.5431" class="admin-input" />
+                </div>
+                <div>
+                  <label class="admin-label">LNG (-180 ~ 180)</label>
+                  <input v-model="form.location_lng" type="number" step="any" placeholder="114.0579" class="admin-input" />
+                </div>
               </div>
             </div>
 
@@ -170,7 +212,7 @@
                 class="admin-input resize-y font-mono text-xs"
               />
               <p class="font-mono text-[10px] text-ink/40 mt-1">
-                将被写入 <code>public/data/content/{{ form.id || 'id' }}.md</code>
+                提交后将通过 JWT 鉴权实时写入后端 SQLite 数据库，即时生效（无需重新构建前端）
               </p>
             </div>
 
@@ -296,41 +338,63 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
-import { setFeaturedOverride } from '@/api/projectService'
+import { ref, reactive, onMounted, onUnmounted } from 'vue'
+import { fetchProjects, fetchProjectContent } from '@/api/projectService'
+import {
+  adminLogin,
+  adminLogout,
+  isAdminLoggedIn,
+  createAdminProject,
+  updateAdminProject,
+  deleteAdminProject,
+  type AdminProjectPayload,
+} from '@/api/adminService'
+import { ADMIN_AUTH_EXPIRED_EVENT } from '@/api/http'
+import type { Project, ProjectLocation } from '@/types/project'
 
-// ── Auth state ──────────────────────────────────────────────────────────────
-const authed      = ref(false)
+interface CityPreset {
+  label: string
+  name: string
+  lat: number
+  lng: number
+}
+
+const CITY_PRESETS: CityPreset[] = [
+  { label: 'Shenzhen',  name: 'Shenzhen, CN',  lat: 22.5431, lng: 114.0579 },
+  { label: 'Hong Kong', name: 'Hong Kong, HK', lat: 22.3193, lng: 114.1694 },
+  { label: 'Shanghai',  name: 'Shanghai, CN',  lat: 31.2304, lng: 121.4737 },
+  { label: 'Tokyo',     name: 'Tokyo, JP',     lat: 35.6762, lng: 139.6503 },
+  { label: 'Dubai',     name: 'Dubai, AE',     lat: 25.2048, lng: 55.2708  },
+  { label: 'Oxford',    name: 'Oxford, UK',    lat: 51.7520, lng: -1.2577  },
+]
+
+// ── Auth state (JWT in sessionStorage) ───────────────────────────────────────
+const authed        = ref(isAdminLoggedIn())
 const passwordInput = ref('')
-const loginError  = ref('')
-const loggingIn   = ref(false)
+const loginError    = ref('')
+const loggingIn     = ref(false)
 
 async function doLogin() {
   loggingIn.value = true
   loginError.value = ''
   try {
-    const res = await fetch('/api/verifyAdmin', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password: passwordInput.value }),
-    })
-    const data = await res.json()
-    if (data.ok) {
-      authed.value = true
-      adminPassword.value = passwordInput.value
-      await loadProjects()
-    } else {
-      loginError.value = data.error || '密码错误'
-    }
-  } catch {
-    loginError.value = '网络错误，请重试'
+    await adminLogin(passwordInput.value)
+    authed.value = true
+    passwordInput.value = ''
+    await loadProjects()
+  } catch (err: any) {
+    loginError.value = err?.message || '密码错误或服务不可用'
   } finally {
     loggingIn.value = false
   }
 }
 
+function handleAuthExpired() {
+  authed.value = false
+  loginError.value = '登录态已过期，请重新登录'
+}
+
 // ── Admin state ─────────────────────────────────────────────────────────────
-const adminPassword = ref('')
 const activeTab = ref<'add' | 'edit' | 'manage'>('add')
 const tabs = [
   { key: 'add', label: '+ New Project' },
@@ -349,9 +413,42 @@ const form = reactive({
   desc_en: '',
   tagsRaw: '',
   cover: '',
+  location_name: '',
+  location_lat: '' as string | number,
+  location_lng: '' as string | number,
   markdown: '',
   featured: false,
 })
+
+function applyCityPreset(preset: CityPreset) {
+  form.location_name = preset.name
+  form.location_lat = preset.lat
+  form.location_lng = preset.lng
+}
+
+function clearLocation() {
+  form.location_name = ''
+  form.location_lat = ''
+  form.location_lng = ''
+}
+
+function buildLocationPayload(): ProjectLocation | undefined {
+  const latStr = String(form.location_lat).trim()
+  const lngStr = String(form.location_lng).trim()
+  if (latStr === '' && lngStr === '') {
+    return undefined
+  }
+  const lat = Number(latStr)
+  const lng = Number(lngStr)
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+    throw new Error('经纬度必须为有效数字')
+  }
+  return {
+    name: form.location_name.trim(),
+    lat,
+    lng,
+  }
+}
 
 function clearFormState() {
   form.id = ''
@@ -364,6 +461,9 @@ function clearFormState() {
   form.desc_en = ''
   form.tagsRaw = ''
   form.cover = ''
+  form.location_name = ''
+  form.location_lat = ''
+  form.location_lng = ''
   form.markdown = ''
   form.featured = false
   saveResult.value = null
@@ -373,14 +473,32 @@ const saving = ref(false)
 const saveResult = ref<{ ok: boolean; message: string; commitUrl?: string } | null>(null)
 
 // ── Projects management ──────────────────────────────────────────────────────
-const existingProjects = ref<any[]>([])
+interface BilingualProjectRow extends Project {
+  title_en?: string
+  subtitle_en?: string
+  description_en?: string
+}
+
+const existingProjects = ref<BilingualProjectRow[]>([])
 const loadingProjects = ref(false)
 
 async function loadProjects() {
   loadingProjects.value = true
   try {
-    const res = await fetch('/data/projects.json')
-    existingProjects.value = await res.json()
+    const [zhList, enList] = await Promise.all([
+      fetchProjects({ lang: 'zh' }),
+      fetchProjects({ lang: 'en' }),
+    ])
+    const enMap = new Map(enList.map(p => [p.id, p]))
+    existingProjects.value = zhList.map(p => {
+      const en = enMap.get(p.id)
+      return {
+        ...p,
+        title_en: en?.title ?? p.title,
+        subtitle_en: en?.subtitle ?? p.subtitle,
+        description_en: en?.description ?? p.description,
+      }
+    })
   } catch {
     existingProjects.value = []
   } finally {
@@ -393,45 +511,25 @@ const togglingFeatured = ref<string | null>(null)
 const featuredResult = ref<{ ok: boolean; message: string } | null>(null)
 let featuredResultTimer: ReturnType<typeof setTimeout> | null = null
 
-async function toggleFeatured(proj: any) {
+async function toggleFeatured(proj: BilingualProjectRow) {
   togglingFeatured.value = proj.id
   featuredResult.value = null
 
   const newFeatured = !proj.featured
 
-  // 1. 立即更新 localStorage（实时生效）
-  setFeaturedOverride(proj.id, newFeatured)
-
-  // 2. 乐观更新本地列表
-  const updatedProjects = existingProjects.value.map(p =>
-    p.id === proj.id ? { ...p, featured: newFeatured } : p
-  )
-  existingProjects.value = updatedProjects
-
-  // 3. 异步提交 GitHub（持久化到仓库，供 Vercel 重建后其他访客可见）
   try {
-    const res = await fetch('/api/saveData', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        password: adminPassword.value,
-        filePath: 'public/data/projects.json',
-        content: updatedProjects,
-        commitMessage: `feat: toggle featured for ${proj.id} → ${newFeatured}`,
-      }),
-    })
-    const data = await res.json()
-    if (!data.success) throw new Error(data.error)
-
+    await updateAdminProject(proj.id, { featured: newFeatured })
+    existingProjects.value = existingProjects.value.map(p =>
+      p.id === proj.id ? { ...p, featured: newFeatured } : p
+    )
     featuredResult.value = {
       ok: true,
-      message: `✓「${typeof proj.title === 'object' ? proj.title.zh : proj.title}」已${newFeatured ? '设为' : '取消'}精选（实时生效 + 已同步仓库）`,
+      message: `✓「${proj.title}」已${newFeatured ? '设为' : '取消'}精选（已实时写入数据库）`,
     }
   } catch (err: any) {
-    // localStorage 已更新，仅提示 GitHub 同步失败
     featuredResult.value = {
-      ok: true,
-      message: `✓「${typeof proj.title === 'object' ? proj.title.zh : proj.title}」已${newFeatured ? '设为' : '取消'}精选（本地生效，GitHub 同步失败）`,
+      ok: false,
+      message: err?.message || '切换精选失败',
     }
   } finally {
     togglingFeatured.value = null
@@ -445,105 +543,76 @@ async function submitProject() {
   saving.value = true
   saveResult.value = null
 
-  const tags = form.tagsRaw.split(',').map(t => t.trim()).filter(Boolean)
-
-  const newEntry: any = {
-    id: form.id,
-    title: { zh: form.title_zh, en: form.title_en },
-    subtitle: { zh: form.subtitle_zh, en: form.subtitle_en },
-    description: { zh: form.desc_zh, en: form.desc_en },
-    tags,
-    cover: form.cover || `/assets/covers/${form.id}.png`,
-    content_type: 'markdown',
-    content_path: `/data/content/${form.id}.md`,
-    featured: form.featured,
-    date: form.date,
-    media: [],
-    external_links: [],
-  }
-
-  let updatedProjects: any[]
-  if (activeTab.value === 'edit') {
-    updatedProjects = existingProjects.value.map(p => p.id === form.id ? newEntry : p)
-  } else {
-    // Remove existing with same id (upsert)
-    updatedProjects = [
-      ...existingProjects.value.filter(p => p.id !== form.id),
-      newEntry,
-    ]
-  }
-
   try {
-    // 1. Write projects.json
-    const r1 = await fetch('/api/saveData', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        password: adminPassword.value,
-        filePath: 'public/data/projects.json',
-        content: updatedProjects,
-        commitMessage: `feat: ${activeTab.value === 'edit' ? 'update' : 'add'} project ${form.id}`,
-      }),
-    })
-    const d1 = await r1.json()
-    if (!d1.success) throw new Error(d1.error)
+    const tags = form.tagsRaw.split(',').map(t => t.trim()).filter(Boolean)
+    const location = buildLocationPayload()
 
-    // 2. Write markdown content (if provided)
-    if (form.markdown.trim()) {
-      const r2 = await fetch('/api/saveData', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          password: adminPassword.value,
-          filePath: `public/data/content/${form.id}.md`,
-          content: form.markdown,
-          commitMessage: `docs: update ${form.id}.md`,
-        }),
-      })
-      const d2 = await r2.json()
-      if (!d2.success) throw new Error(d2.error)
-      saveResult.value = {
-        ok: true,
-        message: '项目与内容已写入仓库，Vercel 将自动重建！',
-        commitUrl: d2.commitUrl,
-      }
-    } else {
-      saveResult.value = {
-        ok: true,
-        message: '项目 JSON 已写入仓库，Vercel 将自动重建！',
-        commitUrl: d1.commitUrl,
-      }
+    const payload: AdminProjectPayload = {
+      id: form.id.trim(),
+      title_zh: form.title_zh.trim(),
+      title_en: form.title_en.trim(),
+      subtitle_zh: form.subtitle_zh.trim(),
+      subtitle_en: form.subtitle_en.trim(),
+      description_zh: form.desc_zh.trim(),
+      description_en: form.desc_en.trim(),
+      tags,
+      cover_url: form.cover.trim(),
+      content_type: 'markdown',
+      featured: form.featured,
+      date: form.date.trim(),
+      ...(location ? { location } : {}),
+      ...(form.markdown.trim() ? { content_zh: form.markdown } : {}),
     }
 
-    existingProjects.value = updatedProjects
-    if (activeTab.value !== 'edit') clearFormState()
+    if (activeTab.value === 'edit') {
+      await updateAdminProject(form.id.trim(), payload)
+      saveResult.value = {
+        ok: true,
+        message: '项目已更新并实时生效！',
+      }
+    } else {
+      await createAdminProject(payload)
+      saveResult.value = {
+        ok: true,
+        message: '项目已发布并实时生效！',
+      }
+      clearFormState()
+    }
+
+    await loadProjects()
   } catch (err: any) {
-    saveResult.value = { ok: false, message: err.message || '保存失败' }
+    saveResult.value = { ok: false, message: err?.message || '保存失败' }
   } finally {
     saving.value = false
   }
 }
 
 // ── Edit / Delete ─────────────────────────────────────────────────────────────
-function editProject(proj: any) {
+async function editProject(proj: BilingualProjectRow) {
   activeTab.value = 'edit'
-  const t = proj.title
-  const s = proj.subtitle
-  const d = proj.description
   form.id = proj.id
   form.date = proj.date ?? ''
-  form.title_zh = typeof t === 'object' ? t.zh : t
-  form.title_en = typeof t === 'object' ? t.en : t
-  form.subtitle_zh = typeof s === 'object' ? s.zh : (s ?? '')
-  form.subtitle_en = typeof s === 'object' ? s.en : (s ?? '')
-  form.desc_zh = typeof d === 'object' ? d.zh : d
-  form.desc_en = typeof d === 'object' ? d.en : d
+  form.title_zh = proj.title
+  form.title_en = proj.title_en ?? proj.title
+  form.subtitle_zh = proj.subtitle ?? ''
+  form.subtitle_en = proj.subtitle_en ?? proj.subtitle ?? ''
+  form.desc_zh = proj.description ?? ''
+  form.desc_en = proj.description_en ?? proj.description ?? ''
   form.tagsRaw = (proj.tags ?? []).join(', ')
   form.cover = proj.cover ?? ''
+  form.location_name = proj.location?.name ?? ''
+  form.location_lat = proj.location?.lat ?? ''
+  form.location_lng = proj.location?.lng ?? ''
   form.featured = proj.featured ?? false
   form.markdown = ''
   saveResult.value = null
   window.scrollTo({ top: 0, behavior: 'smooth' })
+
+  try {
+    form.markdown = await fetchProjectContent(proj.id, 'zh')
+  } catch {
+    // 暂无正文时留空
+  }
 }
 
 function cancelEdit() {
@@ -552,35 +621,32 @@ function cancelEdit() {
 }
 
 async function deleteProject(id: string) {
-  if (!confirm(`确定删除项目「${id}」？此操作将直接写入 GitHub！`)) return
-  const updated = existingProjects.value.filter(p => p.id !== id)
+  if (!confirm(`确定删除项目「${id}」？此操作将立即从数据库删除！`)) return
   saving.value = true
   try {
-    const res = await fetch('/api/saveData', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        password: adminPassword.value,
-        filePath: 'public/data/projects.json',
-        content: updated,
-        commitMessage: `chore: remove project ${id}`,
-      }),
-    })
-    const data = await res.json()
-    if (data.success) {
-      existingProjects.value = updated
-    } else {
-      alert('删除失败：' + data.error)
-    }
+    await deleteAdminProject(id)
+    existingProjects.value = existingProjects.value.filter(p => p.id !== id)
+  } catch (err: any) {
+    alert('删除失败：' + (err?.message || '未知错误'))
   } finally {
     saving.value = false
   }
 }
 
 onMounted(() => {
-  // Note: saveData with markdown needs special handling — content is a string not JSON
-  // We override the standard JSON stringify in saveData.js for .md files
+  window.addEventListener(ADMIN_AUTH_EXPIRED_EVENT, handleAuthExpired)
+  if (authed.value) {
+    loadProjects()
+  }
 })
+
+onUnmounted(() => {
+  window.removeEventListener(ADMIN_AUTH_EXPIRED_EVENT, handleAuthExpired)
+  if (featuredResultTimer) clearTimeout(featuredResultTimer)
+})
+
+// 保留登出函数以备后续顶部栏调用
+void adminLogout
 </script>
 
 <style scoped>

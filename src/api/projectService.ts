@@ -1,155 +1,76 @@
 // src/api/projectService.ts
-// 纯静态架构：数据来自 /public/data/projects.json，无需后端 API
-import http from './http'
+// 对接 haoyuan-api v1 项目接口（已移除 localStorage featured hack）
+import http, { unwrapData, type ApiEnvelope } from './http'
 import type { Project } from '@/types/project'
 import { i18n } from '@/i18n'
 
-// projects.json 中双语字段的原始结构
-interface I18nString {
-  zh: string
-  en: string
-}
+export const FEATURED_CHANGED_EVENT = 'projects-data-changed'
 
-interface I18nContentPath {
-  zh: string
-  en: string
-}
-
-interface ProjectRaw extends Omit<Project, 'title' | 'subtitle' | 'description'> {
-  title: I18nString
-  subtitle: I18nString
-  description: I18nString
-  content_path?: string | I18nContentPath
-  galleryImage?: string
+/**
+ * 通知页面重新从后端拉取最新项目列表（Admin 写入成功后调用）
+ */
+export function notifyProjectsChanged(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(FEATURED_CHANGED_EVENT))
+  }
 }
 
 function getLang(): string {
   return (i18n.global.locale as any).value ?? 'zh'
 }
 
-function pick(s: I18nString, lang: string): string {
-  return lang === 'en' ? s.en : s.zh
-}
-
-// ════════════════════════════════════════════════════════════
-// localStorage 覆盖层 — 支持 featured 实时设置
-// ════════════════════════════════════════════════════════════
-const FEATURED_OVERRIDES_KEY = 'featured-overrides'
-const FEATURED_CHANGED_EVENT = 'featured-overrides-changed'
-
-interface FeaturedOverrides {
-  [projectId: string]: boolean
-}
-
-function getFeaturedOverrides(): FeaturedOverrides {
-  try {
-    const raw = localStorage.getItem(FEATURED_OVERRIDES_KEY)
-    return raw ? JSON.parse(raw) : {}
-  } catch {
-    return {}
-  }
-}
-
-function setFeaturedOverride(projectId: string, featured: boolean): void {
-  const overrides = getFeaturedOverrides()
-  overrides[projectId] = featured
-  localStorage.setItem(FEATURED_OVERRIDES_KEY, JSON.stringify(overrides))
-  // 清除缓存 + 通知所有监听器刷新数据
-  _cache = null
-  window.dispatchEvent(new CustomEvent(FEATURED_CHANGED_EVENT))
-}
-
-// 清除单个项目覆盖
-function clearFeaturedOverride(projectId: string): void {
-  const overrides = getFeaturedOverrides()
-  delete overrides[projectId]
-  localStorage.setItem(FEATURED_OVERRIDES_KEY, JSON.stringify(overrides))
-}
-
-// 获取项目的最终 featured 值（JSON 源值 + localStorage 覆盖）
-function getEffectiveFeatured(raw: ProjectRaw): boolean {
-  const overrides = getFeaturedOverrides()
-  if (raw.id in overrides) {
-    return overrides[raw.id]
-  }
-  return raw.featured ?? false
-}
-
-// 导出供 AdminView/Views 调用的函数和常量
-export { setFeaturedOverride, clearFeaturedOverride, getFeaturedOverrides, FEATURED_CHANGED_EVENT }
-
-function flatten(raw: ProjectRaw, lang: string): Project {
-  return {
-    ...raw,
-    featured: getEffectiveFeatured(raw), // 应用实时覆盖
-    title: pick(raw.title, lang),
-    subtitle: pick(raw.subtitle, lang),
-    description: pick(raw.description, lang),
-  }
-}
-
-let _cache: ProjectRaw[] | null = null
-
-async function loadRaw(): Promise<ProjectRaw[]> {
-  if (_cache) return _cache
-  const { data } = await http.get<ProjectRaw[] | { data?: ProjectRaw[] } | unknown>('/data/projects.json')
-  // 防御：Axios 某些配置可能将数组包在 { data: [...] } 中
-  let rows: ProjectRaw[]
-  if (Array.isArray(data)) {
-    rows = data as ProjectRaw[]
-  } else if (data && typeof data === 'object' && Array.isArray((data as any).data)) {
-    rows = (data as any).data as ProjectRaw[]
-  } else {
-    console.error('[projectService] Unexpected response shape:', data)
-    rows = []
-  }
-  _cache = rows
-  return rows
+export interface FetchProjectsOptions {
+  tag?: string
+  featured?: boolean
+  lang?: string
 }
 
 /**
- * 获取项目列表（可按 tag 过滤，自动解析当前语言）
+ * 获取项目列表（GET /api/v1/projects?tag=&featured=&lang=）
  */
-export async function fetchProjects(tag?: string): Promise<Project[]> {
-  const lang = getLang()
-  const raws = await loadRaw()
-  const filtered = tag && tag !== 'All'
-    ? raws.filter(p => p.tags.includes(tag))
-    : raws
-  return filtered.map(p => flatten(p, lang))
-}
+export async function fetchProjects(
+  tagOrOpts?: string | FetchProjectsOptions
+): Promise<Project[]> {
+  const opts: FetchProjectsOptions =
+    typeof tagOrOpts === 'string' ? { tag: tagOrOpts } : (tagOrOpts ?? {})
 
-/**
- * 获取单个项目详情
- */
-export async function fetchProjectById(id: string): Promise<Project> {
-  const lang = getLang()
-  const raws = await loadRaw()
-  const raw = raws.find(p => p.id === id)
-  if (!raw) throw new Error(`Project not found: ${id}`)
-  return flatten(raw, lang)
-}
-
-/**
- * 获取项目 Markdown 内容（原始字符串），自动按当前语言选择对应文件
- * content_path 支持字符串（旧格式）或 { zh, en } 双语对象
- */
-export async function fetchProjectContent(id: string): Promise<string> {
-  const lang = getLang()
-  const raws = await loadRaw()
-  const raw = raws.find(p => p.id === id)
-  if (!raw || !raw.content_path) throw new Error(`No content path for: ${id}`)
-
-  let path: string
-  if (typeof raw.content_path === 'object') {
-    path = lang === 'en' ? raw.content_path.en : raw.content_path.zh
-  } else {
-    path = raw.content_path
+  const params: Record<string, string> = {
+    lang: opts.lang ?? getLang(),
+  }
+  if (opts.tag && opts.tag !== 'All') {
+    params.tag = opts.tag
+  }
+  if (typeof opts.featured === 'boolean') {
+    params.featured = String(opts.featured)
   }
 
-  const { data } = await http.get<string>(path, {
-    headers: { Accept: 'text/markdown, text/plain' },
-    transformResponse: [(raw) => raw],
-  })
-  return data
+  const { data } = await http.get<ApiEnvelope<Project[]>>('/api/v1/projects', { params })
+  const rows = unwrapData(data)
+  return Array.isArray(rows) ? rows : []
+}
+
+/**
+ * 获取单个项目详情（GET /api/v1/projects/:id?lang=）
+ */
+export async function fetchProjectById(id: string, lang?: string): Promise<Project> {
+  const { data } = await http.get<ApiEnvelope<Project>>(
+    `/api/v1/projects/${encodeURIComponent(id)}`,
+    { params: { lang: lang ?? getLang() } }
+  )
+  return unwrapData(data)
+}
+
+/**
+ * 获取项目 Markdown 内容（GET /api/v1/projects/:id/content?lang=）
+ */
+export async function fetchProjectContent(id: string, lang?: string): Promise<string> {
+  const { data } = await http.get<string>(
+    `/api/v1/projects/${encodeURIComponent(id)}/content`,
+    {
+      params: { lang: lang ?? getLang() },
+      headers: { Accept: 'text/markdown, text/plain' },
+      transformResponse: [(raw) => raw],
+    }
+  )
+  return typeof data === 'string' ? data : ''
 }

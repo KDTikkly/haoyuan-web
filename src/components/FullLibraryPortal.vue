@@ -527,6 +527,7 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FULL_FALLBACK_POOL } from '@/utils/cloudinaryFallbackPool'
 import { useDeepOverlay } from '@/composables/useDeepOverlay'
+import { fetchSteamOwned } from '@/api/steamService'
 
 const { locale } = useI18n()
 const { enterDeepOverlay, leaveDeepOverlay } = useDeepOverlay()
@@ -625,14 +626,9 @@ async function fetchOwnedGames() {
   ownedLoading.value = true
   ownedError.value   = ''
   try {
-    const res = await fetch('/api/steam-owned')
-    if (res.ok) {
-      const data = await res.json()
-      ownedGames.value = data.games ?? []
-      ownedFetched.value = true
-    } else {
-      ownedError.value = `HTTP ${res.status}`
-    }
+    const data = await fetchSteamOwned()
+    ownedGames.value = data.games ?? []
+    ownedFetched.value = true
   } catch (e: any) {
     ownedError.value = e.message ?? 'Network error'
   } finally {
