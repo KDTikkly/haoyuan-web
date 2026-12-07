@@ -203,8 +203,37 @@
           </svg>
         </button>
 
-        <!-- 右区：明暗主题切换 + 语言切换 -->
+        <!-- 右区：Dev Mode 胶囊 / 开发者登录 + 明暗主题切换 + 语言切换 -->
         <div class="flex items-center justify-center gap-2 px-3 sm:px-5 shrink-0 border-l sm:ml-0" style="border-color: var(--border-glass);">
+          <div v-if="isDeveloper" class="flex items-center gap-1">
+            <RouterLink
+              to="/admin"
+              class="glass-pill active px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wide"
+              title="Open Developer Console (/admin)"
+            >
+              <span class="w-1.5 h-1.5 rounded-full" style="background: var(--accent);"></span>
+              <span class="hidden md:inline">Dev Mode</span>
+              <span class="md:hidden">Dev</span>
+            </RouterLink>
+            <button
+              type="button"
+              class="glass-pill px-2 py-1 font-mono text-[10px]"
+              :title="locale === 'en' ? 'Sign out Dev Mode' : '退出开发者模式'"
+              aria-label="Sign out Dev Mode"
+              @click="logoutDeveloper"
+            >⎋</button>
+          </div>
+          <button
+            v-else
+            type="button"
+            class="glass-pill px-2 py-1 font-mono text-xs opacity-60 hover:opacity-100"
+            title="Developer Login (Ctrl+Shift+L)"
+            aria-label="Developer Login"
+            @click="openLoginModal"
+          >
+            <span aria-hidden="true">⌘</span>
+          </button>
+
           <button
             type="button"
             class="glass-pill px-2.5 py-1 font-mono text-xs font-semibold"
@@ -380,17 +409,20 @@
     <!-- Cookie Consent Banner -->
     <CookieConsent />
 
+    <!-- Developer Login Modal -->
+    <DeveloperLoginModal />
+
     <!-- Footer -->
     <footer
-      class="border-t-[3px] border-ink py-8 px-6 transition-all duration-500"
+      class="border-t py-8 px-6 transition-all duration-500"
+      style="border-color: var(--border-glass);"
       :class="isDrawActive ? 'blur-[8px] brightness-[0.55]' : ''"
     >
-      <div class="max-w-6xl mx-auto flex items-center justify-between font-mono text-xs text-ink-light">
+      <div class="max-w-6xl mx-auto flex items-center justify-between font-mono text-xs" style="color: var(--text-muted);">
         <span>{{ $t('footer.copy') }}</span>
-        <div class="flex gap-3">
-          <span class="inline-block w-3 h-3 bg-memphis-yellow border border-ink"></span>
-          <span class="inline-block w-3 h-3 bg-memphis-blue border border-ink rounded-full"></span>
-          <span class="inline-block w-3 h-3 bg-memphis-coral border border-ink rotate-45"></span>
+        <div class="flex items-center gap-3">
+          <span class="inline-block w-2.5 h-2.5 rounded-full" style="background: var(--status-green);"></span>
+          <span class="inline-block w-2.5 h-2.5 rounded-full" style="background: var(--accent);"></span>
         </div>
       </div>
     </footer>
@@ -405,10 +437,13 @@ import LangToggle from '@/components/LangToggle.vue'
 import ChatWidget from '@/components/ChatWidget.vue'
 import MemphisGameBg from '@/components/MemphisGameBg.vue'
 import CookieConsent from '@/components/CookieConsent.vue'
+import DeveloperLoginModal from '@/components/admin/DeveloperLoginModal.vue'
 import { useGlobalSearch } from '@/composables/useGlobalSearch'
+import { useDeveloperAuth } from '@/composables/useDeveloperAuth'
 
 const { t, locale } = useI18n()
 const router = useRouter()
+const { isDeveloper, initAuth, openLoginModal, logoutDeveloper } = useDeveloperAuth()
 
 // ── 明暗主题切换（同步 :root.dark 与 localStorage）──
 const THEME_KEY = 'haoyuan-theme'
@@ -582,14 +617,28 @@ function onSearchKeydown(e) {
 // query 变化时重置键盘选中
 watch(searchQuery, () => { activeIdx.value = -1 })
 
-// 页面加载后预热 geo API，避免首次搜索延迟
+function handleGlobalDevShortcut(e) {
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'l') {
+    e.preventDefault()
+    if (!isDeveloper.value) {
+      openLoginModal()
+    } else {
+      router.push('/admin')
+    }
+  }
+}
+
+// 页面加载后预热 geo API，校验开发者登录态，注册快捷键
 onMounted(() => {
   getSearchEngine()
   startPhCycle()
+  initAuth()
+  window.addEventListener('keydown', handleGlobalDevShortcut)
 })
 
 onUnmounted(() => {
   stopPhCycle()
+  window.removeEventListener('keydown', handleGlobalDevShortcut)
 })
 
 // ── v-click-outside 指令（局部注册） ──

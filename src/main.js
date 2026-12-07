@@ -12,7 +12,8 @@ const router = createRouter({
     { path: '/projects', name: 'projects', component: () => import('./views/ProjectsView.vue') },
     { path: '/gaming', name: 'gaming', component: () => import('./views/GamingView.vue') },
     { path: '/resume', name: 'resume', component: () => import('./views/ResumeView.vue') },
-    { path: '/hidden-admin', name: 'admin', component: () => import('./views/AdminView.vue') },
+    { path: '/admin', name: 'admin', component: () => import('./views/AdminView.vue') },
+    { path: '/hidden-admin', redirect: '/admin' },
   ],
   scrollBehavior: () => ({ top: 0 })
 })

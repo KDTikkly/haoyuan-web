@@ -12,7 +12,14 @@ import type { ExternalLink, MediaItem, ProjectLocation } from '@/types/project'
 
 export interface AdminLoginData {
   token: string
+  username?: string
   expires_in: number
+}
+
+export interface AdminMeData {
+  authenticated: boolean
+  username: string
+  expires_at: string
 }
 
 export interface AdminProjectPayload {
@@ -66,8 +73,9 @@ export function adminLogout(): void {
   clearAdminToken()
 }
 
-export async function adminLogin(password: string): Promise<AdminLoginData> {
+export async function adminLogin(password: string, username?: string): Promise<AdminLoginData> {
   const { data } = await http.post<ApiEnvelope<AdminLoginData>>('/api/v1/admin/login', {
+    ...(username ? { username: username.trim() } : {}),
     password,
   })
   const payload = unwrapData(data)
@@ -76,6 +84,15 @@ export async function adminLogin(password: string): Promise<AdminLoginData> {
   }
   setAdminToken(payload.token)
   return payload
+}
+
+export async function login(username: string, password: string): Promise<AdminLoginData> {
+  return adminLogin(password, username)
+}
+
+export async function fetchMe(): Promise<AdminMeData> {
+  const { data } = await http.get<ApiEnvelope<AdminMeData>>('/api/v1/admin/me')
+  return unwrapData(data)
 }
 
 export async function createAdminProject(

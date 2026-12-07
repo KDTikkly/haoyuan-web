@@ -21,6 +21,16 @@
           <span v-if="cityMarkers.length > 0" class="glass-pill px-3 py-1 font-mono text-xs tabular-nums" style="color: var(--text-secondary);">
             {{ cityMarkers.length }} {{ locale === 'en' ? 'Cities' : '座城市' }}
           </span>
+          <!-- Dev Mode: + Add Project -->
+          <button
+            v-if="isDeveloper"
+            type="button"
+            class="rounded-full px-3.5 py-1 font-mono text-xs font-bold uppercase tracking-wider transition-transform hover:-translate-y-0.5"
+            style="background: var(--accent); color: #FAF9F6;"
+            @click="openCreateDrawer"
+          >
+            + {{ locale === 'en' ? 'Add Project' : '新建项目' }}
+          </button>
         </div>
 
         <div>
@@ -120,12 +130,31 @@
       tag="div"
       class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"
     >
-      <ProjectCard
-        v-for="p in filtered"
-        :key="p.id"
-        :project="p"
-        @open="openProject(p)"
-      />
+      <div v-for="p in filtered" :key="p.id" class="relative group/dev">
+        <ProjectCard
+          :project="p"
+          @open="openProject(p)"
+        />
+        <!-- Dev Mode inline Edit / Delete overlay -->
+        <div
+          v-if="isDeveloper"
+          class="absolute top-3 right-3 z-20 flex items-center gap-1.5"
+        >
+          <button
+            type="button"
+            class="glass-pill px-2.5 py-1 font-mono text-[10px] font-bold uppercase"
+            title="Edit project"
+            @click.stop="openEditDrawer(p)"
+          >✎ Edit</button>
+          <button
+            type="button"
+            class="glass-pill px-2.5 py-1 font-mono text-[10px] font-bold uppercase"
+            style="color: var(--accent);"
+            title="Delete project"
+            @click.stop="handleDeleteProject(p)"
+          >✕</button>
+        </div>
+      </div>
     </TransitionGroup>
 
     <!-- ── Empty State ── -->
@@ -151,6 +180,13 @@
       :visible="!!activeProject"
       @close="activeProject = null"
     />
+
+    <ProjectEditorDrawer
+      :visible="editorOpen"
+      :project="editingProject"
+      @close="editorOpen = false"
+      @saved="loadProjects"
+    />
   </div>
 </template>
 
@@ -160,10 +196,14 @@ import { useI18n } from 'vue-i18n'
 import ProjectCard from '@/components/ProjectCard.vue'
 import ProjectSlideOver from '@/components/ProjectSlideOver.vue'
 import ProjectGlobe, { type GlobeMarkerInput } from '@/components/ProjectGlobe.vue'
+import ProjectEditorDrawer from '@/components/admin/ProjectEditorDrawer.vue'
 import { fetchProjects, FEATURED_CHANGED_EVENT } from '@/api/projectService'
+import { deleteAdminProject } from '@/api/adminService'
+import { useDeveloperAuth } from '@/composables/useDeveloperAuth'
 import type { Project } from '@/types/project'
 
 const { locale } = useI18n()
+const { isDeveloper } = useDeveloperAuth()
 
 const projects = ref<Project[]>([])
 const loading = ref(true)
@@ -172,6 +212,35 @@ const activeTag = ref('All')
 const activeCity = ref<string | null>(null)
 const sortByDate = ref(false)
 const activeProject = ref<Project | null>(null)
+
+const editorOpen = ref(false)
+const editingProject = ref<Project | null>(null)
+
+function openCreateDrawer() {
+  editingProject.value = null
+  editorOpen.value = true
+}
+
+function openEditDrawer(p: Project) {
+  editingProject.value = p
+  editorOpen.value = true
+}
+
+async function handleDeleteProject(p: Project) {
+  const ok = confirm(
+    locale.value === 'en'
+      ? `Delete project "${p.title}" (${p.id})?`
+      : `确定删除项目「${p.title}」（${p.id}）？`
+  )
+  if (!ok) return
+  try {
+    await deleteAdminProject(p.id)
+    if (activeProject.value?.id === p.id) activeProject.value = null
+    await loadProjects()
+  } catch (err: any) {
+    alert(err?.message || '删除失败')
+  }
+}
 
 const allTags = computed(() => {
   const set = new Set<string>(['All'])
@@ -185,7 +254,6 @@ const allTags = computed(() => {
 
 const featuredCount = computed(() => projects.value.filter((p) => p.featured).length)
 
-// Aggregate real geographic coordinates from project.location (skip projects without valid lat/lng)
 const cityMarkers = computed<GlobeMarkerInput[]>(() => {
   const map = new Map<string, GlobeMarkerInput>()
   for (const p of projects.value) {
