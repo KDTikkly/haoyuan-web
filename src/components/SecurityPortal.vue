@@ -293,7 +293,7 @@ function copyAddress() {
 }
 
 .portal-title {
-  font-family: 'Space Grotesk', Inter, sans-serif;
+  font-family: var(--font-display);
   font-size: 18px;
   font-weight: 800;
   color: #1A1A1A;
@@ -580,7 +580,7 @@ function copyAddress() {
   justify-content: center;
   background: #1A1A1A;
   color: #FFD600;
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-display);
   font-size: 64px;
   font-weight: 900;
   width: 68px;

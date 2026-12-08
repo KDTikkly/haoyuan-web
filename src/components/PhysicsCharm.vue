@@ -524,7 +524,7 @@ onUnmounted(() => {
 
 /* ── 主标题 ─────────────────────────────────────────────────────────────── */
 .charm-title {
-  font-family: 'Space Grotesk', Inter, sans-serif;
+  font-family: var(--font-display);
   font-size: 42px;
   font-weight: 900;
   color: #1A1A1A;

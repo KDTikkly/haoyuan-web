@@ -271,7 +271,7 @@ function bilibiliEmbed(url: string) {
 
 /* prose 基础样式 */
 :deep(.prose h3) {
-  font-family: 'Space Grotesk', Inter, sans-serif;
+  font-family: var(--font-display);
   font-weight: 800;
   font-size: 15px;
   margin-bottom: 8px;

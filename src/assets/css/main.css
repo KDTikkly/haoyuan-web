@@ -19,8 +19,24 @@
   --accent: #D97757;
   --accent-soft: rgba(217, 119, 87, 0.16);
   --status-green: #10B981;
+  --status-amber: #F59E0B;
+  --status-red: #EF4444;
   --shadow-glass: 0 4px 20px -2px rgba(24, 24, 27, 0.06), 0 1px 3px rgba(24, 24, 27, 0.04);
   --shadow-glass-hover: 0 12px 28px -4px rgba(24, 24, 27, 0.10), 0 4px 12px -2px rgba(217, 119, 87, 0.12);
+
+  /* Typography Tokens (see design.md) */
+  --font-sans: 'Google Sans Flex', 'Google Sans', 'Plus Jakarta Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-display: 'Google Sans Flex', 'Google Sans', 'Plus Jakarta Sans', 'Noto Sans SC', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Motion Tokens (Material 3 aligned, consumed by T8-3) */
+  --ease-emphasized-decel: cubic-bezier(0.05, 0.7, 0.1, 1.0);
+  --ease-emphasized-accel: cubic-bezier(0.3, 0.0, 0.8, 0.15);
+  --ease-standard: cubic-bezier(0.2, 0.0, 0.0, 1.0);
+  --dur-micro: 120ms;
+  --dur-short: 200ms;
+  --dur-medium: 320ms;
+  --dur-long: 480ms;
 }
 
 :root.dark {
@@ -47,6 +63,10 @@ html {
   overflow-x: clip;
   background-color: var(--bg-canvas);
   color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 body {
@@ -55,8 +75,9 @@ body {
   overflow-x: clip;
   background-color: var(--bg-canvas);
   color: var(--text-primary);
+  font-family: var(--font-sans);
   font-size: 15px;
-  line-height: 1.65;
+  line-height: 1.6;
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
@@ -82,6 +103,15 @@ body {
   -webkit-backdrop-filter: blur(20px) saturate(160%);
   border: 1px solid var(--border-glass);
   box-shadow: var(--shadow-glass);
+}
+
+/* 模态框与抽屉浮层（24px 深度毛玻璃） */
+.glass-modal {
+  background: var(--bg-glass-strong);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-glass-hover);
 }
 
 /* 内容卡片（16px 毛玻璃 + 圆角 16px + 克制悬浮反馈） */
@@ -135,33 +165,50 @@ body {
   color: var(--accent);
 }
 
-/* 等宽数字对齐（统计数值 / 年份 / Steam 数据） */
-.tabular-nums {
+/* 等宽数字对齐（统计数值 / 年份 / 日期 / Steam 指标 / 延迟） */
+.tabular-nums,
+.mono-stat,
+time,
+.font-mono {
   font-variant-numeric: tabular-nums;
 }
 
 /* ════════════════════════════════════════════
-   HCI Typography System
+   Google-Style Typography System (see design.md)
 ════════════════════════════════════════════ */
 
+h1, h2, h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
 .type-display {
-  @apply font-display font-black tracking-tight;
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.02em;
   font-size: clamp(2.25rem, 5vw, 3rem);
   line-height: 1.1;
 }
 
 .type-card-title {
-  @apply font-display font-extrabold text-xl tracking-tight leading-tight;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
 }
 
 .type-body-zh {
+  font-family: var(--font-sans);
   font-size: 15px;
-  line-height: 1.65;
+  line-height: 1.6;
   color: var(--text-secondary);
 }
 
 .type-tag {
-  @apply font-mono uppercase tracking-wider;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   font-size: 12px;
   line-height: 1.4;
 }
@@ -172,7 +219,7 @@ body {
 }
 
 .type-body-en {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 14px;
   line-height: 1.6;
   color: var(--text-primary);
@@ -184,18 +231,22 @@ body {
   line-height: 1.5;
 }
 
-p { line-height: 1.65; }
-.font-mono { line-height: 1.5; }
+p { line-height: 1.6; }
+.font-mono {
+  font-family: var(--font-mono);
+  line-height: 1.5;
+}
 
 .prose-zh {
+  font-family: var(--font-sans);
   font-size: 15px;
-  line-height: 1.7;
+  line-height: 1.65;
   color: var(--text-primary);
   letter-spacing: 0.01em;
 }
 
 @media (max-width: 640px) {
-  body { font-size: 15px; letter-spacing: 0.015em; }
+  body { font-size: 15px; }
   .font-mono { line-height: 1.5; }
 }
 
