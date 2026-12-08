@@ -7,9 +7,9 @@
       :style="{ opacity: ready ? 1 : 0, transition: 'opacity 0.5s ease' }"
       aria-label="Interactive global project footprint globe"
       @pointerdown="onPointerDown"
-      @pointerup="onPointerUp"
-      @pointerout="onPointerUp"
       @pointermove="onPointerMove"
+      @pointerup="onPointerUp"
+      @pointercancel="onPointerUp"
     />
 
     <!-- Floating Glassmorphism Focus Pill -->
@@ -55,24 +55,41 @@ const canvasRef = ref<HTMLCanvasElement | null>(null)
 const ready = ref(false)
 const isDark = ref(false)
 
-// Default orientation: East Asia (Shenzhen / HK / Shanghai / Tokyo), gently rotating toward UAE & Oxford
+// Default orientation: East Asia (Shenzhen / HK / Shanghai / Tokyo)
 const DEFAULT_PHI = 2.88
 const DEFAULT_THETA = 0.42
 
+// Physical rotation & drag constants (frame-rate independent via deltaTime)
+// In cobe's coordinate system, increasing phi moves front-face continents left-to-right (West -> East)
+const AUTO_ROTATE_SPEED = 0.18 // rad/s (~35s per revolution)
+const MAX_THETA = 1.15 // rad (~66 deg) to prevent polar flip
+const DAMPING_RATE = 5.5 // exponential damping constant: Math.exp(-5.5 * dt)
+const VELOCITY_EPSILON = 0.01 // rad/s threshold to settle velocity to zero
+const AUTO_BLEND_THRESHOLD = 0.25 // rad/s below which natural auto-rotation blends smoothly back in
+const MAX_ANGULAR_VELOCITY = 10 // rad/s cap for rapid flicks
+
 let currentPhi = DEFAULT_PHI
 let currentTheta = DEFAULT_THETA
-let targetPhi: number | null = null
-let targetTheta: number | null = null
+let focusTarget: { phi: number; theta: number } | null = null
 
-// Pointer drag & inertia state
-let pointerInteracting: number | null = null
-let pointerInteractionMovement = 0
-let dragVelocity = 0
+// Dual-axis pointer drag & angular momentum state
+let activePointerId: number | null = null
+let lastPointerX = 0
+let lastPointerY = 0
+let lastPointerMoveTime = 0
+let velPhi = 0
+let velTheta = 0
 
 let globe: ReturnType<typeof createGlobe> | null = null
+let rafId: number | null = null
+let lastFrameTime = 0
 let resizeObserver: ResizeObserver | null = null
 let themeObserver: MutationObserver | null = null
 let currentSize = 320
+
+function clamp(val: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, val))
+}
 
 const focusedMarker = computed(() => {
   if (!props.focusedCity) return null
@@ -82,7 +99,7 @@ const focusedMarker = computed(() => {
 function computeFocusAngles(lat: number, lng: number) {
   return {
     phi: Math.PI - ((lng * Math.PI) / 180 - Math.PI / 2),
-    theta: (lat * Math.PI) / 180,
+    theta: clamp((lat * Math.PI) / 180, -MAX_THETA, MAX_THETA),
   }
 }
 
@@ -106,12 +123,11 @@ function buildCobeMarkers() {
 function syncFocusTarget() {
   const fm = focusedMarker.value
   if (fm && Number.isFinite(fm.lat) && Number.isFinite(fm.lng)) {
-    const { phi, theta } = computeFocusAngles(fm.lat, fm.lng)
-    targetPhi = phi
-    targetTheta = theta
+    focusTarget = computeFocusAngles(fm.lat, fm.lng)
+    velPhi = 0
+    velTheta = 0
   } else {
-    targetPhi = null
-    targetTheta = null
+    focusTarget = null
   }
 }
 
@@ -120,11 +136,98 @@ function readTheme(): boolean {
   return document.documentElement.classList.contains('dark')
 }
 
+function getThemeOptions(dark: boolean) {
+  return {
+    dark: dark ? 1 : 0,
+    diffuse: dark ? 1.3 : 1.2,
+    mapBrightness: dark ? 6 : 1.8,
+    baseColor: (dark ? [0.16, 0.16, 0.15] : [0.96, 0.95, 0.93]) as [number, number, number],
+    markerColor: [0.85, 0.47, 0.34] as [number, number, number], // Warm Terracotta #D97757
+    glowColor: (dark ? [0.35, 0.2, 0.16] : [0.98, 0.96, 0.94]) as [number, number, number],
+  }
+}
+
+function stopLoop() {
+  if (rafId !== null) {
+    cancelAnimationFrame(rafId)
+    rafId = null
+  }
+}
+
 function destroyGlobe() {
+  stopLoop()
   if (globe) {
     globe.destroy()
     globe = null
   }
+}
+
+function tick(now: number) {
+  if (!globe) {
+    rafId = null
+    return
+  }
+
+  const dt = lastFrameTime > 0 ? Math.min((now - lastFrameTime) / 1000, 0.05) : 1 / 60
+  lastFrameTime = now
+
+  if (activePointerId !== null) {
+    // If user holds pointer still before releasing, decay stored fling velocity
+    if (now - lastPointerMoveTime > 45) {
+      const holdDecay = Math.exp(-12 * dt)
+      velPhi *= holdDecay
+      velTheta *= holdDecay
+    }
+  } else if (focusTarget !== null) {
+    // Shortest-arc frame-rate-independent interpolation to focused city
+    const alpha = 1 - Math.exp(-6.5 * dt)
+    const deltaPhi =
+      ((focusTarget.phi - currentPhi + Math.PI * 3) % (Math.PI * 2)) - Math.PI
+    currentPhi += deltaPhi * alpha
+    currentTheta = clamp(
+      currentTheta + (focusTarget.theta - currentTheta) * alpha,
+      -MAX_THETA,
+      MAX_THETA
+    )
+  } else {
+    // Coast with angular momentum inertia + exponential damping
+    const hasInertia =
+      Math.abs(velPhi) > VELOCITY_EPSILON || Math.abs(velTheta) > VELOCITY_EPSILON
+    if (hasInertia) {
+      currentPhi += velPhi * dt
+      const nextTheta = currentTheta + velTheta * dt
+      if (nextTheta > MAX_THETA || nextTheta < -MAX_THETA) {
+        currentTheta = clamp(nextTheta, -MAX_THETA, MAX_THETA)
+        velTheta = 0
+      } else {
+        currentTheta = nextTheta
+      }
+
+      const damping = Math.exp(-DAMPING_RATE * dt)
+      velPhi *= damping
+      velTheta *= damping
+
+      if (Math.abs(velPhi) <= VELOCITY_EPSILON) velPhi = 0
+      if (Math.abs(velTheta) <= VELOCITY_EPSILON) velTheta = 0
+    }
+
+    // Smoothly blend back into natural West-to-East Earth rotation with zero stutter
+    const autoBlend = clamp(1 - Math.abs(velPhi) / AUTO_BLEND_THRESHOLD, 0, 1)
+    currentPhi += AUTO_ROTATE_SPEED * autoBlend * dt
+  }
+
+  globe.update({
+    phi: currentPhi,
+    theta: currentTheta,
+  })
+
+  rafId = requestAnimationFrame(tick)
+}
+
+function startLoop() {
+  stopLoop()
+  lastFrameTime = performance.now()
+  rafId = requestAnimationFrame(tick)
 }
 
 function mountGlobe() {
@@ -134,70 +237,72 @@ function mountGlobe() {
   const rect = wrapRef.value.getBoundingClientRect()
   currentSize = Math.max(Math.round(rect.width), 220)
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
-  const dark = isDark.value
 
   globe = createGlobe(canvasRef.value, {
     devicePixelRatio: dpr,
-    width: currentSize * dpr,
-    height: currentSize * dpr,
+    width: currentSize,
+    height: currentSize,
     phi: currentPhi,
     theta: currentTheta,
-    dark: dark ? 1 : 0,
-    diffuse: dark ? 1.3 : 1.2,
     mapSamples: 16000,
-    mapBrightness: dark ? 6 : 1.8,
-    baseColor: dark ? [0.16, 0.16, 0.15] : [0.96, 0.95, 0.93],
-    markerColor: [0.85, 0.47, 0.34], // Warm Terracotta #D97757
-    glowColor: dark ? [0.35, 0.20, 0.16] : [0.98, 0.96, 0.94],
+    ...getThemeOptions(isDark.value),
     markers: buildCobeMarkers(),
-    onRender(state) {
-      if (pointerInteracting === null) {
-        if (Math.abs(dragVelocity) > 0.0005) {
-          currentPhi += dragVelocity
-          dragVelocity *= 0.92
-        } else if (targetPhi !== null && targetTheta !== null) {
-          // Shortest-arc smooth interpolation to focused city
-          const deltaPhi = ((targetPhi - currentPhi + Math.PI * 3) % (Math.PI * 2)) - Math.PI
-          currentPhi += deltaPhi * 0.08
-          currentTheta += (targetTheta - currentTheta) * 0.08
-        } else {
-          // Gentle ambient rotation
-          currentPhi += 0.003
-          currentTheta += (DEFAULT_THETA - currentTheta) * 0.03
-        }
-      }
-
-      state.phi = currentPhi + pointerInteractionMovement
-      state.theta = currentTheta
-      state.width = currentSize * dpr
-      state.height = currentSize * dpr
-    },
   })
 
   ready.value = true
+  startLoop()
 }
 
 function onPointerDown(e: PointerEvent) {
-  pointerInteracting = e.clientX
-  pointerInteractionMovement = 0
-  dragVelocity = 0
+  // Immediately decouple from any active city focus animation so we never fight the user
+  focusTarget = null
+  activePointerId = e.pointerId
+  lastPointerX = e.clientX
+  lastPointerY = e.clientY
+  lastPointerMoveTime = performance.now()
+  velPhi = 0
+  velTheta = 0
   ;(e.currentTarget as HTMLElement)?.setPointerCapture?.(e.pointerId)
 }
 
 function onPointerMove(e: PointerEvent) {
-  if (pointerInteracting !== null) {
-    const delta = e.clientX - pointerInteracting
-    const nextMove = delta / 180
-    dragVelocity = (nextMove - pointerInteractionMovement) * 0.6
-    pointerInteractionMovement = nextMove
-  }
+  if (activePointerId === null || e.pointerId !== activePointerId) return
+
+  const now = performance.now()
+  const dx = e.clientX - lastPointerX
+  const dy = e.clientY - lastPointerY
+  const moveDt = Math.max((now - lastPointerMoveTime) / 1000, 0.004)
+
+  lastPointerX = e.clientX
+  lastPointerY = e.clientY
+  lastPointerMoveTime = now
+
+  // Map cursor displacement to sphere surface radians (1:1 visual tracking)
+  const sensitivity = (Math.PI * 1.15) / Math.max(currentSize, 220)
+  const dPhi = dx * sensitivity
+  const dTheta = dy * sensitivity
+
+  currentPhi += dPhi
+  currentTheta = clamp(currentTheta + dTheta, -MAX_THETA, MAX_THETA)
+
+  // Exponentially smoothed instantaneous angular velocity for natural release inertia
+  const instVelPhi = clamp(dPhi / moveDt, -MAX_ANGULAR_VELOCITY, MAX_ANGULAR_VELOCITY)
+  const instVelTheta = clamp(dTheta / moveDt, -MAX_ANGULAR_VELOCITY, MAX_ANGULAR_VELOCITY)
+  velPhi = velPhi * 0.45 + instVelPhi * 0.55
+  velTheta = velTheta * 0.45 + instVelTheta * 0.55
 }
 
-function onPointerUp() {
-  if (pointerInteracting !== null) {
-    currentPhi += pointerInteractionMovement
-    pointerInteractionMovement = 0
-    pointerInteracting = null
+function onPointerUp(e: PointerEvent) {
+  if (activePointerId === null || e.pointerId !== activePointerId) return
+  if (performance.now() - lastPointerMoveTime > 80) {
+    velPhi = 0
+    velTheta = 0
+  }
+  activePointerId = null
+  try {
+    ;(e.currentTarget as HTMLElement)?.releasePointerCapture?.(e.pointerId)
+  } catch {
+    // Ignore if pointer capture was already released
   }
 }
 
@@ -205,8 +310,9 @@ watch(
   () => [props.focusedCity, props.markers],
   () => {
     syncFocusTarget()
-    // Re-create globe so COBE updates marker sizes (0.09 vs 0.045 anti-overlap)
-    if (canvasRef.value && wrapRef.value) {
+    if (globe) {
+      globe.update({ markers: buildCobeMarkers() })
+    } else if (canvasRef.value && wrapRef.value) {
       mountGlobe()
     }
   },
@@ -225,7 +331,11 @@ onMounted(() => {
       const next = Math.max(Math.round(entry.contentRect.width), 220)
       if (Math.abs(next - currentSize) >= 8) {
         currentSize = next
-        mountGlobe()
+        if (globe) {
+          globe.update({ width: currentSize, height: currentSize })
+        } else {
+          mountGlobe()
+        }
       }
     })
     resizeObserver.observe(wrapRef.value)
@@ -236,7 +346,11 @@ onMounted(() => {
       const nextDark = readTheme()
       if (nextDark !== isDark.value) {
         isDark.value = nextDark
-        mountGlobe()
+        if (globe) {
+          globe.update(getThemeOptions(isDark.value))
+        } else {
+          mountGlobe()
+        }
       }
     })
     themeObserver.observe(document.documentElement, {

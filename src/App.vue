@@ -54,8 +54,9 @@
             <input
               ref="searchInputEl"
               v-model="searchQuery"
-              type="text"
-              role="combobox"
+              type="search"
+              name="site-search"
+              role="searchbox"
               :aria-expanded="searchIsOpen"
               aria-autocomplete="list"
               aria-controls="global-search-list"
@@ -67,7 +68,12 @@
               style="background: var(--bg-glass); color: var(--text-primary); border-color: var(--border-glass);"
               placeholder=" "
               autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
               spellcheck="false"
+              data-lpignore="true"
+              data-1p-ignore
+              data-form-type="other"
               @input="onSearchInput"
               @focus="onSearchFocus"
               @blur="onSearchBlur"
@@ -258,18 +264,24 @@
             <input
               ref="mobileSearchInputEl"
               v-model="searchQuery"
-              type="text"
-              role="combobox"
+              type="search"
+              name="site-search-mobile"
+              role="searchbox"
               :aria-expanded="searchIsOpen"
               aria-autocomplete="list"
               aria-controls="mobile-search-list"
-              class="flex-1 font-mono text-[13px] font-bold bg-warm-white text-ink
+              class="search-input flex-1 font-mono text-[13px] font-bold bg-warm-white text-ink
                      border-r-0 border-[2px] border-ink
                      px-4 py-0 outline-none
                      focus:bg-[#FFFBE8]"
               :placeholder="locale === 'en' ? 'Search...' : '搜索...'"
               autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
               spellcheck="false"
+              data-lpignore="true"
+              data-1p-ignore
+              data-form-type="other"
               @input="onSearchInput"
               @keydown="onMobileSearchKeydown"
             />
@@ -843,6 +855,10 @@ const navLinks = [
 /* ── 搜索栏 ── */
 .search-input {
   transition: background 0.12s;
+}
+.search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
 }
 .search-input:focus {
   box-shadow: inset 2px 2px 0 0 #1A1A1A;
