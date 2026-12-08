@@ -7,7 +7,7 @@
         style="background: rgba(20, 20, 19, 0.55); backdrop-filter: blur(8px);"
         @click.self="closeLoginModal"
       >
-        <div class="glass-surface rounded-3xl w-full max-w-md p-6 sm:p-8 relative">
+        <div class="modal-panel glass-modal rounded-3xl w-full max-w-md p-6 sm:p-8 relative">
           <div class="flex items-center justify-between mb-6">
             <div class="flex items-center gap-2.5">
               <span class="glass-pill active px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider">
@@ -320,12 +320,5 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.modal-fade-enter-active,
-.modal-fade-leave-active {
-  transition: opacity 0.2s ease;
-}
-.modal-fade-enter-from,
-.modal-fade-leave-to {
-  opacity: 0;
-}
+/* Modal spring transitions are provided globally by src/styles/motion.css */
 </style>

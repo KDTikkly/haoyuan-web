@@ -1,0 +1,205 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Motion System — Material 3 / Google AI Labs / Gemini / Antigravity
+   Only animates GPU-composited properties (transform, opacity, filter).
+   Never mutates width, height, top, left, or layout-triggering props.
+═══════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --ease-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1.0);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-spring: cubic-bezier(0.22, 1.18, 0.36, 1);
+
+  --dur-fast: 150ms;
+  --dur-normal: 280ms;
+  --dur-slow: 450ms;
+
+  --glow-color: rgba(217, 119, 87, 0.20);
+  --glow-border: rgba(217, 119, 87, 0.36);
+}
+
+:root.dark {
+  --glow-color: rgba(217, 119, 87, 0.26);
+  --glow-border: rgba(217, 119, 87, 0.46);
+}
+
+/* ── 1. Staggered Scroll Reveal (IntersectionObserver) ── */
+.reveal-item {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity var(--dur-slow) var(--ease-emphasized) var(--reveal-delay, 0ms),
+    transform var(--dur-slow) var(--ease-emphasized) var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.reveal-item.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+  will-change: auto;
+}
+
+/* ── 2. Gemini / Antigravity Pointer-Following Ambient Glow ── */
+.ambient-glow {
+  position: relative;
+  isolation: isolate;
+}
+
+.ambient-glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 1;
+  background: radial-gradient(
+    260px circle at var(--glow-x, 50%) var(--glow-y, 50%),
+    var(--glow-color),
+    transparent 65%
+  );
+  transition: opacity var(--dur-normal) var(--ease-standard);
+}
+
+.ambient-glow:hover::before,
+.ambient-glow:focus-within::before {
+  opacity: 1;
+}
+
+/* ── 3. Page Route Transition (<RouterView> fade + 8px vertical shift) ── */
+.page-enter-active {
+  transition:
+    opacity var(--dur-normal) var(--ease-emphasized),
+    transform var(--dur-normal) var(--ease-emphasized);
+}
+
+.page-leave-active {
+  transition:
+    opacity var(--dur-fast) var(--ease-standard),
+    transform var(--dur-fast) var(--ease-standard);
+}
+
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.page-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+/* ── 4. Modal & Drawer Spring Transitions ── */
+.modal-fade-enter-active,
+.modal-fade-leave-active {
+  transition: opacity var(--dur-normal) var(--ease-standard);
+}
+
+.modal-fade-enter-active .modal-panel {
+  transition:
+    opacity var(--dur-normal) var(--ease-emphasized),
+    transform var(--dur-normal) var(--ease-spring);
+}
+
+.modal-fade-leave-active .modal-panel {
+  transition:
+    opacity var(--dur-fast) var(--ease-standard),
+    transform var(--dur-fast) var(--ease-standard);
+}
+
+.modal-fade-enter-from,
+.modal-fade-leave-to {
+  opacity: 0;
+}
+
+.modal-fade-enter-from .modal-panel {
+  opacity: 0;
+  transform: translateY(12px) scale(0.96);
+}
+
+.modal-fade-leave-to .modal-panel {
+  opacity: 0;
+  transform: translateY(6px) scale(0.98);
+}
+
+.drawer-fade-enter-active,
+.drawer-fade-leave-active {
+  transition: opacity var(--dur-normal) var(--ease-standard);
+}
+
+.drawer-fade-enter-active .drawer-panel {
+  transition:
+    opacity var(--dur-normal) var(--ease-emphasized),
+    transform var(--dur-normal) var(--ease-emphasized);
+}
+
+.drawer-fade-leave-active .drawer-panel {
+  transition:
+    opacity var(--dur-fast) var(--ease-standard),
+    transform var(--dur-fast) var(--ease-standard);
+}
+
+.drawer-fade-enter-from,
+.drawer-fade-leave-to {
+  opacity: 0;
+}
+
+.drawer-fade-enter-from .drawer-panel,
+.drawer-fade-leave-to .drawer-panel {
+  opacity: 0;
+  transform: translateX(28px);
+}
+
+/* ── 5. Pill Spring Micro-Interaction ── */
+.glass-pill {
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard),
+    transform var(--dur-fast) var(--ease-spring);
+}
+
+.glass-pill:active {
+  transform: scale(0.96);
+}
+
+/* ── 6. Accessibility: Mandatory Reduced Motion Downgrade ── */
+@media (prefers-reduced-motion: reduce) {
+  .reveal-item,
+  .reveal-item.is-revealed {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .ambient-glow::before {
+    display: none !important;
+  }
+
+  .page-enter-active,
+  .page-leave-active,
+  .modal-fade-enter-active,
+  .modal-fade-leave-active,
+  .modal-fade-enter-active .modal-panel,
+  .modal-fade-leave-active .modal-panel,
+  .drawer-fade-enter-active,
+  .drawer-fade-leave-active,
+  .drawer-fade-enter-active .drawer-panel,
+  .drawer-fade-leave-active .drawer-panel {
+    transition-duration: 0.01ms !important;
+  }
+
+  .page-enter-from,
+  .page-leave-to,
+  .modal-fade-enter-from .modal-panel,
+  .modal-fade-leave-to .modal-panel,
+  .drawer-fade-enter-from .drawer-panel,
+  .drawer-fade-leave-to .drawer-panel {
+    transform: none !important;
+  }
+
+  .glass-card:hover,
+  .glass-pill:hover,
+  .glass-pill:active {
+    transform: none !important;
+  }
+}

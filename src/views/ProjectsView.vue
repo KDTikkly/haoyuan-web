@@ -130,7 +130,12 @@
       tag="div"
       class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"
     >
-      <div v-for="p in filtered" :key="p.id" class="relative group/dev">
+      <div
+        v-for="(p, idx) in filtered"
+        :key="p.id"
+        v-reveal="idx * 50"
+        class="relative group/dev"
+      >
         <ProjectCard
           :project="p"
           @open="openProject(p)"

@@ -2,52 +2,45 @@
   <div class="max-w-6xl mx-auto px-6 py-16">
 
     <!-- ── Page Header ── -->
-    <div class="mb-16 border-b-[3px] border-ink pb-8">
-      <div class="inline-flex items-center gap-2 border-2 border-ink px-3 py-1 font-mono text-xs mb-6 bg-memphis-yellow">
-        <span class="w-2 h-2 rounded-full bg-ink"></span>
+    <div v-reveal="0" class="mb-14 border-b pb-8" style="border-color: var(--border-glass);">
+      <div class="glass-pill active px-3 py-1 font-mono text-xs font-semibold mb-5">
+        <span class="w-1.5 h-1.5 rounded-full" style="background: var(--accent);"></span>
         {{ t('resume.badge') }}
       </div>
-      <h1 class="font-display font-extrabold text-5xl mb-3">{{ t('resume.hub_title') }}</h1>
-      <p class="font-mono text-sm text-ink/60 tracking-widest uppercase">
+      <h1 class="type-display mb-3" style="color: var(--text-primary);">{{ t('resume.hub_title') }}</h1>
+      <p class="font-mono text-sm tracking-widest uppercase" style="color: var(--text-muted);">
         {{ t('resume.hub_subtitle') }}
       </p>
     </div>
 
     <!-- ── Dual Resume Cards ── -->
-    <div class="grid md:grid-cols-2 gap-8 mb-16">
+    <div class="grid md:grid-cols-2 gap-6 sm:gap-8 mb-14">
       <div
-        v-for="resume in resumeList"
+        v-for="(resume, idx) in resumeList"
         :key="resume.id"
-        class="
-          border-[3px] border-ink p-8 flex flex-col bg-warm-beige
-          shadow-[5px_5px_0_0_#1A1A1A]
-        "
+        v-reveal="(idx + 1) * 60"
+        v-ambient-glow
+        class="glass-card rounded-2xl p-7 sm:p-8 flex flex-col"
       >
         <!-- Icon badge -->
         <div
-          class="w-14 h-14 flex items-center justify-center border-[3px] border-ink mb-6"
-          :style="{ background: resume.color }"
+          class="w-14 h-14 rounded-2xl flex items-center justify-center border mb-6"
+          style="background: var(--accent-soft); border-color: var(--border-glass);"
           v-html="resume.icon"
         ></div>
 
-        <h2 class="font-display font-extrabold text-2xl mb-2">
+        <h2 class="font-display font-bold text-2xl mb-2" style="color: var(--text-primary);">
           {{ locale === 'en' ? resume.titleEn : resume.title }}
         </h2>
-        <p class="text-sm text-ink/70 leading-relaxed mb-6 flex-1">
+        <p class="text-sm leading-relaxed mb-6 flex-1" style="color: var(--text-secondary);">
           {{ locale === 'en' ? resume.descEn : resume.desc }}
         </p>
 
-        <!-- Hard-shadow download button -->
+        <!-- Primary terracotta download CTA -->
         <button
-          class="
-            w-full px-6 py-3
-            font-display font-bold text-base
-            border-[3px] border-ink
-            transition-[transform,box-shadow] duration-150
-            shadow-[5px_5px_0_0_#1A1A1A]
-            hover:shadow-[3px_3px_0_0_#1A1A1A] hover:translate-x-[2px] hover:translate-y-[2px]
-            active:shadow-none active:translate-x-[5px] active:translate-y-[5px]
-          "
+          type="button"
+          class="w-full px-6 py-3 rounded-xl font-display font-semibold text-sm transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98]"
+          style="background: var(--accent); color: #FAF9F6;"
           @click="downloadResume(resume)"
         >
           {{ locale === 'en'
@@ -57,31 +50,30 @@
       </div>
     </div>
 
-    <!-- ── Memphis Divider ── -->
-    <div class="flex items-center gap-4 mb-16">
-      <div class="flex-1 h-[3px] bg-ink"></div>
+    <!-- ── Subtle Divider ── -->
+    <div class="flex items-center gap-4 mb-14">
+      <div class="flex-1 h-px" style="background: var(--border-glass);"></div>
       <div class="flex gap-2">
-        <span class="w-4 h-4 bg-memphis-yellow border-2 border-ink inline-block rotate-45"></span>
-        <span class="w-4 h-4 bg-memphis-coral border-2 border-ink rounded-full inline-block"></span>
-        <span class="w-4 h-4 bg-memphis-blue border-2 border-ink inline-block"></span>
+        <span class="w-2 h-2 rounded-full inline-block" style="background: var(--accent);"></span>
+        <span class="w-2 h-2 rounded-full inline-block" style="background: var(--status-green);"></span>
       </div>
-      <div class="flex-1 h-[3px] bg-ink"></div>
+      <div class="flex-1 h-px" style="background: var(--border-glass);"></div>
     </div>
 
     <!-- ── Skills Snapshot ── -->
-    <div class="border-[3px] border-ink p-8 shadow-[5px_5px_0_0_#1A1A1A] bg-warm-beige">
-      <div class="inline-flex items-center gap-2 border-2 border-ink px-3 py-1 font-mono text-xs mb-6 bg-memphis-mint">
-        <span class="w-2 h-2 rounded-full bg-ink"></span>
+    <div v-reveal="180" v-ambient-glow class="glass-card rounded-3xl p-7 sm:p-8">
+      <div class="glass-pill px-3 py-1 font-mono text-xs font-semibold mb-5">
+        <span class="w-1.5 h-1.5 rounded-full" style="background: var(--status-green);"></span>
         {{ t('resume.skills_title') }}
       </div>
-      <h2 class="font-display font-extrabold text-2xl mb-6">
+      <h2 class="font-display font-bold text-2xl mb-6" style="color: var(--text-primary);">
         {{ t('resume.hub_skills_title') }}
       </h2>
       <div class="grid sm:grid-cols-2 gap-8">
         <div v-for="skill in skillList" :key="skill.category">
           <div class="flex items-center gap-2 mb-3">
-            <span class="w-3 h-3 inline-block border-2 border-ink" :style="{ background: skill.color }"></span>
-            <h3 class="font-mono font-bold text-xs uppercase tracking-widest">
+            <span class="w-2.5 h-2.5 rounded-full inline-block" :style="{ background: skill.color }"></span>
+            <h3 class="font-mono font-bold text-xs uppercase tracking-widest" style="color: var(--text-primary);">
               {{ locale === 'en' ? skill.category : skill.categoryZh }}
             </h3>
           </div>
@@ -89,9 +81,10 @@
             <li
               v-for="item in (locale === 'en' ? skill.itemsEn : skill.items)"
               :key="item"
-              class="flex items-center gap-2 text-sm text-ink/70"
+              class="flex items-center gap-2 text-sm"
+              style="color: var(--text-secondary);"
             >
-              <span class="flex-shrink-0 w-1.5 h-1.5 border border-ink" :style="{ background: skill.color }"></span>
+              <span class="flex-shrink-0 w-1.5 h-1.5 rounded-full" :style="{ background: skill.color }"></span>
               {{ item }}
             </li>
           </ul>

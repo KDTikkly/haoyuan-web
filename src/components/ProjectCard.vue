@@ -5,6 +5,7 @@
   -->
   <article
     ref="cardRef"
+    v-ambient-glow
     class="glass-card group relative cursor-pointer select-none overflow-hidden rounded-2xl"
     @click="$emit('open', project)"
     @mouseenter="onEnter"

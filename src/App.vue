@@ -373,13 +373,13 @@
             :key="link.to"
             :to="link.to"
             class="nav-item flex-shrink-0 sm:flex-1 flex flex-row items-center justify-center gap-1.5
-                   font-mono font-bold
+                   font-mono font-semibold
                    text-[11px] sm:text-[12px] leading-tight
                    mx-0.5
-                   border-[3px] border-transparent
-                   transition-none
-                   min-w-0 rounded-none
-                   min-h-[38px] px-3 sm:px-4"
+                   border border-transparent
+                   transition-colors duration-150
+                   min-w-0 rounded-xl
+                   min-h-[34px] px-3 sm:px-4"
             active-class="nav-item-active"
             @click="handleNavClick(link.to, $event)"
           >
@@ -405,8 +405,9 @@
             <component :is="Component" />
             <template #fallback>
               <div class="min-h-[60vh] flex items-center justify-center">
-                <span class="font-mono text-sm font-bold border-[3px] border-ink px-5 py-3 shadow-[4px_4px_0_0_#1A1A1A] bg-warm-white animate-pulse">
-                  [ ⚡ 加载中... ]
+                <span class="glass-pill px-5 py-2.5 font-mono text-xs font-semibold animate-pulse" style="color: var(--text-secondary);">
+                  <span class="w-1.5 h-1.5 rounded-full" style="background: var(--accent);"></span>
+                  Loading...
                 </span>
               </div>
             </template>
@@ -781,99 +782,92 @@ const navLinks = [
 }
 .gs-web-row:hover,
 .gs-web-row.gs-row--active {
-  background: #FFD600;
+  background: var(--accent-soft);
 }
 
 /* 搜索词高亮 mark */
 .gs-highlight {
-  background: #FFD600;
-  color: #1A1A1A;
-  font-weight: 900;
-  padding: 0 1px;
-  border-radius: 0;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  padding: 0 2px;
+  border-radius: 4px;
 }
 /* 激活行中 mark 反白 */
 .gs-row--active .gs-highlight {
-  background: #1A1A1A;
-  color: #FFD600;
+  background: var(--accent);
+  color: #FAF9F6;
 }
 
-/* ── 全局 Brutalist 图标规范 ── */
+/* ── 全局图标规范 ── */
 :deep(.brutalist-icon),
 .brutalist-icon {
   display: inline-block;
   vertical-align: middle;
   stroke: currentColor;
-  stroke-width: 2.5;
-  filter: drop-shadow(1px 1px 0px #1A1A1A);
-  transition: filter 0.1s;
+  stroke-width: 2;
+  transition: transform var(--dur-fast) var(--ease-standard);
 }
 
 /* ── Logo 标记 ── */
 .logo-mark {
   text-decoration: none;
   color: inherit;
-  transition: background 0.12s ease;
+  transition: background var(--dur-fast) var(--ease-standard);
 }
 .logo-mark:hover {
-  background: #ffd6001a;
+  background: var(--accent-soft);
 }
 .logo-icon {
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-  filter: drop-shadow(2px 2px 0px #1A1A1A);
+  transition: transform var(--dur-fast) var(--ease-spring);
 }
 .logo-mark:hover .logo-icon {
-  transform: translateY(-1px);
-  filter: drop-shadow(3px 3px 0px #1A1A1A);
+  transform: translateY(-1px) scale(1.04);
 }
 .logo-mark:active .logo-icon {
-  transform: translateY(1px);
-  filter: drop-shadow(1px 1px 0px #1A1A1A);
+  transform: scale(0.96);
 }
 
-/* ── 导航链接激活态：图1风格——border框选，白底，保留图标颜色 ── */
+/* ── 导航链接激活态（与 design.md 暖中性 + 赤陶橙胶囊规范对齐） ── */
 .nav-item {
   position: relative;
-  color: inherit;
+  color: var(--text-secondary);
   text-decoration: none;
 }
 .nav-item:not(.nav-item-active):hover {
-  background: #FFDE03;
-  color: #1A1A1A;
-  border-color: #1A1A1A !important;
+  background: var(--bg-glass);
+  color: var(--text-primary);
+  border-color: var(--border-glass) !important;
 }
 .nav-item-active {
-  border-color: #1A1A1A !important;
-  background: #1A1A1A !important;
-  color: #FAF8F5 !important;
-}
-.nav-item-active :deep(.brutalist-icon),
-.nav-item-active .nav-icon :deep(svg) {
-  filter: drop-shadow(1px 1px 0px #FAF8F5);
+  border-color: var(--accent) !important;
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
 }
 
 /* ── 搜索栏 ── */
 .search-input {
-  transition: background 0.12s;
+  transition: border-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard);
 }
 .search-input::-webkit-search-cancel-button {
   -webkit-appearance: none;
   appearance: none;
 }
 .search-input:focus {
-  box-shadow: inset 2px 2px 0 0 #1A1A1A;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 .search-btn {
   cursor: pointer;
-  transition: box-shadow 0.1s, transform 0.1s;
+  transition: background-color var(--dur-fast) var(--ease-standard), transform var(--dur-fast) var(--ease-standard);
 }
 
 /* ── 搜索框动态 placeholder 切换动效 ── */
 .ph-fade-enter-active {
-  transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity var(--dur-slow) var(--ease-emphasized), transform var(--dur-slow) var(--ease-emphasized);
 }
 .ph-fade-leave-active {
-  transition: opacity 0.32s ease, transform 0.32s ease;
+  transition: opacity var(--dur-normal) var(--ease-standard), transform var(--dur-normal) var(--ease-standard);
   position: absolute;
 }
 .ph-fade-enter-from {
@@ -895,7 +889,7 @@ const navLinks = [
 /* ── 右侧渐变遮罩，暗示可横滑 ── */
 .nav-fade-mask {
   width: 40px;
-  background: linear-gradient(to left, #FAF8F5 0%, transparent 100%);
+  background: linear-gradient(to left, var(--bg-canvas) 0%, transparent 100%);
 }
 
 /* 手机端图标：略微缩小，保持清晰 */

@@ -58,8 +58,10 @@
     <!-- ── Dynamic Timeline ── -->
     <div v-else-if="filtered.length > 0" class="relative space-y-5">
       <article
-        v-for="item in filtered"
+        v-for="(item, idx) in filtered"
         :key="item.id"
+        v-reveal="idx * 55"
+        v-ambient-glow
         class="glass-card rounded-2xl p-6 relative"
       >
         <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
