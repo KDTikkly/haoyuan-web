@@ -288,19 +288,19 @@
       ════════════════════════════════════════════ -->
       <div v-if="steamGames.length > 0 || steamLoading" class="mb-16">
         <!-- Section 大标题 -->
-        <div class="flex items-center gap-4 mb-6">
-          <h2 class="flex items-center gap-3 font-display font-extrabold text-3xl md:text-4xl tracking-tight border-[3px] border-ink px-4 py-2 bg-warm-white shadow-[5px_5px_0_0_#1A1A1A]">
-            <!-- 云朵图标：3px 黑边，memphis-blue 填充 -->
-            <svg width="36" height="28" viewBox="0 0 36 28" fill="none" xmlns="http://www.w3.org/2000/svg" class="brutalist-icon flex-shrink-0" aria-hidden="true">
-              <path d="M8 22C4.5 22 2 19.5 2 16C2 13 4 10.5 7 10C7.5 6 10.5 3 14.5 3C17 3 19.2 4.2 20.6 6C21.4 5.4 22.4 5 23.5 5C26.5 5 29 7.5 29 10.5C29 10.7 29 10.9 28.98 11.1C30.5 11.7 32 13.2 32 15.5C32 18.5 29.5 21 26.5 21L8 22Z" fill="#2979FF" stroke="#1A1A1A" stroke-width="2.5" stroke-linejoin="round"/>
-              <line x1="14" y1="22" x2="14" y2="27" stroke="#1A1A1A" stroke-width="2.5" stroke-linecap="round"/>
-              <line x1="18" y1="22" x2="18" y2="27" stroke="#1A1A1A" stroke-width="2.5" stroke-linecap="round"/>
-              <line x1="22" y1="22" x2="22" y2="27" stroke="#1A1A1A" stroke-width="2.5" stroke-linecap="round"/>
+        <div v-reveal="0" class="flex items-center gap-4 mb-6">
+          <h2 class="glass-card rounded-2xl flex items-center gap-3 font-display font-bold text-2xl md:text-3xl tracking-tight px-4 py-2.5" style="color: var(--text-primary);">
+            <svg width="30" height="24" viewBox="0 0 36 28" fill="none" xmlns="http://www.w3.org/2000/svg" class="flex-shrink-0" aria-hidden="true">
+              <path d="M8 22C4.5 22 2 19.5 2 16C2 13 4 10.5 7 10C7.5 6 10.5 3 14.5 3C17 3 19.2 4.2 20.6 6C21.4 5.4 22.4 5 23.5 5C26.5 5 29 7.5 29 10.5C29 10.7 29 10.9 28.98 11.1C30.5 11.7 32 13.2 32 15.5C32 18.5 29.5 21 26.5 21L8 22Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
+              <line x1="14" y1="22" x2="14" y2="27" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+              <line x1="18" y1="22" x2="18" y2="27" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+              <line x1="22" y1="22" x2="22" y2="27" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
             </svg>
-            {{ locale === 'en' ? '[ CLOUD SYNCED ]' : '[ 云端链路 ]' }}
+            {{ locale === 'en' ? 'Cloud Synced' : '云端链路' }}
           </h2>
-          <div class="flex-1 h-[4px] bg-ink"></div>
-          <span class="font-mono text-[10px] font-bold px-2 py-1 border-[2px] border-ink bg-[#2979FF] text-warm-white uppercase tracking-wider animate-pulse">
+          <div class="flex-1 h-px" style="background: var(--border-glass);"></div>
+          <span class="glass-pill active font-mono text-[10px] font-semibold px-3 py-1 uppercase tracking-wider">
+            <span class="w-1.5 h-1.5 rounded-full animate-pulse" style="background: var(--status-green);"></span>
             STEAM · API
           </span>
         </div>
@@ -310,27 +310,26 @@
           <div
             v-for="n in 3"
             :key="`skel-${n}`"
-            class="border-[3px] border-ink bg-warm-beige h-[340px] animate-pulse"
+            class="glass-card rounded-2xl h-[340px] animate-pulse"
           ></div>
         </div>
 
         <!-- Steam 卡片网格（点击展开详情） -->
         <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <div
-            v-for="game in steamGames.slice(0, 6)"
+            v-for="(game, idx) in steamGames.slice(0, 6)"
             :key="`steam-${game.appid}`"
-            class="steam-card border-[3px] border-ink bg-warm-white
-                   transition-all duration-150 group overflow-hidden cursor-pointer select-none"
-            :class="expandedSteam === game.appid
-              ? 'shadow-[2px_2px_0_0_#1A1A1A] translate-x-[3px] translate-y-[3px]'
-              : 'shadow-[5px_5px_0_0_#1A1A1A] hover:shadow-[3px_3px_0_0_#1A1A1A] hover:translate-x-[2px] hover:translate-y-[2px]'"
+            v-reveal="idx * 50"
+            v-ambient-glow
+            class="steam-card glass-card rounded-2xl group overflow-hidden cursor-pointer select-none"
+            :style="expandedSteam === game.appid ? { borderColor: 'var(--accent)' } : {}"
             @click="toggleSteamExpand(game)"
             role="button"
             :aria-expanded="expandedSteam === game.appid"
             :aria-label="`${game.name} — 点击查看详情`"
           >
             <!-- ── Cover ── -->
-            <div class="relative h-44 overflow-hidden border-b-[3px] border-ink">
+            <div class="relative h-44 overflow-hidden border-b" style="border-color: var(--border-glass);">
               <img
                 v-if="game.cover && !steamCoverFailed[game.appid]"
                 :src="game.cover"

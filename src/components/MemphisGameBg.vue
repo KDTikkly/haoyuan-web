@@ -901,7 +901,7 @@ onUnmounted(() => {
 }
 
 .strokes-val {
-  font-family: 'Space Grotesk', Inter, sans-serif;
+  font-family: var(--font-display);
   font-size: 22px;
   font-weight: 900;
   line-height: 1;
@@ -990,7 +990,7 @@ onUnmounted(() => {
 }
 
 .stream-val {
-  font-family: 'Space Grotesk', Inter, sans-serif;
+  font-family: var(--font-display);
   font-size: 26px;
   font-weight: 800;
   color: #1A1A1A;
@@ -1067,7 +1067,7 @@ onUnmounted(() => {
 }
 
 .model-name-full {
-  font-family: 'Space Grotesk', Inter, sans-serif;
+  font-family: var(--font-display);
   font-size: 13px;
   font-weight: 800;
   letter-spacing: -0.01em;

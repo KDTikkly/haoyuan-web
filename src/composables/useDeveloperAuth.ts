@@ -1,7 +1,7 @@
 // src/composables/useDeveloperAuth.ts
 // 全局开发者登录态管理 — 启动时自动通过 /api/v1/admin/me 校验会话有效性
 import { ref } from 'vue'
-import { adminLogin, adminLogout, fetchMe } from '@/api/adminService'
+import { adminLogin, adminLogout, fetchMe, loginWithGoogle } from '@/api/adminService'
 import { ADMIN_AUTH_EXPIRED_EVENT, getAdminToken } from '@/api/http'
 
 const isDeveloper = ref(false)
@@ -64,6 +64,14 @@ async function loginDeveloper(user: string, password: string): Promise<void> {
   showLoginModal.value = false
 }
 
+async function loginDeveloperWithGoogle(credential: string): Promise<void> {
+  const res = await loginWithGoogle(credential)
+  token.value = res.token
+  username.value = res.username || 'haoyuan'
+  isDeveloper.value = true
+  showLoginModal.value = false
+}
+
 function logoutDeveloper(): void {
   adminLogout()
   clearState()
@@ -87,6 +95,7 @@ export function useDeveloperAuth() {
     checking,
     initAuth,
     loginDeveloper,
+    loginDeveloperWithGoogle,
     logoutDeveloper,
     openLoginModal,
     closeLoginModal,

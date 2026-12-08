@@ -8,7 +8,7 @@
         @click.self="$emit('close')"
       >
         <aside
-          class="glass-surface w-full max-w-2xl h-full overflow-y-auto rounded-l-3xl p-6 sm:p-8 flex flex-col gap-6"
+          class="drawer-panel glass-modal w-full max-w-2xl h-full overflow-y-auto rounded-l-3xl p-6 sm:p-8 flex flex-col gap-6"
         >
           <!-- Header -->
           <div class="flex items-center justify-between border-b pb-4" style="border-color: var(--border-glass);">
@@ -453,7 +453,7 @@ async function onSave() {
 <style scoped>
 .field-label {
   display: block;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
@@ -470,17 +470,9 @@ async function onSave() {
   padding: 0.55rem 0.85rem;
   font-size: 0.875rem;
   outline: none;
-  transition: border-color 0.15s ease;
+  transition: border-color var(--dur-fast) var(--ease-standard);
 }
 .field-input:focus {
   border-color: var(--accent);
-}
-.drawer-fade-enter-active,
-.drawer-fade-leave-active {
-  transition: opacity 0.2s ease;
-}
-.drawer-fade-enter-from,
-.drawer-fade-leave-to {
-  opacity: 0;
 }
 </style>

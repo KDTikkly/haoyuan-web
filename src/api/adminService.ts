@@ -14,6 +14,7 @@ export interface AdminLoginData {
   token: string
   username?: string
   expires_in: number
+  provider?: string
 }
 
 export interface AdminMeData {
@@ -88,6 +89,18 @@ export async function adminLogin(password: string, username?: string): Promise<A
 
 export async function login(username: string, password: string): Promise<AdminLoginData> {
   return adminLogin(password, username)
+}
+
+export async function loginWithGoogle(credential: string): Promise<AdminLoginData> {
+  const { data } = await http.post<ApiEnvelope<AdminLoginData>>('/api/v1/admin/google-login', {
+    credential,
+  })
+  const payload = unwrapData(data)
+  if (!payload?.token) {
+    throw new Error('登录响应缺少 Token')
+  }
+  setAdminToken(payload.token)
+  return payload
 }
 
 export async function fetchMe(): Promise<AdminMeData> {

@@ -54,19 +54,22 @@
           <div
             v-for="(item, idx) in sortedPillars"
             :key="item.id"
+            v-reveal="idx * 55"
             class="pillar-card-wrapper relative"
           >
             <!-- 占位槽：拖拽中显示虚线框 -->
             <div
               v-if="dragState.dragging === item.id"
-              class="pillar-placeholder border-[3px] border-dashed border-ink/30 bg-ink/5"
+              class="pillar-placeholder rounded-2xl border-2 border-dashed"
+              style="border-color: var(--border-glass-hover); background: var(--accent-soft);"
               aria-hidden="true"
             ></div>
 
             <!-- 真实卡片 -->
             <div
               v-else
-              class="pillar-card border-[3px] border-ink bg-warm-beige/90 select-none relative overflow-visible"
+              v-ambient-glow
+              class="pillar-card glass-card rounded-2xl select-none relative overflow-visible"
               :class="{
                 'pillar-card--drop-target': isDragOver(idx),
                 'pillar-card--idle-hint': !hintDismissed && idx === 0,

@@ -484,7 +484,7 @@ function toggleL3(si: number, ii: number, di: number) {
 }
 
 .l1-title {
-  font-family: 'Space Grotesk', Inter, sans-serif;
+  font-family: var(--font-display);
   font-size: 18px;
   font-weight: 800;
   color: #1A1A1A;
@@ -503,7 +503,7 @@ function toggleL3(si: number, ii: number, di: number) {
 
 .l1-indicator {
   flex-shrink: 0;
-  font-family: 'Space Grotesk', Inter, sans-serif;
+  font-family: var(--font-display);
   font-size: 22px;
   font-weight: 900;
   color: #1A1A1A;
@@ -578,7 +578,7 @@ function toggleL3(si: number, ii: number, di: number) {
 }
 
 .l2-title {
-  font-family: 'Space Grotesk', Inter, sans-serif;
+  font-family: var(--font-display);
   font-size: 15px;
   font-weight: 700;
   color: #1A1A1A;
@@ -626,7 +626,7 @@ function toggleL3(si: number, ii: number, di: number) {
 
 .l2-indicator {
   flex-shrink: 0;
-  font-family: 'Space Grotesk', Inter, sans-serif;
+  font-family: var(--font-display);
   font-size: 18px;
   font-weight: 900;
   color: #1A1A1A;
@@ -736,7 +736,7 @@ function toggleL3(si: number, ii: number, di: number) {
 
 /* 内容样式 */
 .l3-text {
-  font-family: Inter, sans-serif;
+  font-family: var(--font-sans);
   font-size: 13px;
   color: #1A1A1A90;
   line-height: 1.65;
@@ -757,7 +757,7 @@ function toggleL3(si: number, ii: number, di: number) {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  font-family: Inter, sans-serif;
+  font-family: var(--font-sans);
   font-size: 13px;
   color: #1A1A1A80;
   line-height: 1.5;

@@ -422,7 +422,7 @@
         </div>
 
         <!-- ─── Input Area ─── -->
-        <div class="chat-input-area">
+        <div v-ambient-glow class="chat-input-area">
           <!-- 提示标签 -->
           <div class="chat-input-hint">
             <span class="chat-input-hint-dot"></span>

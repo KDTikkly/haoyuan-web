@@ -3,6 +3,8 @@ import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
 import { i18n } from './i18n'
 import './assets/css/main.css'
+import './styles/motion.css'
+import { vReveal, vAmbientGlow } from './composables/useReveal'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -18,4 +20,9 @@ const router = createRouter({
   scrollBehavior: () => ({ top: 0 })
 })
 
-createApp(App).use(router).use(i18n).mount('#app')
+createApp(App)
+  .use(router)
+  .use(i18n)
+  .directive('reveal', vReveal)
+  .directive('ambient-glow', vAmbientGlow)
+  .mount('#app')

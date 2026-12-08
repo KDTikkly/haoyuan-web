@@ -265,7 +265,7 @@ onUnmounted(() => {
 }
 
 .lc-detail-tag {
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-mono);
   font-size: 14px;
   color: #fff;
   letter-spacing: 0.12em;
@@ -273,14 +273,14 @@ onUnmounted(() => {
 }
 
 .lc-detail-id {
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-mono);
   font-size: 14px;
   color: #aaa;
   margin-left: auto;
 }
 
 .lc-detail-close {
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-mono);
   font-size: 13px;
   color: #fff;
   background: transparent;
@@ -298,7 +298,7 @@ onUnmounted(() => {
 /* ── Body slot ───────────────────────────────────────────── */
 .lc-detail-body {
   padding: 20px 20px 12px;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-mono);
   font-size: 14px;
   line-height: 1.7;
   color: #111;
@@ -328,7 +328,7 @@ onUnmounted(() => {
 .lc-detail-attr:last-child { border-right: none; }
 
 .lc-detail-attr-label {
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   color: #888;
   text-transform: uppercase;
@@ -336,7 +336,7 @@ onUnmounted(() => {
 }
 
 .lc-detail-attr-value {
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-mono);
   font-size: 14px;
   color: #000;
   font-weight: 700;
