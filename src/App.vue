@@ -1,4 +1,5 @@
 <template>
+  <Analytics />
   <div class="min-h-screen flex flex-col">
 
     <!-- Navbar — 暖中性毛玻璃顶部导航（blur(20px) + 1px 克制描边） -->
@@ -446,6 +447,7 @@
 import { ref, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { Analytics } from '@vercel/analytics/vue'
 import LangToggle from '@/components/LangToggle.vue'
 import ChatWidget from '@/components/ChatWidget.vue'
 import MemphisGameBg from '@/components/MemphisGameBg.vue'
