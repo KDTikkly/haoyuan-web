@@ -1,5 +1,6 @@
 <template>
   <div class="min-h-screen flex flex-col">
+    <SpeedInsights />
 
     <!-- Navbar — 暖中性毛玻璃顶部导航（blur(20px) + 1px 克制描边） -->
     <header class="glass-surface fixed top-0 left-0 right-0 z-50 border-x-0 border-t-0">
@@ -446,6 +447,7 @@
 import { ref, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { SpeedInsights } from '@vercel/speed-insights/vue'
 import LangToggle from '@/components/LangToggle.vue'
 import ChatWidget from '@/components/ChatWidget.vue'
 import MemphisGameBg from '@/components/MemphisGameBg.vue'

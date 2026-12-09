@@ -17,6 +17,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@vercel/speed-insights": "^2.0.0",
     "@vueuse/core": "^10.9.0",
     "axios": "^1.15.2",
     "cobe": "^2.1.0",
