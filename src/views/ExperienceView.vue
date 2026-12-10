@@ -101,11 +101,19 @@
         </p>
 
         <p v-if="item.summary" class="text-sm leading-relaxed mb-4" style="color: var(--text-secondary);">
-          {{ item.summary }}
+          <template v-for="(seg, si) in tokenizeMetrics(item.summary)" :key="si">
+            <strong v-if="seg.highlight" class="font-semibold tabular-nums" style="color: var(--text-primary);">{{ seg.text }}</strong>
+            <span v-else>{{ seg.text }}</span>
+          </template>
         </p>
 
         <ul v-if="item.highlights?.length" class="space-y-1.5 mb-4 pl-4 list-disc text-sm" style="color: var(--text-secondary);">
-          <li v-for="(hl, idx) in item.highlights" :key="idx">{{ hl }}</li>
+          <li v-for="(hl, hIdx) in item.highlights" :key="hIdx">
+            <template v-for="(seg, si) in tokenizeMetrics(hl)" :key="si">
+              <strong v-if="seg.highlight" class="font-semibold tabular-nums" style="color: var(--text-primary);">{{ seg.text }}</strong>
+              <span v-else>{{ seg.text }}</span>
+            </template>
+          </li>
         </ul>
 
         <div v-if="item.tags?.length" class="flex flex-wrap gap-1.5 pt-2 border-t" style="border-color: var(--border-glass);">
@@ -157,6 +165,8 @@ import {
   type ExperienceItem,
 } from '@/api/experienceService'
 import { useDeveloperAuth } from '@/composables/useDeveloperAuth'
+import { getFallbackExperiences } from '@/data/experiencesFallback'
+import { tokenizeMetrics } from '@/utils/highlightMetrics'
 
 const { locale } = useI18n()
 const { isDeveloper } = useDeveloperAuth()
@@ -216,10 +226,12 @@ async function handleDelete(item: ExperienceItem) {
 async function loadExperiences() {
   loading.value = true
   error.value = ''
+  const lang = locale.value === 'en' ? 'en' : 'zh'
   try {
-    items.value = await fetchExperiences()
-  } catch (err: any) {
-    error.value = err?.message || (locale.value === 'en' ? 'Failed to load experiences' : '加载经历失败')
+    const remote = await fetchExperiences()
+    items.value = remote.length > 0 ? remote : getFallbackExperiences(lang)
+  } catch {
+    items.value = getFallbackExperiences(lang)
   } finally {
     loading.value = false
   }
