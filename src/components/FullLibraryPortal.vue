@@ -15,88 +15,101 @@
       >
         <!-- ── 背景遮罩 ── -->
         <div
-          class="absolute inset-0 bg-ink/80 backdrop-blur-[3px]"
+          class="absolute inset-0 bg-black/55 backdrop-blur-md"
           @click="$emit('close')"
           aria-hidden="true"
         ></div>
 
         <!-- ── 主面板 ── -->
-        <div class="portal-panel relative z-10 flex flex-col border-[3px] border-ink bg-warm-beige shadow-[10px_10px_0_0_#1A1A1A] overflow-hidden
-                    m-3 md:m-8 max-h-[calc(100dvh-1.5rem)] md:max-h-[calc(100vh-4rem)]">
+        <div
+          class="portal-panel glass-modal relative z-10 flex flex-col rounded-3xl border overflow-hidden
+                 m-3 md:m-8 max-h-[calc(100dvh-1.5rem)] md:max-h-[calc(100vh-4rem)]"
+          style="border-color: var(--border-glass);"
+        >
 
           <!-- ── 顶栏 ── -->
-          <div class="flex items-center gap-2 px-3 md:px-5 py-2.5 md:py-3 border-b-[3px] border-ink bg-ink text-warm-white flex-shrink-0 min-w-0">
+          <div class="flex items-center gap-2.5 px-4 md:px-6 py-3 md:py-3.5 border-b flex-shrink-0 min-w-0"
+               style="border-color: var(--border-glass); background: var(--surface-pill);">
             <!-- 标题图标 -->
-            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" class="flex-shrink-0" aria-hidden="true">
-              <rect x="1" y="3" width="18" height="14" stroke="#FAF8F5" stroke-width="2.5"/>
-              <line x1="1" y1="7" x2="19" y2="7" stroke="#FAF8F5" stroke-width="2"/>
-              <circle cx="4.5" cy="5" r="1" fill="#FFD600"/>
-              <circle cx="7.5" cy="5" r="1" fill="#00E5A0"/>
-              <circle cx="10.5" cy="5" r="1" fill="#FF6B6B"/>
-            </svg>
+            <span class="w-7 h-7 rounded-xl flex items-center justify-center flex-shrink-0"
+                  style="background: var(--accent-soft); color: var(--accent);">
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <rect x="2" y="4" width="16" height="12" rx="3" stroke="currentColor" stroke-width="2"/>
+                <line x1="2" y1="8" x2="18" y2="8" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="5.5" cy="6" r="1" fill="currentColor"/>
+                <circle cx="8.5" cy="6" r="1" fill="#10B981"/>
+              </svg>
+            </span>
             <!-- 标题（nowrap 防竖排） -->
-            <span class="font-display font-black text-[13px] md:text-base tracking-tight whitespace-nowrap flex-1 min-w-0 truncate">
-              {{ locale === 'en' ? '[ FULL DATA LINK ]' : '[ 全域同步终端 ]' }}
+            <span class="font-display font-bold text-[13px] md:text-base tracking-tight whitespace-nowrap flex-1 min-w-0 truncate"
+                  style="color: var(--text-primary);">
+              {{ locale === 'en' ? 'Full Game Library' : '全域同步终端' }}
             </span>
             <!-- 加载中 badge -->
             <span
               v-if="ownedLoading"
-              class="font-mono text-[8px] font-bold px-1.5 py-0.5 border border-warm-white/20 bg-warm-white/10 animate-pulse flex-shrink-0 whitespace-nowrap"
+              class="glass-pill font-mono text-[9px] font-bold px-2.5 py-0.5 rounded-full animate-pulse flex-shrink-0 whitespace-nowrap"
             >⟳ SYNC</span>
             <!-- 数据量 badge（手机端只显示数量） -->
             <span
               v-else
-              class="font-mono text-[8px] font-bold px-1.5 py-0.5 border flex-shrink-0 whitespace-nowrap"
+              class="font-mono text-[9px] font-bold px-2.5 py-0.5 rounded-full border flex-shrink-0 whitespace-nowrap tabular-nums"
               :class="ownedGames.length > 0
-                ? 'border-[#00E5A0]/60 text-[#00E5A0] bg-[#00E5A0]/10'
-                : 'border-warm-white/20 text-warm-white/40 bg-warm-white/5'"
+                ? 'border-emerald-500/35 text-emerald-500 bg-emerald-500/10'
+                : 'border-[var(--border-glass)] text-[var(--text-tertiary)]'"
             >
               <span class="hidden md:inline">{{ ownedGames.length > 0 ? 'FULL · ' : '' }}</span>{{ ownedGames.length > 0 ? ownedGames.length : 'N/A' }}
             </span>
             <!-- 结果/总数 badge -->
-            <span class="font-mono text-[8px] md:text-[9px] font-bold px-1.5 py-0.5 border border-warm-white/20 bg-warm-white/10 flex-shrink-0 whitespace-nowrap">
+            <span class="glass-pill font-mono text-[9px] font-semibold px-2.5 py-0.5 rounded-full flex-shrink-0 whitespace-nowrap tabular-nums">
               {{ filteredGames.length }}<span class="hidden md:inline"> / {{ allGames.length }}</span>
             </span>
             <!-- 关闭按钮 -->
             <button
-              class="flex-shrink-0 w-7 h-7 border-[2px] border-warm-white/40 font-mono font-black text-xs
+              class="glass-pill flex-shrink-0 w-8 h-8 rounded-full font-mono font-bold text-xs
                      flex items-center justify-center
-                     hover:bg-warm-white hover:text-ink transition-colors"
+                     hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
               @click="$emit('close')"
               :aria-label="locale === 'en' ? 'Close' : '关闭'"
             >✕</button>
           </div>
 
           <!-- ── 搜索 + Tab 栏 ── -->
-          <div class="flex flex-col gap-0 border-b-[3px] border-ink bg-warm-white flex-shrink-0">
+          <div class="flex flex-col gap-0 border-b flex-shrink-0" style="border-color: var(--border-glass);">
             <!-- 搜索框行（含预测下拉） -->
-            <div class="relative px-3 md:px-5 pt-2.5 pb-2" ref="searchWrapEl">
+            <div class="relative px-4 md:px-6 pt-3 pb-2.5" ref="searchWrapEl">
               <!-- 搜索图标 -->
               <svg
-                class="absolute left-6 md:left-8 top-1/2 -translate-y-1/2 pointer-events-none mt-0.5 transition-colors duration-150"
-                :class="searchFocused ? 'opacity-100' : 'opacity-60'"
-                width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"
+                class="absolute left-7 md:left-9 top-1/2 -translate-y-1/2 pointer-events-none mt-0.5 transition-colors duration-150"
+                :class="searchFocused ? 'opacity-100' : 'opacity-50'"
+                width="13" height="13" viewBox="0 0 12 12" fill="none" aria-hidden="true"
+                style="color: var(--text-secondary);"
               >
-                <circle cx="5" cy="5" r="3.5" stroke="#1A1A1A" stroke-width="2"/>
-                <line x1="8" y1="8" x2="11" y2="11" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="5" cy="5" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+                <line x1="8" y1="8" x2="11" y2="11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
               </svg>
 
               <!-- 搜索输入框 -->
               <input
                 v-model="searchQuery"
                 ref="searchInputEl"
-                type="text"
+                type="search"
+                name="library-search"
                 role="combobox"
                 :aria-expanded="showSuggestions"
                 aria-autocomplete="list"
                 aria-controls="search-suggestions"
                 :aria-activedescendant="activeSuggIdx >= 0 ? `sugg-item-${activeSuggIdx}` : undefined"
-                class="w-full pl-8 pr-8 py-2 border-[2px] md:border-[3px] border-ink font-mono text-[13px] bg-warm-beige
-                       focus:outline-none transition-colors duration-150 placeholder:text-ink/30"
-                :class="showSuggestions ? 'border-[#2979FF]' : 'focus:border-[#2979FF]'"
+                class="w-full pl-9 pr-9 py-2.5 rounded-xl border font-mono text-[13px]
+                       focus:outline-none transition-colors duration-150"
+                style="background: var(--surface-pill); border-color: var(--border-glass); color: var(--text-primary);"
+                :class="showSuggestions ? '!border-[var(--accent)]' : 'focus:!border-[var(--accent)]'"
                 :placeholder="locale === 'en' ? 'Search games, tags, platforms…' : '搜索游戏、标签、平台…'"
                 autocomplete="off"
+                autocorrect="off"
                 spellcheck="false"
+                data-lpignore="true"
+                data-1p-ignore
                 @focus="onSearchFocus"
                 @blur="onSearchBlur"
                 @keydown="onSearchKeydown"
@@ -105,9 +118,10 @@
               <!-- 清除按钮（有内容时显示） -->
               <button
                 v-if="searchQuery.length > 0"
-                class="absolute right-6 md:right-8 top-1/2 -translate-y-1/2 w-5 h-5
-                       flex items-center justify-center font-mono text-[10px] font-black text-ink/40
-                       hover:text-ink transition-colors"
+                class="absolute right-7 md:right-9 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full
+                       flex items-center justify-center font-mono text-[10px] font-bold
+                       hover:text-[var(--accent)] transition-colors"
+                style="color: var(--text-tertiary);"
                 @mousedown.prevent="searchQuery = ''; searchInputEl?.focus()"
                 :aria-label="locale === 'en' ? 'Clear search' : '清除搜索'"
                 tabindex="-1"
@@ -119,18 +133,20 @@
                   v-if="showSuggestions"
                   id="search-suggestions"
                   role="listbox"
-                  class="sugg-dropdown absolute left-3 md:left-5 right-3 md:right-5 top-[calc(100%-6px)] z-50
-                         border-[2px] border-ink bg-warm-beige shadow-[4px_4px_0_0_#1A1A1A] overflow-hidden"
+                  class="sugg-dropdown glass-surface absolute left-4 md:left-6 right-4 md:right-6 top-[calc(100%-4px)] z-50
+                         rounded-2xl border overflow-hidden"
+                  style="border-color: var(--border-glass); box-shadow: var(--shadow-glass-hover);"
                 >
                   <!-- 分组渲染 -->
                   <template v-for="(group, gi) in suggestionGroups" :key="group.type">
                     <!-- 分组标题 -->
-                    <div class="sugg-group-header flex items-center gap-2 px-3 py-1 bg-ink/5 border-b border-ink/10">
-                      <span class="font-mono text-[7px] font-black uppercase tracking-widest text-ink/40">
+                    <div class="sugg-group-header flex items-center gap-2 px-3.5 py-1.5 border-b"
+                         style="border-color: var(--border-glass); background: var(--surface-pill);">
+                      <span class="font-mono text-[8px] font-bold uppercase tracking-widest" style="color: var(--text-tertiary);">
                         {{ locale === 'en' ? group.labelEn : group.label }}
                       </span>
-                      <span class="flex-1 h-px bg-ink/10" aria-hidden="true"></span>
-                      <span class="font-mono text-[7px] text-ink/25">{{ group.items.length }}</span>
+                      <span class="flex-1 h-px" style="background: var(--border-glass);" aria-hidden="true"></span>
+                      <span class="font-mono text-[8px] tabular-nums" style="color: var(--text-tertiary);">{{ group.items.length }}</span>
                     </div>
                     <!-- 条目列表 -->
                     <div
@@ -139,18 +155,19 @@
                       :id="`sugg-item-${item.globalIdx}`"
                       role="option"
                       :aria-selected="activeSuggIdx === item.globalIdx"
-                      class="sugg-item flex items-center gap-2.5 px-3 py-2 cursor-pointer transition-colors duration-75"
+                      class="sugg-item flex items-center gap-2.5 px-3.5 py-2 cursor-pointer transition-colors duration-75"
                       :class="activeSuggIdx === item.globalIdx
-                        ? 'bg-ink text-warm-white'
-                        : 'hover:bg-ink/8 text-ink'"
+                        ? 'bg-[var(--accent)] text-white'
+                        : 'hover:bg-[var(--surface-pill)]'"
+                      :style="activeSuggIdx === item.globalIdx ? {} : { color: 'var(--text-primary)' }"
                       @mousedown.prevent="selectSuggestion(item)"
                       @mousemove="activeSuggIdx = item.globalIdx"
                     >
                       <!-- 类型图标 -->
                       <span
-                        class="flex-shrink-0 font-mono text-[8px] font-black w-10 text-center px-1 py-0.5 border uppercase tracking-wider"
+                        class="flex-shrink-0 font-mono text-[8px] font-bold w-11 text-center px-1.5 py-0.5 rounded-full border uppercase tracking-wider"
                         :class="activeSuggIdx === item.globalIdx
-                          ? 'border-warm-white/40 text-warm-white/70 bg-warm-white/10'
+                          ? 'border-white/40 text-white bg-white/15'
                           : suggTypeStyle(group.type)"
                       >{{ locale === 'en' ? group.shortEn : group.short }}</span>
 
@@ -161,13 +178,14 @@
                       <span
                         v-if="item.sub"
                         class="flex-shrink-0 font-mono text-[9px] truncate max-w-[80px]"
-                        :class="activeSuggIdx === item.globalIdx ? 'text-warm-white/50' : 'text-ink/30'"
+                        :class="activeSuggIdx === item.globalIdx ? 'text-white/75' : ''"
+                        :style="activeSuggIdx === item.globalIdx ? {} : { color: 'var(--text-tertiary)' }"
                       >{{ item.sub }}</span>
 
                       <!-- Enter 提示（仅键盘激活时显示） -->
                       <kbd
                         v-if="activeSuggIdx === item.globalIdx"
-                        class="flex-shrink-0 font-mono text-[8px] px-1 border border-warm-white/30 text-warm-white/50 bg-warm-white/10"
+                        class="flex-shrink-0 font-mono text-[8px] px-1.5 py-0.5 rounded-md border border-white/30 text-white/80 bg-white/15"
                         aria-hidden="true"
                       >↵</kbd>
                     </div>
@@ -176,7 +194,8 @@
                   <!-- 无结果 -->
                   <div
                     v-if="suggestionGroups.length === 0"
-                    class="px-3 py-4 flex items-center gap-2 text-ink/35"
+                    class="px-4 py-4 flex items-center gap-2"
+                    style="color: var(--text-tertiary);"
                   >
                     <span class="font-mono text-[10px]">∅</span>
                     <span class="font-mono text-[11px]">
@@ -185,41 +204,41 @@
                   </div>
 
                   <!-- 底部提示栏 -->
-                  <div class="sugg-footer px-3 py-1.5 border-t border-ink/10 bg-ink/5 flex items-center gap-3">
-                    <span class="font-mono text-[8px] text-ink/30 flex items-center gap-1">
-                      <kbd class="px-0.5 border border-ink/20 text-[7px]">↑↓</kbd>
+                  <div class="sugg-footer px-3.5 py-1.5 border-t flex items-center gap-3"
+                       style="border-color: var(--border-glass); background: var(--surface-pill); color: var(--text-tertiary);">
+                    <span class="font-mono text-[8px] flex items-center gap-1">
+                      <kbd class="px-1 rounded border text-[7px]" style="border-color: var(--border-glass);">↑↓</kbd>
                       {{ locale === 'en' ? 'navigate' : '导航' }}
                     </span>
-                    <span class="font-mono text-[8px] text-ink/30 flex items-center gap-1">
-                      <kbd class="px-0.5 border border-ink/20 text-[7px]">↵</kbd>
+                    <span class="font-mono text-[8px] flex items-center gap-1">
+                      <kbd class="px-1 rounded border text-[7px]" style="border-color: var(--border-glass);">↵</kbd>
                       {{ locale === 'en' ? 'select' : '选择' }}
                     </span>
-                    <span class="font-mono text-[8px] text-ink/30 flex items-center gap-1">
-                      <kbd class="px-0.5 border border-ink/20 text-[7px]">Esc</kbd>
+                    <span class="font-mono text-[8px] flex items-center gap-1">
+                      <kbd class="px-1 rounded border text-[7px]" style="border-color: var(--border-glass);">Esc</kbd>
                       {{ locale === 'en' ? 'close' : '关闭' }}
                     </span>
                     <span class="flex-1"></span>
-                    <span class="font-mono text-[7px] text-ink/20 uppercase tracking-widest">SEARCH</span>
+                    <span class="font-mono text-[7px] uppercase tracking-widest opacity-60">SEARCH</span>
                   </div>
                 </div>
               </Transition>
             </div>
 
             <!-- 平台 Tab（手机端横向滚动，不折行） -->
-            <div class="flex items-center gap-0 overflow-x-auto scrollbar-none border-t border-ink/10 px-3 md:px-5 py-2">
+            <div class="flex items-center gap-1.5 overflow-x-auto scrollbar-none border-t px-4 md:px-6 py-2.5"
+                 style="border-color: var(--border-glass);">
               <button
                 v-for="tab in TABS"
                 :key="tab.id"
-                class="font-mono text-[10px] font-bold px-3 py-1.5 border-[2px] border-ink
-                       uppercase tracking-wider transition-all duration-100 flex-shrink-0 mr-1.5 last:mr-0"
-                :class="activeTab === tab.id
-                  ? 'bg-ink text-warm-white shadow-[2px_2px_0_0_#1A1A1A]'
-                  : 'bg-warm-beige hover:bg-ink/8'"
+                class="glass-pill font-mono text-[10px] font-semibold px-3.5 py-1.5 rounded-full
+                       uppercase tracking-wider transition-all duration-150 flex-shrink-0"
+                :class="activeTab === tab.id ? 'active' : ''"
                 @click="activeTab = tab.id"
               >
                 {{ locale === 'en' ? tab.labelEn : tab.label }}
                 <span
-                  class="ml-1 opacity-60"
+                  class="ml-1 tabular-nums opacity-70"
                   :class="activeTab === tab.id ? 'opacity-100' : ''"
                 >({{ tabCount(tab.id) }})</span>
               </button>
@@ -227,55 +246,45 @@
           </div>
 
           <!-- ── 排序 + 分页控制工具栏 ── -->
-          <div class="flex flex-col gap-0 border-b border-ink/15 bg-warm-white/60 flex-shrink-0">
+          <div class="flex flex-col gap-0 border-b flex-shrink-0" style="border-color: var(--border-glass); background: var(--surface-pill);">
             <!-- 第一行：排序 + 每页条数 -->
-            <div class="flex items-center gap-1.5 md:gap-2 px-3 md:px-5 py-1.5 md:py-2 overflow-x-auto scrollbar-none">
+            <div class="flex items-center gap-1.5 md:gap-2 px-4 md:px-6 py-2 overflow-x-auto scrollbar-none">
               <!-- 排序按钮 -->
-              <span class="font-mono text-[8px] text-ink/30 uppercase tracking-widest flex-shrink-0">
+              <span class="font-mono text-[9px] uppercase tracking-widest flex-shrink-0" style="color: var(--text-tertiary);">
                 {{ locale === 'en' ? 'SORT' : '排序' }}
               </span>
               <button
                 v-for="s in SORTS"
                 :key="s.id"
-                class="font-mono text-[9px] font-bold px-2 py-0.5 border border-ink/20 uppercase tracking-wider flex-shrink-0
-                       transition-colors hover:border-ink"
-                :class="sortBy === s.id ? 'bg-ink text-warm-white border-ink' : 'bg-transparent text-ink/50'"
+                class="glass-pill font-mono text-[9px] font-semibold px-2.5 py-1 rounded-full uppercase tracking-wider flex-shrink-0 transition-all"
+                :class="sortBy === s.id ? 'active' : ''"
                 @click="sortBy = s.id"
               >{{ locale === 'en' ? s.labelEn : s.label }}</button>
 
               <!-- 分割线 -->
-              <span class="w-px h-4 bg-ink/20 mx-1 flex-shrink-0" aria-hidden="true"></span>
+              <span class="w-px h-4 mx-1 flex-shrink-0" style="background: var(--border-glass);" aria-hidden="true"></span>
 
               <!-- 每页条数选择器 -->
-              <span class="font-mono text-[8px] text-ink/30 uppercase tracking-widest flex-shrink-0">
+              <span class="font-mono text-[9px] uppercase tracking-widest flex-shrink-0" style="color: var(--text-tertiary);">
                 {{ locale === 'en' ? 'PER PAGE' : '每页' }}
               </span>
               <button
                 v-for="n in PAGE_SIZES"
                 :key="n"
-                class="font-mono text-[9px] font-bold px-2 py-0.5 border uppercase tracking-wider flex-shrink-0
-                       transition-all duration-100 relative"
-                :class="pageSize === n
-                  ? 'bg-ink text-warm-white border-ink'
-                  : 'border-ink/20 text-ink/50 hover:border-ink hover:text-ink'"
+                class="glass-pill font-mono text-[9px] font-semibold px-2.5 py-1 rounded-full uppercase tracking-wider flex-shrink-0
+                       transition-all duration-150 relative tabular-nums"
+                :class="pageSize === n ? 'active' : ''"
                 @click="setPageSize(n)"
               >
                 {{ n }}
-                <!-- 模式指示点 -->
-                <span
-                  v-if="pageSize === n"
-                  class="absolute -top-1 -right-1 w-1.5 h-1.5 rounded-full border border-ink"
-                  :class="n > 10 ? 'bg-[#00E5A0]' : 'bg-memphis-yellow'"
-                  aria-hidden="true"
-                ></span>
               </button>
 
               <!-- 模式 badge -->
               <span
-                class="font-mono text-[8px] font-bold px-2 py-0.5 border uppercase tracking-widest transition-colors flex-shrink-0"
+                class="font-mono text-[9px] font-semibold px-2.5 py-1 rounded-full border uppercase tracking-wider transition-colors flex-shrink-0"
                 :class="isScrollMode
-                  ? 'border-[#00E5A0]/50 text-[#00E5A0] bg-[#00E5A0]/10'
-                  : 'border-memphis-yellow/70 text-ink bg-memphis-yellow/20'"
+                  ? 'border-emerald-500/35 text-emerald-500 bg-emerald-500/10'
+                  : 'border-[var(--accent)]/35 text-[var(--accent)] bg-[var(--accent-soft)]'"
               >
                 {{ isScrollMode
                   ? (locale === 'en' ? '⟳ SCROLL' : '⟳ 滚动制')
@@ -283,7 +292,7 @@
               </span>
 
               <div class="flex-1"></div>
-              <span class="font-mono text-[8px] text-ink/25 uppercase tracking-widest flex-shrink-0">
+              <span class="font-mono text-[9px] uppercase tracking-widest flex-shrink-0 tabular-nums" style="color: var(--text-tertiary);">
                 {{ locale === 'en' ? `${filteredGames.length} results` : `${filteredGames.length} 条结果` }}
               </span>
             </div>
@@ -291,27 +300,24 @@
             <!-- 第二行：游戏类型（Genre）筛选 — 仅有 tags 数据时显示 -->
             <div
               v-if="availableGenres.length > 0"
-              class="flex items-center gap-1.5 px-3 md:px-5 py-1.5 border-t border-ink/10 overflow-x-auto scrollbar-none"
+              class="flex items-center gap-1.5 px-4 md:px-6 py-2 border-t overflow-x-auto scrollbar-none"
+              style="border-color: var(--border-glass);"
             >
-              <span class="font-mono text-[8px] text-ink/30 uppercase tracking-widest flex-shrink-0">
+              <span class="font-mono text-[9px] uppercase tracking-widest flex-shrink-0" style="color: var(--text-tertiary);">
                 {{ locale === 'en' ? 'GENRE' : '类型' }}
               </span>
               <!-- All 按钮 -->
               <button
-                class="font-mono text-[9px] font-bold px-2 py-0.5 border uppercase tracking-wider flex-shrink-0 transition-colors"
-                :class="activeGenre === 'all'
-                  ? 'bg-ink text-warm-white border-ink'
-                  : 'border-ink/20 text-ink/50 hover:border-ink hover:text-ink'"
+                class="glass-pill font-mono text-[9px] font-semibold px-2.5 py-0.5 rounded-full uppercase tracking-wider flex-shrink-0 transition-all"
+                :class="activeGenre === 'all' ? 'active' : ''"
                 @click="activeGenre = 'all'"
               >{{ locale === 'en' ? 'ALL' : '全部' }}</button>
               <!-- 各类型按钮 -->
               <button
                 v-for="genre in availableGenres"
                 :key="genre"
-                class="font-mono text-[9px] font-bold px-2 py-0.5 border uppercase tracking-wider flex-shrink-0 transition-colors"
-                :class="activeGenre === genre
-                  ? 'bg-ink text-warm-white border-ink'
-                  : 'border-ink/20 text-ink/50 hover:border-ink hover:text-ink'"
+                class="glass-pill font-mono text-[9px] font-semibold px-2.5 py-0.5 rounded-full uppercase tracking-wider flex-shrink-0 transition-all"
+                :class="activeGenre === genre ? 'active' : ''"
                 @click="activeGenre = activeGenre === genre ? 'all' : genre"
               >{{ genre }}</button>
             </div>
@@ -324,12 +330,12 @@
               v-if="filteredGames.length === 0"
               class="flex flex-col items-center justify-center py-24 gap-4"
             >
-              <span class="font-display font-extrabold text-5xl text-ink/15">∅</span>
-              <p class="font-mono text-sm text-ink/35">
+              <span class="font-display font-extrabold text-5xl opacity-20" style="color: var(--text-tertiary);">∅</span>
+              <p class="font-mono text-sm" style="color: var(--text-secondary);">
                 {{ locale === 'en' ? 'No games match your filter' : '没有符合条件的游戏' }}
               </p>
               <button
-                class="font-mono text-[11px] font-bold px-4 py-2 border-[2px] border-ink hover:bg-ink hover:text-warm-white transition-colors"
+                class="glass-pill active font-mono text-[11px] font-semibold px-4 py-2 rounded-full transition-all"
                 @click="searchQuery = ''; activeTab = 'all'; activeGenre = 'all'"
               >{{ locale === 'en' ? 'CLEAR FILTERS' : '清除筛选' }}</button>
             </div>
@@ -337,15 +343,18 @@
             <!-- 游戏卡片行（翻页制：pagedGames；滚动制：filteredGames） -->
             <div
               v-else
-              class="divide-y divide-ink/10"
+              class="divide-y"
+              style="--tw-divide-opacity: 1; border-color: var(--border-glass);"
             >
               <div
                 v-for="game in displayedGames"
                 :key="game.key"
-                class="portal-row flex items-center gap-2 md:gap-3 px-3 md:px-5 py-2.5 md:py-3 hover:bg-ink/5 transition-colors group"
+                class="portal-row flex items-center gap-3 px-4 md:px-6 py-3 hover:bg-[var(--surface-pill)] transition-colors group"
+                style="border-color: var(--border-glass);"
               >
                 <!-- 封面缩略图 -->
-                <div class="w-12 h-8 md:w-16 md:h-10 flex-shrink-0 border-[2px] border-ink overflow-hidden relative bg-ink/5">
+                <div class="w-12 h-8 md:w-16 md:h-10 flex-shrink-0 rounded-xl border overflow-hidden relative"
+                     style="border-color: var(--border-glass); background: var(--surface-pill);">
                   <img
                     v-if="game.cover"
                     :src="gameCoverSrc(game.key, game.cover)"
@@ -357,9 +366,9 @@
                   <div
                     v-else
                     class="absolute inset-0 flex items-center justify-center"
-                    :style="{ background: game.accentColor + '25' }"
+                    :style="{ background: game.accentColor + '22' }"
                   >
-                    <span class="font-mono text-[8px] font-black text-ink/30 uppercase">
+                    <span class="font-mono text-[8px] font-bold uppercase" style="color: var(--text-tertiary);">
                       {{ game.platform.slice(0, 3) }}
                     </span>
                   </div>
@@ -368,35 +377,36 @@
                 <!-- 游戏信息 -->
                 <div class="flex-1 min-w-0">
                   <div class="flex items-center gap-2 mb-0.5">
-                    <span class="font-display font-bold text-[14px] leading-snug truncate text-ink">
+                    <span class="font-display font-bold text-[14px] leading-snug truncate" style="color: var(--text-primary);">
                       {{ locale === 'en' ? game.nameEn : game.name }}
                     </span>
                     <span
                       v-if="game.hasPmInsight"
-                      class="flex-shrink-0 font-mono text-[7px] font-bold px-1.5 py-0.5 border border-ink/20 bg-pastel-yellow text-ink uppercase"
+                      class="flex-shrink-0 font-mono text-[8px] font-bold px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] uppercase"
                     >PM</span>
                   </div>
                   <div class="flex items-center gap-2">
                     <!-- 平台 Badge -->
                     <span
-                      class="font-mono text-[8px] font-bold px-1.5 py-0 border uppercase"
-                      :style="{ borderColor: game.accentColor, color: game.accentColor, background: game.accentColor + '18' }"
+                      class="font-mono text-[8px] font-semibold px-2 py-0.5 rounded-full border uppercase"
+                      :style="{ borderColor: game.accentColor + '55', color: game.accentColor, background: game.accentColor + '16' }"
                     >{{ game.platform }}</span>
                     <!-- Tags -->
                     <span
                       v-for="tag in (game.tags ?? []).slice(0, 2)"
                       :key="tag"
-                      class="font-mono text-[8px] text-ink/40 uppercase tracking-wider"
+                      class="font-mono text-[9px] uppercase tracking-wider"
+                      style="color: var(--text-tertiary);"
                     >{{ tag }}</span>
                   </div>
                 </div>
 
                 <!-- 时长 -->
                 <div class="flex-shrink-0 text-right min-w-[52px]">
-                  <span class="font-display font-extrabold text-lg leading-none" :style="{ color: game.accentColor }">
+                  <span class="font-display font-extrabold text-lg leading-none tabular-nums" :style="{ color: game.accentColor }">
                     {{ game.hours > 0 ? game.hours + 'h' : '—' }}
                   </span>
-                  <p class="font-mono text-[7px] text-ink/25 uppercase tracking-wider leading-none mt-0.5">
+                  <p class="font-mono text-[8px] uppercase tracking-wider leading-none mt-0.5" style="color: var(--text-tertiary);">
                     {{ locale === 'en' ? 'PLAYED' : '时长' }}
                   </p>
                 </div>
@@ -407,38 +417,38 @@
                   class="flex-shrink-0 w-20 hidden md:block"
                 >
                   <div class="flex items-center justify-between mb-1">
-                    <span class="font-mono text-[7px] text-ink/30 uppercase">ACH</span>
-                    <span class="font-mono text-[8px] font-bold" :style="{ color: game.accentColor }">
+                    <span class="font-mono text-[8px] uppercase" style="color: var(--text-tertiary);">ACH</span>
+                    <span class="font-mono text-[9px] font-bold tabular-nums" :style="{ color: game.accentColor }">
                       {{ game.achievement.pct }}%
                     </span>
                   </div>
-                  <div class="h-1.5 border border-ink/20 overflow-hidden bg-ink/5">
+                  <div class="h-1.5 rounded-full overflow-hidden" style="background: var(--border-glass);">
                     <div
-                      class="h-full transition-all duration-700"
+                      class="h-full rounded-full transition-all duration-700"
                       :style="{ width: game.achievement.pct + '%', background: game.accentColor }"
                     ></div>
                   </div>
                 </div>
 
                 <!-- 操作按钮 -->
-                <div class="flex-shrink-0 flex items-center gap-1">
+                <div class="flex-shrink-0 flex items-center gap-1.5">
                   <!-- Steam 商店链接 -->
                   <a
                     v-if="game.isSteam && game.appid"
                     :href="`https://store.steampowered.com/app/${game.appid}`"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="font-mono text-[9px] font-bold px-2 py-1 border-[2px] border-ink
-                           bg-[#2979FF] text-warm-white hover:shadow-[3px_3px_0_0_#1A1A1A]
-                           transition-shadow"
+                    class="w-8 h-8 rounded-xl border flex items-center justify-center font-mono text-[11px] font-bold
+                           bg-[var(--accent)] text-white border-transparent hover:opacity-90
+                           transition-opacity"
                     @click.stop
                     :aria-label="`Open ${game.name} on Steam`"
                   >↗</a>
                   <!-- 本地游戏：查看详情 -->
                   <button
                     v-if="!game.isSteam"
-                    class="font-mono text-[9px] font-bold px-2 py-1 border-[2px] border-ink
-                           hover:bg-ink hover:text-warm-white transition-colors"
+                    class="glass-pill w-8 h-8 rounded-xl flex items-center justify-center font-mono text-[11px] font-bold
+                           hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
                     @click.stop="$emit('openGame', game.rawGame)"
                     :aria-label="locale === 'en' ? 'View details' : '查看详情'"
                   >→</button>
@@ -450,10 +460,11 @@
           <!-- ── 翻页制：分页导航 ── -->
           <div
             v-if="!isScrollMode && filteredGames.length > 0"
-            class="flex-shrink-0 flex items-center justify-between px-5 py-2.5 border-t border-ink/20 bg-warm-white/80"
+            class="flex-shrink-0 flex items-center justify-between px-5 py-2.5 border-t"
+            style="border-color: var(--border-glass); background: var(--surface-pill);"
           >
             <!-- 页码信息 -->
-            <span class="font-mono text-[9px] text-ink/40 uppercase tracking-widest">
+            <span class="font-mono text-[9px] uppercase tracking-widest tabular-nums" style="color: var(--text-tertiary);">
               {{ locale === 'en'
                 ? `PAGE ${currentPage} / ${totalPages}  ·  ${pageStart}–${pageEnd} of ${filteredGames.length}`
                 : `第 ${currentPage} / ${totalPages} 页  ·  ${pageStart}–${pageEnd} 共 ${filteredGames.length}` }}
@@ -505,14 +516,15 @@
           </div>
 
           <!-- ── 底栏 ── -->
-          <div class="flex-shrink-0 flex items-center justify-between px-5 py-2.5 border-t-[3px] border-ink bg-ink/5">
-            <span class="font-mono text-[9px] text-ink/30 uppercase tracking-widest">
+          <div class="flex-shrink-0 flex items-center justify-between px-5 py-2.5 border-t"
+               style="border-color: var(--border-glass); background: var(--surface-pill);">
+            <span class="font-mono text-[9px] uppercase tracking-widest" style="color: var(--text-tertiary);">
               {{ locale === 'en' ? 'FULL LIBRARY SYNC · ALL PLATFORMS' : '全量库 · 全平台同步终端' }}
             </span>
-            <div class="flex gap-2">
-              <span class="w-2 h-2 bg-[#2979FF] border border-ink inline-block" aria-hidden="true"></span>
-              <span class="w-2 h-2 bg-[#FF6B6B] border border-ink rounded-full inline-block" aria-hidden="true"></span>
-              <span class="w-2 h-2 bg-[#FFD600] border border-ink inline-block rotate-45" aria-hidden="true"></span>
+            <div class="flex gap-1.5">
+              <span class="w-2 h-2 rounded-full inline-block" style="background: var(--accent);" aria-hidden="true"></span>
+              <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block" aria-hidden="true"></span>
+              <span class="w-2 h-2 rounded-full bg-amber-400 inline-block" aria-hidden="true"></span>
             </div>
           </div>
 
@@ -1059,34 +1071,41 @@ const visiblePages = computed((): (number | '...')[] => {
 /* ── 滚动区域：隐藏滚动条 ── */
 .portal-scroll {
   scrollbar-width: thin;
-  scrollbar-color: #1A1A1A20 transparent;
+  scrollbar-color: var(--border-glass-hover) transparent;
 }
 .portal-scroll::-webkit-scrollbar {
-  width: 4px;
+  width: 5px;
 }
 .portal-scroll::-webkit-scrollbar-thumb {
-  background: #1A1A1A25;
-  border-radius: 0;
+  background: var(--border-glass-hover);
+  border-radius: 9999px;
 }
 
 /* ── 行 hover ── */
 .portal-row {
-  transition: background 0.1s ease;
+  transition: background 0.15s ease;
 }
 
 /* ── 翻页按钮 ── */
 .pager-btn {
-  @apply font-mono text-[10px] font-bold w-7 h-7 flex items-center justify-center
-         border-[2px] border-ink/20 text-ink/50
-         hover:border-ink hover:text-ink hover:bg-ink/5
-         transition-all duration-100 disabled:opacity-20 disabled:cursor-not-allowed
-         disabled:hover:border-ink/20 disabled:hover:bg-transparent;
+  @apply font-mono text-[10px] font-semibold w-7 h-7 rounded-lg flex items-center justify-center
+         border transition-all duration-150 disabled:opacity-25 disabled:cursor-not-allowed;
+  border-color: var(--border-glass);
+  color: var(--text-secondary);
+}
+.pager-btn:not(:disabled):hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 .pager-active {
-  @apply bg-ink text-warm-white border-ink !important;
+  background: var(--accent) !important;
+  color: #FFFFFF !important;
+  border-color: var(--accent) !important;
 }
 .pager-ellipsis {
-  @apply font-mono text-[10px] text-ink/30 w-6 flex items-center justify-center select-none;
+  @apply font-mono text-[10px] w-6 flex items-center justify-center select-none;
+  color: var(--text-tertiary);
 }
 
 /* ── 预测搜索下拉 ── */
@@ -1094,16 +1113,16 @@ const visiblePages = computed((): (number | '...')[] => {
   max-height: 340px;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: #1A1A1A20 transparent;
+  scrollbar-color: var(--border-glass-hover) transparent;
 }
-.sugg-dropdown::-webkit-scrollbar { width: 3px; }
-.sugg-dropdown::-webkit-scrollbar-thumb { background: #1A1A1A20; }
+.sugg-dropdown::-webkit-scrollbar { width: 4px; }
+.sugg-dropdown::-webkit-scrollbar-thumb { background: var(--border-glass-hover); border-radius: 9999px; }
 
 .sugg-group-header {
   position: sticky;
   top: 0;
   z-index: 1;
-  backdrop-filter: blur(2px);
+  backdrop-filter: blur(8px);
 }
 
 .sugg-item {
@@ -1113,16 +1132,16 @@ const visiblePages = computed((): (number | '...')[] => {
 .sugg-footer {
   position: sticky;
   bottom: 0;
-  backdrop-filter: blur(2px);
+  backdrop-filter: blur(8px);
 }
 
 /* 搜索关键词高亮 */
 :deep(.sugg-mark) {
-  background: #FFD600;
-  color: #1A1A1A;
-  font-weight: 900;
-  border-radius: 0;
-  padding: 0 1px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  border-radius: 4px;
+  padding: 0 3px;
 }
 
 /* 下拉进入动画 */

@@ -12,21 +12,20 @@
 
         <!-- Panel -->
         <aside
-          class="relative z-10 w-full sm:max-w-2xl bg-warm-white border-l-3 border-ink
+          class="drawer-panel glass-modal relative z-10 w-full sm:max-w-2xl rounded-l-3xl
                  flex flex-col overflow-hidden"
-          style="box-shadow: -8px 0 0 0 #1A1A1A;"
         >
           <!-- Header -->
-          <div class="flex items-center justify-between p-6 border-b-3 border-ink flex-shrink-0">
+          <div class="flex items-center justify-between p-6 border-b flex-shrink-0" style="border-color: var(--border-glass);">
             <div class="flex flex-wrap gap-2">
               <span
                 v-for="tag in project?.tags"
                 :key="tag"
-                class="pill text-xs bg-warm-beige"
+                class="glass-pill px-3 py-1 font-mono text-xs font-medium"
               >{{ tag }}</span>
             </div>
             <button
-              class="btn-hard w-10 h-10 p-0 text-xl leading-none"
+              class="glass-pill w-9 h-9 justify-center text-lg leading-none"
               @click="close"
               aria-label="Close"
             >×</button>
@@ -35,13 +34,13 @@
           <!-- Scrollable content -->
           <div class="flex-1 overflow-y-auto p-6 space-y-6">
             <!-- Title -->
-            <h2 class="font-display font-bold text-3xl leading-snug text-ink">
+            <h2 class="font-display font-bold text-3xl leading-snug" style="color: var(--text-primary);">
               {{ project?.title }}
             </h2>
-            <p class="font-mono text-sm text-ink-light">{{ project?.subtitle }}</p>
+            <p class="font-mono text-sm" style="color: var(--text-muted);">{{ project?.subtitle }}</p>
 
             <!-- Cover -->
-            <div v-if="coverSrc" class="border-3 border-ink overflow-hidden">
+            <div v-if="coverSrc" class="rounded-2xl border overflow-hidden" style="border-color: var(--border-glass);">
               <img
                 :src="coverSrc"
                 :alt="project?.title"
@@ -51,27 +50,29 @@
             </div>
 
             <!-- Description -->
-            <p class="text-base leading-relaxed text-ink-light">{{ project?.description }}</p>
+            <p class="text-base leading-relaxed" style="color: var(--text-secondary);">{{ project?.description }}</p>
 
             <!-- Markdown content -->
             <div
               v-if="markdownHtml"
-              class="prose prose-sm max-w-none border-t-3 border-ink pt-6"
+              class="prose prose-sm max-w-none border-t pt-6"
+              style="border-color: var(--border-glass);"
               v-html="markdownHtml"
             />
             <!-- Content load error -->
             <div
               v-else-if="contentError"
-              class="border-t-3 border-ink pt-6 border-[3px] border-dashed border-ink/40 p-6 font-mono text-sm text-ink/50 text-center"
+              class="rounded-2xl border border-dashed p-6 font-mono text-sm text-center"
+              style="border-color: var(--border-glass); color: var(--text-muted);"
             >
               ⚠ 内容加载失败，请检查 Markdown 文件是否存在。
             </div>
 
             <!-- Media embeds -->
-            <div v-if="project?.media?.length" class="space-y-4 border-t-3 border-ink pt-6">
-              <h3 class="font-display font-bold text-lg">媒体 / Media</h3>
+            <div v-if="project?.media?.length" class="space-y-4 border-t pt-6" style="border-color: var(--border-glass);">
+              <h3 class="font-display font-bold text-lg" style="color: var(--text-primary);">媒体 / Media</h3>
               <template v-for="item in project.media" :key="item.url">
-                <div v-if="item.type === 'bilibili'" class="aspect-video border-3 border-ink overflow-hidden">
+                <div v-if="item.type === 'bilibili'" class="aspect-video rounded-2xl border overflow-hidden" style="border-color: var(--border-glass);">
                   <iframe
                     :src="bilibiliEmbed(item.url)"
                     class="w-full h-full"
@@ -79,21 +80,21 @@
                     frameborder="0"
                   />
                 </div>
-                <div v-else-if="item.type === 'image'" class="border-3 border-ink overflow-hidden">
+                <div v-else-if="item.type === 'image'" class="rounded-2xl border overflow-hidden" style="border-color: var(--border-glass);">
                   <img :src="item.url" class="w-full object-cover" />
                 </div>
               </template>
             </div>
 
             <!-- External links -->
-            <div v-if="project?.external_links?.length" class="flex flex-wrap gap-3 border-t-3 border-ink pt-6">
+            <div v-if="project?.external_links?.length" class="flex flex-wrap gap-3 border-t pt-6" style="border-color: var(--border-glass);">
               <a
                 v-for="link in project.external_links"
                 :key="link.url"
                 :href="link.url"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="btn-hard px-4 py-2 text-sm"
+                class="glass-pill px-4 py-2 font-mono text-xs font-semibold"
               >
                 {{ link.label }} ↗
               </a>

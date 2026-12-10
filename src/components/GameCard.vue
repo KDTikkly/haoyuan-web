@@ -5,13 +5,12 @@
        - 边框 3px + 硬阴影强制保留
   ════════════════════════════════════════════ -->
   <div
-    class="card-root border-[3px] border-ink bg-warm-white shadow-[5px_5px_0_0_#1A1A1A]
-           hover:shadow-[3px_3px_0_0_#1A1A1A] hover:translate-x-[2px] hover:translate-y-[2px]
-           transition-all duration-150 group cursor-pointer overflow-hidden"
+    v-ambient-glow
+    class="card-root glass-card rounded-2xl group cursor-pointer overflow-hidden"
     @click="$emit('click', game)"
   >
     <!-- ─── Cover 区域 ─── -->
-    <div class="relative h-48 overflow-hidden border-b-[3px] border-ink">
+    <div class="relative h-48 overflow-hidden border-b" style="border-color: var(--border-glass);">
 
       <!-- 正常封面图 -->
       <img
@@ -38,51 +37,47 @@
         :style="{ background: fallbackBg }"
         aria-label="Image unavailable"
       >
-        <!-- 孟菲斯几何装饰 -->
+        <!-- 几何装饰 -->
         <svg class="absolute inset-0 w-full h-full opacity-20 pointer-events-none" aria-hidden="true">
           <circle cx="20%" cy="30%" r="18" :fill="fallbackBg" stroke="#1A1A1A" stroke-width="3"/>
-          <rect x="70%" y="10%" width="22" height="22" :fill="fallbackBg" stroke="#1A1A1A" stroke-width="3"/>
+          <rect x="70%" y="10%" width="22" height="22" rx="6" :fill="fallbackBg" stroke="#1A1A1A" stroke-width="3"/>
           <polygon points="50%,65% 60%,85% 40%,85%" :fill="fallbackBg" stroke="#1A1A1A" stroke-width="2"/>
         </svg>
-        <!-- 像素风 ? 图标 -->
         <div class="relative z-10 flex flex-col items-center gap-2">
           <span
-            class="font-mono font-black text-ink border-[3px] border-ink bg-warm-white/90 shadow-[3px_3px_0_0_#1A1A1A]
-                   w-10 h-10 flex items-center justify-center text-xl leading-none"
-            style="image-rendering: pixelated;"
+            class="glass-pill w-10 h-10 justify-center font-mono font-bold text-xl leading-none"
           >?</span>
-          <span class="font-mono text-[7px] font-black uppercase tracking-[0.2em] text-ink/70">NO IMAGE</span>
+          <span class="font-mono text-[7px] font-bold uppercase tracking-[0.2em] text-ink/70">NO IMAGE</span>
         </div>
       </div>
 
       <!-- Platform Badge -->
       <span
-        class="absolute top-2 right-2 font-mono text-[8px] font-bold px-1.5 py-0.5
-               border border-warm-white/30 uppercase tracking-wider z-10"
-        :style="{ background: game.accentColor, color: '#1A1A1A' }"
+        class="absolute top-2.5 right-2.5 rounded-full font-mono text-[9px] font-bold px-2.5 py-0.5
+               border border-white/30 uppercase tracking-wider z-10 backdrop-blur-md"
+        :style="{ background: game.accentColor, color: '#18181B' }"
       >{{ game.platform }}</span>
 
       <!-- PM Insight Indicator -->
       <span
         v-if="game.reviewMarkdown"
-        class="absolute bottom-2 left-2 font-mono text-[8px] font-bold px-2 py-0.5
-               bg-pastel-yellow border border-ink text-ink uppercase tracking-wider z-10"
+        class="glass-pill active absolute bottom-2.5 left-2.5 font-mono text-[9px] font-bold px-2.5 py-0.5 uppercase tracking-wider z-10"
       >PM INSIGHT</span>
     </div>
 
     <!-- ─── 卡片内容区 ─── -->
     <div class="p-4 flex flex-col">
-      <h3 class="font-display font-bold text-xl tracking-tight leading-tight mb-1 line-clamp-1">
+      <h3 class="font-display font-bold text-xl tracking-tight leading-tight mb-1.5 line-clamp-1" style="color: var(--text-primary);">
         {{ locale === 'en' ? game.titleEn : game.title }}
       </h3>
 
       <!-- Tags -->
-      <div class="flex flex-wrap gap-1 mb-3">
+      <div class="flex flex-wrap gap-1.5 mb-3">
         <span
           v-for="tag in (game.tags ?? []).slice(0, 3)"
           :key="tag"
-          class="font-mono text-[12px] font-bold px-1.5 py-0.5 border border-ink/20 uppercase tracking-wider"
-          :style="{ background: game.accentColor + '18', color: game.accentColor }"
+          class="rounded-full font-mono text-[11px] font-semibold px-2.5 py-0.5 border uppercase tracking-wider"
+          :style="{ background: game.accentColor + '18', color: game.accentColor, borderColor: game.accentColor + '35' }"
         >{{ tag }}</span>
       </div>
 

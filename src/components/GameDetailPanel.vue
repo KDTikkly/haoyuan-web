@@ -13,24 +13,24 @@
       >
         <!-- Backdrop -->
         <div
-          class="absolute inset-0 bg-ink/50"
+          class="absolute inset-0 bg-black/45 backdrop-blur-sm"
           @click="close"
         ></div>
 
         <!-- Side Panel — 从右侧滑入 -->
         <div
-          class="relative ml-auto w-full max-w-xl h-full overflow-y-auto bg-warm-white
-                 border-l-[3px] border-ink shadow-[-8px_0_0_0_#1A1A1A]
-                 flex flex-col"
+          class="drawer-panel glass-modal relative ml-auto w-full max-w-xl h-full overflow-y-auto
+                 rounded-l-3xl border-l flex flex-col"
+          style="border-color: var(--border-glass);"
         >
           <!-- ─── 顶部彩条装饰 ─── -->
           <div
-            class="h-[6px] w-full flex-shrink-0"
+            class="h-[4px] w-full flex-shrink-0"
             :style="{ background: selectedGame.accentColor }"
           ></div>
 
           <!-- ─── Header with Cover ─── -->
-          <div class="relative h-52 overflow-hidden border-b-[3px] border-ink flex-shrink-0">
+          <div class="relative h-52 overflow-hidden border-b flex-shrink-0" style="border-color: var(--border-glass);">
             <!-- 游戏封面图 -->
             <img
               v-if="selectedGame.coverUrl && !bannerFailed"
@@ -42,31 +42,30 @@
             <!-- Fallback：Memphis 几何图案 -->
             <MemphisCover v-else :game-id="selectedGame.id" />
             <!-- Title Overlay -->
-            <div class="absolute bottom-0 left-0 right-0 p-5 bg-gradient-to-t from-ink/95 to-transparent">
+            <div class="absolute bottom-0 left-0 right-0 p-5 bg-gradient-to-t from-black/85 via-black/45 to-transparent">
               <div class="flex items-center gap-2 mb-1.5">
                 <span
-                  class="font-mono text-[9px] font-bold px-2 py-0.5
-                         border border-warm-white/40 text-warm-white uppercase tracking-wider"
-                  :style="{ background: selectedGame.accentColor + '80' }"
+                  class="font-mono text-[9px] font-bold px-2.5 py-0.5 rounded-full
+                         border border-white/25 text-white uppercase tracking-wider backdrop-blur-md"
+                  :style="{ background: selectedGame.accentColor + '99' }"
                 >{{ selectedGame.platform }}</span>
                 <span
                   v-if="selectedGame.reviewMarkdown"
-                  class="font-mono text-[9px] font-bold px-2 py-0.5
-                         bg-pastel-yellow border border-ink text-ink uppercase tracking-wider"
+                  class="font-mono text-[9px] font-bold px-2.5 py-0.5 rounded-full
+                         bg-[var(--accent)] text-white uppercase tracking-wider"
                 >PM INSIGHT</span>
               </div>
-              <h2 class="font-display font-extrabold text-2xl text-warm-white leading-tight drop-shadow">
+              <h2 class="font-display font-extrabold text-2xl text-white leading-tight drop-shadow">
                 {{ locale === 'en' ? selectedGame.titleEn : selectedGame.title }}
               </h2>
             </div>
             <!-- Close Button -->
             <button
               @click="close"
-              class="absolute top-3 right-3 w-10 h-10 bg-warm-white
-                     border-[3px] border-ink flex items-center justify-center
-                     hover:bg-ink hover:text-warm-white
-                     shadow-[3px_3px_0_0_#1A1A1A] active:shadow-none active:translate-x-[3px] active:translate-y-[3px]
-                     transition-all duration-100 font-bold text-sm"
+              class="glass-pill absolute top-3.5 right-3.5 w-9 h-9 rounded-full
+                     flex items-center justify-center
+                     hover:border-[var(--accent)] hover:text-[var(--accent)]
+                     transition-all duration-150 font-bold text-sm"
               aria-label="Close"
             >✕</button>
           </div>
@@ -76,39 +75,39 @@
 
             <!-- UID & Nickname 一行 -->
             <div class="flex gap-3">
-              <div class="flex-1 border-[3px] border-ink p-3 bg-warm-white shadow-[4px_4px_0_0_#1A1A1A]">
-                <span class="font-mono text-[9px] text-ink/40 uppercase tracking-wider block mb-0.5">NICKNAME</span>
-                <span class="font-display font-bold text-base">{{ selectedGame.nickname || '—' }}</span>
+              <div class="glass-card rounded-2xl flex-1 p-3.5">
+                <span class="font-mono text-[9px] uppercase tracking-wider block mb-0.5" style="color: var(--text-tertiary);">NICKNAME</span>
+                <span class="font-display font-bold text-base" style="color: var(--text-primary);">{{ selectedGame.nickname || '—' }}</span>
               </div>
-              <div class="flex-1 border-[3px] border-ink p-3 bg-warm-white shadow-[4px_4px_0_0_#1A1A1A]">
-                <span class="font-mono text-[9px] text-ink/40 uppercase tracking-wider block mb-0.5">UID</span>
-                <span class="font-mono text-base">{{ selectedGame.uid || '—' }}</span>
+              <div class="glass-card rounded-2xl flex-1 p-3.5">
+                <span class="font-mono text-[9px] uppercase tracking-wider block mb-0.5" style="color: var(--text-tertiary);">UID</span>
+                <span class="font-mono text-base tabular-nums" style="color: var(--text-primary);">{{ selectedGame.uid || '—' }}</span>
               </div>
             </div>
 
             <!-- Level & Playtime 一行 -->
             <div class="flex gap-3">
               <div
-                class="flex-1 border-[3px] border-ink p-3 bg-warm-white shadow-[4px_4px_0_0_#1A1A1A] relative overflow-hidden"
+                class="glass-card rounded-2xl flex-1 p-3.5 relative overflow-hidden"
               >
                 <span
                   class="absolute top-0 left-0 right-0 h-[3px]"
                   :style="{ background: selectedGame.accentColor }"
                 ></span>
-                <span class="font-mono text-[9px] text-ink/40 uppercase tracking-wider block mb-0.5 mt-1">LEVEL</span>
-                <span class="font-display font-bold text-base" :style="{ color: selectedGame.accentColor }">
+                <span class="font-mono text-[9px] uppercase tracking-wider block mb-0.5 mt-1" style="color: var(--text-tertiary);">LEVEL</span>
+                <span class="font-display font-bold text-base tabular-nums" :style="{ color: selectedGame.accentColor }">
                   {{ locale === 'en' ? selectedGame.levelEn : selectedGame.level }}
                 </span>
               </div>
               <div
-                class="flex-1 border-[3px] border-ink p-3 bg-warm-white shadow-[4px_4px_0_0_#1A1A1A] relative overflow-hidden"
+                class="glass-card rounded-2xl flex-1 p-3.5 relative overflow-hidden"
               >
                 <span
                   class="absolute top-0 left-0 right-0 h-[3px]"
                   :style="{ background: selectedGame.accentColor }"
                 ></span>
-                <span class="font-mono text-[9px] text-ink/40 uppercase tracking-wider block mb-0.5 mt-1">PLAYTIME</span>
-                <span class="font-display font-bold text-base" :style="{ color: selectedGame.accentColor }">
+                <span class="font-mono text-[9px] uppercase tracking-wider block mb-0.5 mt-1" style="color: var(--text-tertiary);">PLAYTIME</span>
+                <span class="font-display font-bold text-base tabular-nums" :style="{ color: selectedGame.accentColor }">
                   {{ locale === 'en' ? selectedGame.playtimeEn : selectedGame.playtime }}
                 </span>
               </div>
@@ -117,13 +116,13 @@
             <!-- ═══ 硬核战绩网格（核心升级区域）═══ -->
             <div>
               <div class="flex items-center gap-3 mb-3">
-                <span class="font-display font-bold text-sm uppercase tracking-wide">
+                <span class="font-display font-bold text-sm uppercase tracking-wide" style="color: var(--text-primary);">
                   {{ locale === 'en' ? 'Combat Stats' : '硬核战绩' }}
                 </span>
-                <div class="flex-1 h-[2px] bg-ink"></div>
+                <div class="flex-1 h-px" style="background: var(--border-glass);"></div>
                 <span
-                  class="font-mono text-[8px] font-bold px-1.5 py-0.5 border-[2px] border-ink uppercase"
-                  :style="{ background: selectedGame.accentColor + '25', color: selectedGame.accentColor }"
+                  class="font-mono text-[9px] font-bold px-2.5 py-0.5 rounded-full border uppercase tabular-nums"
+                  :style="{ background: selectedGame.accentColor + '1A', borderColor: selectedGame.accentColor + '44', color: selectedGame.accentColor }"
                 >{{ Object.keys(selectedGame.stats ?? {}).length }} FIELDS</span>
               </div>
 
@@ -131,59 +130,47 @@
                 <div
                   v-for="(val, key) in selectedGame.stats"
                   :key="key"
-                  class="border-[3px] border-ink bg-warm-white shadow-[4px_4px_0_0_#1A1A1A]
-                         relative stat-card"
+                  class="glass-card rounded-2xl relative stat-card overflow-hidden"
                   :class="[
                     hasDetail(val as string) ? 'cursor-pointer stat-card--expandable' : '',
-                    expandedStats.has(key as string) ? 'stat-card--open' : 'overflow-hidden'
+                    expandedStats.has(key as string) ? 'stat-card--open' : ''
                   ]"
                   @click.stop="hasDetail(val as string) && toggleStat(key as string)"
                 >
                   <!-- 顶部彩色标记条 -->
                   <span
                     class="absolute top-0 left-0 right-0 h-[3px] transition-all duration-200"
-                    :class="expandedStats.has(key as string) ? 'h-[5px]' : ''"
+                    :class="expandedStats.has(key as string) ? 'h-[4px]' : ''"
                     :style="{ background: selectedGame.accentColor }"
                   ></span>
 
                   <!-- 主行：label + 值 + 展开箭头 -->
-                  <div class="p-3 flex items-start justify-between gap-1">
+                  <div class="p-3.5 flex items-start justify-between gap-1.5">
                     <div class="min-w-0 flex-1">
-                      <span class="font-mono text-[8px] text-ink/40 uppercase leading-tight tracking-widest block mt-1 mb-1 truncate">
+                      <span class="font-mono text-[9px] uppercase leading-tight tracking-widest block mt-0.5 mb-1 truncate" style="color: var(--text-tertiary);">
                         {{ key }}
                       </span>
                       <div class="flex items-center gap-1.5">
                         <span
-                          class="font-display font-bold text-sm leading-snug block truncate"
+                          class="font-display font-bold text-sm leading-snug block truncate tabular-nums"
                           :style="{ color: selectedGame.accentColor }"
                         >{{ (val as string).split(/\s*[/|]\n*/)[0] }}</span>
-                        <!-- ↓ 交互暗示：有明细时显示 3px 描边下箭头 -->
-                        <span
-                          v-if="hasDetail(val as string)"
-                          class="inline-flex items-center justify-center w-4 h-4 flex-shrink-0
-                                 border-[3px] border-ink font-black text-[7px] leading-none
-                                 transition-all duration-200"
-                          :style="expandedStats.has(key as string)
-                            ? { background: selectedGame.accentColor, borderColor: selectedGame.accentColor, color: '#FAF8F5', transform: 'rotate(180deg)' }
-                            : { background: 'transparent', color: '#1A1A1A' }"
-                          aria-hidden="true"
-                        >↓</span>
                       </div>
                     </div>
                     <!-- 有明细才显示展开箭头（旋转指示器） -->
                     <div
                       v-if="hasDetail(val as string)"
-                      class="stat-arrow flex-shrink-0 mt-2 w-5 h-5
-                             border-[2px] border-ink flex items-center justify-center
+                      class="stat-arrow flex-shrink-0 mt-1.5 w-6 h-6 rounded-full
+                             border flex items-center justify-center
                              transition-transform duration-250"
                       :class="expandedStats.has(key as string) ? 'rotate-180 stat-arrow--open' : ''"
                       :style="expandedStats.has(key as string)
                         ? { background: selectedGame.accentColor, borderColor: selectedGame.accentColor }
-                        : {}"
+                        : { borderColor: 'var(--border-glass)' }"
                       aria-hidden="true"
                     >
                       <span class="text-[9px] font-black leading-none"
-                        :style="expandedStats.has(key as string) ? { color: '#FAF8F5' } : { color: '#1A1A1A' }"
+                        :style="expandedStats.has(key as string) ? { color: '#FFFFFF' } : { color: 'var(--text-secondary)' }"
                       >▾</span>
                     </div>
                   </div>
@@ -192,33 +179,30 @@
                   <Transition name="stat-expand">
                     <div
                       v-if="hasDetail(val as string) && expandedStats.has(key as string)"
-                      class="stat-detail
-                             border-t-[3px] border-ink
-                             ml-0 pl-0
-                             px-0 pb-0 pt-0"
+                      class="stat-detail border-t"
+                      style="border-color: var(--border-glass);"
                     >
                       <!-- 明细头部标签 -->
-                      <div class="px-3 py-1.5 border-b-[2px] border-dashed border-ink/40 bg-ink/5">
-                        <span class="font-mono text-[7px] text-ink/40 uppercase tracking-widest">
+                      <div class="px-3.5 py-1.5 border-b border-dashed" style="border-color: var(--border-glass); background: var(--surface-pill);">
+                        <span class="font-mono text-[8px] uppercase tracking-widest" style="color: var(--text-tertiary);">
                           BREAKDOWN
                         </span>
                       </div>
                       <!-- 明细列表 -->
-                      <div class="px-3 py-2 flex flex-col gap-2">
+                      <div class="px-3.5 py-2.5 flex flex-col gap-2">
                         <div
                           v-for="item in parseDetail(val as string)"
                           :key="item.label"
                           class="flex items-center justify-between gap-2
-                                 border-l-[3px] border-ink/20 pl-2"
-                          :style="{ borderLeftColor: selectedGame.accentColor + '60' }"
+                                 border-l-2 pl-2"
+                          :style="{ borderLeftColor: selectedGame.accentColor + '70' }"
                         >
-                          <span class="font-mono text-[7.5px] text-ink/50 uppercase tracking-wide truncate flex-1">
+                          <span class="font-mono text-[8.5px] uppercase tracking-wide truncate flex-1" style="color: var(--text-secondary);">
                             {{ item.label }}
                           </span>
                           <span
-                            class="font-display font-bold text-[11px] flex-shrink-0
-                                   border-b-[2px]"
-                            :style="{ color: selectedGame.accentColor, borderBottomColor: selectedGame.accentColor + '50' }"
+                            class="font-display font-bold text-[11px] flex-shrink-0 tabular-nums"
+                            :style="{ color: selectedGame.accentColor }"
                           >{{ item.val }}</span>
                         </div>
                       </div>
@@ -233,25 +217,24 @@
               <span
                 v-for="tag in selectedGame.tags"
                 :key="tag"
-                class="font-mono text-[10px] font-bold px-2.5 py-1 border-[2px] border-ink uppercase tracking-wider
-                       hover:border-ink transition-colors duration-150"
-                :style="{ background: selectedGame.accentColor + '18', color: selectedGame.accentColor }"
+                class="font-mono text-[10px] font-semibold px-3 py-1 rounded-full border uppercase tracking-wider
+                       transition-colors duration-150"
+                :style="{ background: selectedGame.accentColor + '16', borderColor: selectedGame.accentColor + '38', color: selectedGame.accentColor }"
               >{{ tag }}</span>
             </div>
 
             <!-- PM Insight 区域 -->
-            <div v-if="selectedGame.reviewMarkdown" class="border-t-[3px] border-ink pt-5">
+            <div v-if="selectedGame.reviewMarkdown" class="border-t pt-5" style="border-color: var(--border-glass);">
               <div class="flex items-center gap-3 mb-4">
                 <span
-                  class="font-display font-bold text-sm uppercase tracking-wide px-3 py-1
-                         border-[3px] border-ink bg-pastel-yellow shadow-[3px_3px_0_0_#1A1A1A]"
+                  class="glass-pill active font-display font-bold text-xs uppercase tracking-wider px-3.5 py-1 rounded-full"
                 >PM INSIGHTS</span>
-                <div class="flex-1 h-[2px] bg-ink/30"></div>
+                <div class="flex-1 h-px" style="background: var(--border-glass);"></div>
               </div>
 
               <!-- Loading -->
               <div v-if="reviewLoading" class="flex items-center justify-center py-10">
-                <span class="font-mono text-xs text-ink/40 animate-pulse tracking-widest uppercase">
+                <span class="font-mono text-xs animate-pulse tracking-widest uppercase" style="color: var(--text-tertiary);">
                   Loading analysis...
                 </span>
               </div>
@@ -259,29 +242,29 @@
               <!-- Error -->
               <div
                 v-else-if="reviewError"
-                class="border-[3px] border-pastel-red bg-pastel-red/10 p-4 shadow-[3px_3px_0_0_#FF6B6B]"
+                class="rounded-2xl border border-red-400/40 bg-red-500/10 p-4"
               >
-                <p class="font-mono text-xs text-ink/70">{{ reviewError }}</p>
+                <p class="font-mono text-xs text-red-500">{{ reviewError }}</p>
               </div>
 
               <!-- Rendered Markdown -->
               <div
                 v-else-if="reviewContent"
                 class="pm-content prose prose-sm max-w-none
-                       prose-headings:font-display prose-headings:font-bold prose-headings:text-ink
-                       prose-p:font-mono prose-p:text-xs prose-p:leading-relaxed prose-p:text-ink/80
-                       prose-strong:text-ink prose-strong:font-bold
-                       prose-code:bg-ink/10 prose-code:px-1 prose-code:font-mono
-                       prose-ul:list-disc prose-ul:pl-4 prose-li:font-mono prose-li:text-xs prose-li:text-ink/80"
+                       prose-headings:font-display prose-headings:font-bold
+                       prose-p:text-xs prose-p:leading-relaxed
+                       prose-strong:font-bold
+                       prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded-md prose-code:font-mono
+                       prose-ul:list-disc prose-ul:pl-4 prose-li:text-xs"
                 v-html="renderedMarkdown"
               ></div>
 
               <!-- Fallback Summary -->
               <div
                 v-else
-                class="border-[3px] border-ink/20 p-4 bg-warm-white shadow-[3px_3px_0_0_#1A1A1A22]"
+                class="glass-card rounded-2xl p-4"
               >
-                <p class="font-mono text-xs text-ink/70 leading-relaxed">{{ selectedGame.reviewSummary }}</p>
+                <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">{{ selectedGame.reviewSummary }}</p>
               </div>
             </div>
 
@@ -404,18 +387,18 @@ function close() {
 <style scoped>
 /* ── Stat 卡片交互态 ── */
 .stat-card--expandable {
-  transition: box-shadow 0.12s ease, transform 0.12s ease;
+  transition: box-shadow 0.2s var(--ease-standard), transform 0.2s var(--ease-standard), border-color 0.2s var(--ease-standard);
 }
 .stat-card--expandable:hover {
-  box-shadow: 6px 6px 0 0 #1A1A1A;
-  transform: translate(-1px, -1px);
+  box-shadow: var(--shadow-glass-hover);
+  transform: translateY(-2px);
 }
 .stat-card--expandable:active {
-  transform: translate(3px, 3px);
-  box-shadow: 1px 1px 0 0 #1A1A1A;
+  transform: translateY(0) scale(0.99);
 }
 .stat-card--open {
-  box-shadow: 4px 4px 0 0 #1A1A1A;
+  box-shadow: var(--shadow-glass-hover);
+  border-color: var(--border-glass-hover);
 }
 
 /* 箭头指示器 */
@@ -461,10 +444,10 @@ function close() {
 
 /* 面板本身从右滑入 */
 .slide-panel-enter-active .ml-auto {
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.32s var(--ease-emphasized);
 }
 .slide-panel-leave-active .ml-auto {
-  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.22s var(--ease-standard);
 }
 .slide-panel-enter-from .ml-auto,
 .slide-panel-leave-to .ml-auto {
@@ -477,23 +460,33 @@ function close() {
   width: 6px;
 }
 .ml-auto::-webkit-scrollbar-track {
-  background: #F5F5DC;
+  background: transparent;
 }
 .ml-auto::-webkit-scrollbar-thumb {
-  background: #1A1A1A;
-}
-.ml-auto::-webkit-scrollbar-thumb:hover {
-  background: #000;
+  background: var(--border-glass-hover);
+  border-radius: 9999px;
 }
 
 /* PM content prose 样式覆盖 */
 .pm-content :deep(h1),
 .pm-content :deep(h2),
 .pm-content :deep(h3) {
+  color: var(--text-primary);
   margin-top: 1.25rem;
   margin-bottom: 0.5rem;
   padding-bottom: 4px;
-  border-bottom: 2px solid #1A1A1A20;
+  border-bottom: 1px solid var(--border-glass);
+}
+.pm-content :deep(p),
+.pm-content :deep(li) {
+  color: var(--text-secondary);
+}
+.pm-content :deep(strong) {
+  color: var(--text-primary);
+}
+.pm-content :deep(code) {
+  background: var(--surface-pill);
+  color: var(--accent);
 }
 .pm-content :deep(p) {
   margin-bottom: 0.75rem;

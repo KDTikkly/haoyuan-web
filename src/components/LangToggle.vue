@@ -34,45 +34,45 @@ function setLocale(lang: 'zh' | 'en') {
 <style scoped>
 .lang-seg {
   display: inline-flex;
-  border: 3px solid #1A1A1A;
-  box-shadow: 4px 4px 0 0 #1A1A1A;
-  border-radius: 0;
+  align-items: center;
+  border: 1px solid var(--border-glass);
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border-radius: 9999px;
+  padding: 2px;
+  gap: 2px;
   overflow: hidden;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   user-select: none;
-  transition: box-shadow 0.12s ease, transform 0.12s ease;
+  transition: border-color var(--dur-fast, 150ms) ease;
 }
 
-.lang-seg:active {
-  box-shadow: 2px 2px 0 0 #1A1A1A;
-  transform: translate(2px, 2px);
+.lang-seg:hover {
+  border-color: var(--border-glass-hover);
 }
 
 .seg-btn {
-  padding: 4px 10px;
-  background: #FAF8F5;
-  color: #1A1A1A;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--text-secondary);
   border: none;
   cursor: pointer;
-  letter-spacing: 0.05em;
-  transition: background 0.12s ease, color 0.12s ease;
+  letter-spacing: 0.04em;
+  transition: background-color var(--dur-fast, 150ms) ease, color var(--dur-fast, 150ms) ease;
   outline: none;
 }
 
-/* 中间分隔线 */
-.seg-left {
-  border-right: 2px solid #1A1A1A;
-}
-
-/* 激活状态：实心黑底白字 */
 .seg-btn.active {
-  background: #1A1A1A;
-  color: #FAF8F5;
+  background: var(--accent);
+  color: #FAF9F6;
 }
 
 .seg-btn:not(.active):hover {
-  background: #F0EDE8;
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 </style>

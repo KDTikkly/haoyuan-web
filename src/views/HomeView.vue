@@ -101,8 +101,8 @@
               <div class="p-8">
                 <!-- SVG 图标替代 Unicode -->
                 <div
-                  class="pillar-icon w-10 h-10 mb-5 border-[2.5px] border-ink flex items-center justify-center"
-                  :style="{ background: item.color }"
+                  class="pillar-icon w-10 h-10 mb-5 rounded-xl border flex items-center justify-center"
+                  :style="{ background: item.color, borderColor: 'var(--border-glass)' }"
                 >
                   <!-- game -->
                   <svg v-if="item.id === 'game'" width="18" height="18" viewBox="0 0 18 18" fill="none">
@@ -144,7 +144,7 @@
         <Teleport to="body">
           <div
             v-if="ghost.visible && ghostItem"
-            class="pillar-ghost border-[3px] border-ink bg-warm-beige"
+            class="pillar-ghost glass-modal rounded-2xl"
             :style="{
               left: ghost.x + 'px',
               top:  ghost.y + 'px',
@@ -155,8 +155,8 @@
           >
             <div class="p-8">
               <div
-                class="pillar-icon w-10 h-10 mb-5 border-[2.5px] border-ink flex items-center justify-center"
-                :style="{ background: ghostItem.color }"
+                class="pillar-icon w-10 h-10 mb-5 rounded-xl border flex items-center justify-center"
+                :style="{ background: ghostItem.color, borderColor: 'var(--border-glass)' }"
               >
                 <svg v-if="ghostItem.id === 'game'" width="18" height="18" viewBox="0 0 18 18" fill="none">
                   <rect x="1" y="5" width="16" height="9" rx="1" stroke="#1A1A1A" stroke-width="2"/>
@@ -183,37 +183,30 @@
                   <line x1="2" y1="16" x2="16" y2="16" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round"/>
                 </svg>
               </div>
-              <h3 class="font-display font-extrabold text-xl mb-2">{{ $t(ghostItem.labelKey) }}</h3>
-              <p class="text-sm text-ink/60 leading-relaxed">{{ $t(ghostItem.descKey) }}</p>
+              <h3 class="font-display font-bold text-xl mb-2" style="color: var(--text-primary);">{{ $t(ghostItem.labelKey) }}</h3>
+              <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">{{ $t(ghostItem.descKey) }}</p>
             </div>
           </div>
         </Teleport>
       </section>
 
       <!-- Featured projects teaser -->
-      <section class="border-t-[3px] border-ink py-16 px-6">
+      <section class="border-t py-16 px-6" style="border-color: var(--border-glass);">
         <div class="max-w-6xl mx-auto">
           <div class="flex items-end justify-between mb-10">
             <div>
-              <div class="inline-flex items-center gap-2 border-2 border-ink px-3 py-1 font-mono text-xs mb-4 bg-memphis-purple text-warm-white">
-                <span class="w-2 h-2 rounded-full bg-warm-white"></span>
+              <div class="glass-pill active px-3 py-1 font-mono text-xs font-semibold mb-4">
+                <span class="w-1.5 h-1.5 rounded-full" style="background: var(--accent);"></span>
                 {{ $t('home.featured_badge') }}
               </div>
-              <h2 class="font-display font-extrabold text-4xl">{{ $t('home.featured_title') }}</h2>
+              <h2 class="font-display font-bold text-4xl" style="color: var(--text-primary);">{{ $t('home.featured_title') }}</h2>
             </div>
-            <RouterLink to="/projects" class="
-              px-4 py-2 text-sm font-mono font-bold
-              border-[3px] border-ink
-              shadow-[4px_4px_0_0_#1A1A1A]
-              hover:shadow-[2px_2px_0_0_#1A1A1A] hover:translate-x-[2px] hover:translate-y-[2px]
-              active:shadow-none active:translate-x-[4px] active:translate-y-[4px]
-              transition-[transform,box-shadow] duration-150
-            ">
+            <RouterLink to="/projects" class="glass-pill px-4 py-2 text-xs font-mono font-semibold">
               {{ $t('home.view_all') }}
             </RouterLink>
           </div>
           <div v-if="loading" class="grid md:grid-cols-2 gap-6">
-            <div v-for="n in 2" :key="n" class="card-hard h-72 animate-pulse bg-warm-beige" />
+            <div v-for="n in 2" :key="n" class="glass-card rounded-2xl h-72 animate-pulse" />
           </div>
           <div v-else class="grid md:grid-cols-2 gap-6">
             <ProjectCard
@@ -469,30 +462,33 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick, true))
 .pillar-card {
   touch-action: none;
   cursor: grab;
-  box-shadow: 5px 5px 0 0 #1A1A1A;
+  border-radius: 1rem;
+  box-shadow: var(--shadow-glass);
   transition:
-    box-shadow  0.18s ease,
-    transform   0.18s ease,
-    background  0.18s ease;
+    box-shadow  0.22s var(--ease-standard),
+    transform   0.22s var(--ease-standard),
+    border-color 0.22s var(--ease-standard),
+    background  0.22s var(--ease-standard);
   will-change: transform, box-shadow;
 }
 .pillar-card:hover {
-  box-shadow: 7px 7px 0 0 #1A1A1A;
-  transform: translate(-1px, -1px);
+  box-shadow: var(--shadow-glass-hover);
+  transform: translateY(-2px);
 }
 .pillar-card:hover .pillar-grip {
-  opacity: 0.5 !important;
+  opacity: 0.6 !important;
 }
 .pillar-card:active {
-  box-shadow: 3px 3px 0 0 #1A1A1A;
-  transform: translate(1px, 1px);
+  box-shadow: var(--shadow-glass);
+  transform: translateY(0) scale(0.99);
 }
 
 /* ── 落点目标卡片：整体缩进 + 左侧色条 ── */
 .pillar-card--drop-target {
   transform: scale(0.97) translateX(6px) !important;
-  box-shadow: 3px 3px 0 0 #1A1A1A !important;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: var(--shadow-glass-hover) !important;
+  border-color: var(--accent) !important;
+  transition: transform 0.15s var(--ease-standard), box-shadow 0.15s var(--ease-standard);
 }
 
 /* ── 落点箭头 ── */
@@ -513,7 +509,7 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick, true))
 .pillar-placeholder {
   height: 100%;
   min-height: 200px;
-  border-radius: 0;
+  border-radius: 1rem;
   animation: placeholder-breathe 1.4s ease-in-out infinite;
 }
 @keyframes placeholder-breathe {
@@ -540,9 +536,10 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick, true))
   position: fixed;
   z-index: 9999;
   pointer-events: none;
-  box-shadow: 12px 12px 0 0 #1A1A1A;
+  border-radius: 1rem;
+  box-shadow: var(--shadow-glass-hover);
   transform: rotate(2deg) scale(1.04);
-  opacity: 0.92;
+  opacity: 0.94;
   animation: ghost-lift 0.18s cubic-bezier(0.34, 1.56, 0.64, 1) both;
   will-change: left, top;
   /* 允许幽灵跟随鼠标时不被 transition 拖慢——位置用 JS 直接写，只动画入场 */
@@ -550,13 +547,13 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick, true))
 @keyframes ghost-lift {
   from {
     transform: rotate(0deg) scale(1);
-    box-shadow: 5px 5px 0 0 #1A1A1A;
+    box-shadow: var(--shadow-glass);
     opacity: 1;
   }
   to {
     transform: rotate(2deg) scale(1.04);
-    box-shadow: 12px 12px 0 0 #1A1A1A;
-    opacity: 0.92;
+    box-shadow: var(--shadow-glass-hover);
+    opacity: 0.94;
   }
 }
 
@@ -579,6 +576,7 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick, true))
 .pillar-order-dot {
   width: 8px;
   height: 8px;
+  border-radius: 9999px;
   transition: transform 0.3s ease, background 0.3s ease;
 }
 .pillar-order-dot:hover {
@@ -590,11 +588,11 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick, true))
   animation: card-nudge 3s ease-in-out 2s 2;
 }
 @keyframes card-nudge {
-  0%, 100%  { transform: translate(0, 0) rotate(0deg); box-shadow: 5px 5px 0 0 #1A1A1A; }
-  20%       { transform: translate(-3px, -2px) rotate(-0.8deg); box-shadow: 8px 8px 0 0 #1A1A1A; }
-  40%       { transform: translate(2px, -3px) rotate(0.5deg); box-shadow: 6px 7px 0 0 #1A1A1A; }
-  60%       { transform: translate(-2px, -2px) rotate(-0.4deg); box-shadow: 7px 8px 0 0 #1A1A1A; }
-  80%       { transform: translate(0, -1px); box-shadow: 6px 6px 0 0 #1A1A1A; }
+  0%, 100%  { transform: translate(0, 0) rotate(0deg); }
+  20%       { transform: translate(-3px, -2px) rotate(-0.8deg); }
+  40%       { transform: translate(2px, -3px) rotate(0.5deg); }
+  60%       { transform: translate(-2px, -2px) rotate(-0.4deg); }
+  80%       { transform: translate(0, -1px); }
 }
 
 /* 移动端适配 */

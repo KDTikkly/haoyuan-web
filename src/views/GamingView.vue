@@ -556,20 +556,18 @@
       <div v-if="localGames.length > 0 || gamesLoading" class="mb-16">
         <!-- Section 大标题 -->
         <div class="flex items-center gap-4 mb-6">
-          <h2 class="flex items-center gap-3 font-display font-extrabold text-3xl md:text-4xl tracking-tight border-[3px] border-ink px-4 py-2 bg-warm-white shadow-[5px_5px_0_0_#1A1A1A]">
-            <!-- 3.5 寸磁盘图标：厚重黑边，紫色填充 -->
-            <svg width="28" height="30" viewBox="0 0 28 30" fill="none" xmlns="http://www.w3.org/2000/svg" class="brutalist-icon flex-shrink-0" aria-hidden="true">
-              <rect x="2" y="1" width="24" height="28" stroke="#1A1A1A" stroke-width="2.5"/>
-              <rect x="6" y="1" width="14" height="10" fill="#A78BFA" stroke="#1A1A1A" stroke-width="2"/>
-              <rect x="16" y="2" width="3" height="7" fill="#FAF8F5" stroke="#1A1A1A" stroke-width="1.5"/>
-              <rect x="7" y="16" width="14" height="10" rx="2" fill="#A78BFA" stroke="#1A1A1A" stroke-width="2"/>
-              <circle cx="14" cy="21" r="3" fill="#1A1A1A"/>
-              <circle cx="14" cy="21" r="1.2" fill="#FAF8F5"/>
+          <h2 class="glass-card rounded-2xl flex items-center gap-3 font-display font-bold text-2xl md:text-3xl tracking-tight px-4 py-2.5" style="color: var(--text-primary);">
+            <svg width="24" height="26" viewBox="0 0 28 30" fill="none" xmlns="http://www.w3.org/2000/svg" class="flex-shrink-0" aria-hidden="true">
+              <rect x="2" y="1" width="24" height="28" rx="4" stroke="var(--accent)" stroke-width="2"/>
+              <rect x="6" y="1" width="14" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
+              <rect x="16" y="2" width="3" height="7" rx="1" fill="var(--bg-canvas)" stroke="var(--accent)" stroke-width="1.4"/>
+              <rect x="7" y="16" width="14" height="10" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
+              <circle cx="14" cy="21" r="2.5" fill="var(--accent)"/>
             </svg>
-            {{ locale === 'en' ? '[ LOCAL ARCHIVE ]' : '[ 本地存档 ]' }}
+            {{ locale === 'en' ? 'Local Archive' : '本地存档' }}
           </h2>
-          <div class="flex-1 h-[4px] bg-ink"></div>
-          <span class="font-mono text-[10px] font-bold px-2 py-1 border-[2px] border-ink bg-[#A78BFA] text-warm-white uppercase tracking-wider">
+          <div class="flex-1 h-px" style="background: var(--border-glass);"></div>
+          <span class="glass-pill font-mono text-[10px] font-semibold px-3 py-1 uppercase tracking-wider" style="color: var(--text-secondary);">
             OFFLINE · JSON
           </span>
         </div>

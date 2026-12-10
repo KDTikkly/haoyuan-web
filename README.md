@@ -57,6 +57,13 @@ Configured exclusively on Fly.io (`fly secrets set --app haoyuan-api ...`):
 
 ## 3. Release Highlights
 
+### v1.1.2 (2026-12-10)
+- **Complete Rounding & Glassmorphism Unification (`design.md` Alignment)**: Eliminated all remaining legacy sharp-corner & hard `#1A1A1A` drop-shadow residues across 6 key views and overlays:
+  - **Home Hero & Language Toggle**: Upgraded `HeroSection.vue` (status pill, stat cards, tech stack pills, Currently card, quick links, scroll indicator) and `LangToggle.vue` (`ZH / EN` rounded-full glass pill toggle).
+  - **Home Pillars & Drag Interaction**: Replaced harsh black shadows and `border-radius: 0` on `HomeView.vue` pillar cards, icon badges, drag ghost (`.pillar-ghost`), drag placeholder (`.pillar-placeholder`), and Featured section controls.
+  - **Full Game Library Modal (`FullLibraryPortal.vue`)**: Upgraded modal shell to `glass-modal rounded-3xl`, search input to `rounded-xl` (with autofill isolation), suggestion dropdown to `glass-surface rounded-2xl`, and tabs/sort/genre/pagination controls to `rounded-full` / `rounded-lg`.
+  - **Gaming Local Archive & Detail Drawers**: Rounded `GamingView.vue` local archive header, `GameCard.vue` cards, `GameDetailPanel.vue` (`glass-modal rounded-l-3xl` + `glass-card rounded-2xl` stat/combat cards + `rounded-full` badges), and `ProjectSlideOver.vue` (`glass-modal rounded-l-3xl` + `rounded-2xl` media frames).
+
 ### v1.1.1 (2026-12-10)
 - **2026 CV & Experiences Sync**: Updated personal positioning (`Product Manager / AI Product / User Growth`), added Xunlei | PikPak (`2026-04–2026-10`) and Tencent Bodian (`2026-01–2026-03`) to the top of experiences while retaining SZTU College of Engineering Physics RA (`2025-06–2025-12`) on the website, upgraded the 4-category tech stack on `/resume`, replaced legacy PDFs with `public/resumes/resume-2026.pdf`, and added high-contrast metric highlighting (`highlightMetrics.ts`).
 - **Antigravity Education Spotlight Viewport**: Added a `design.md`-aligned frosted-glass 2-column Bento Academic Viewport at the top of `/experience` (CityU QS Top 100 + SZTU, with live Dev Mode edit controls and deduplicated `All` timeline).

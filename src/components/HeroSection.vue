@@ -71,11 +71,11 @@
             class="w-16 h-16 md:w-24 md:h-24 lg:w-28 lg:h-28 rounded-full border-[3px] border-ink shadow-[4px_4px_0_0_#FFD600] object-cover object-top flex-shrink-0"
           />
           <div class="flex flex-col items-start gap-1">
-            <div class="inline-flex items-center gap-2 border-2 border-ink px-3 py-1 font-mono text-xs bg-warm-white">
-              <span class="w-1.5 h-1.5 rounded-full bg-memphis-mint animate-pulse"></span>
+            <div class="glass-pill active px-3 py-1 font-mono text-xs font-semibold">
+              <span class="w-1.5 h-1.5 rounded-full animate-pulse" style="background: var(--status-green);"></span>
               {{ $t('hero.badge') }}
             </div>
-            <span class="font-mono text-[10px] text-ink/40 uppercase tracking-widest">
+            <span class="font-mono text-[10px] uppercase tracking-widest" style="color: var(--text-muted);">
               {{ locale === 'en' ? 'Product × AI × Games' : '产品 × AI × 游戏' }}
             </span>
           </div>
@@ -87,7 +87,7 @@
           <span class="block" style="opacity:0;" ref="sloganLine2">{{ $t('hero.line2') }}</span>
           <span class="block relative">
             <span ref="sloganLine3" class="relative z-10" style="opacity:0;">{{ $t('hero.line3') }}</span>
-            <span ref="underlineBar" class="absolute -bottom-1 left-0 right-0 h-[5px] bg-memphis-yellow" style="scaleX:0;transform-origin:left;"></span>
+            <span ref="underlineBar" class="absolute -bottom-1 left-0 right-0 h-[5px] rounded-full" style="background: var(--accent); scaleX:0; transform-origin:left;"></span>
           </span>
         </h1>
 
@@ -98,7 +98,11 @@
 
         <!-- CTAs + 快速入口 -->
         <div ref="ctaRow" class="flex flex-wrap gap-3 lg:gap-4 justify-center md:justify-start mb-4" style="opacity:0;">
-          <RouterLink to="/projects" class="btn-hard px-5 py-2.5 md:px-7 md:py-3 lg:px-8 lg:py-3.5 text-sm md:text-base bg-ink text-warm-white">
+          <RouterLink
+            to="/projects"
+            class="rounded-xl px-5 py-2.5 md:px-7 md:py-3 lg:px-8 lg:py-3.5 text-sm md:text-base font-display font-semibold transition-transform duration-150 hover:-translate-y-0.5"
+            style="background: var(--accent); color: #FAF9F6;"
+          >
             {{ $t('hero.cta_projects') }}
           </RouterLink>
           <RouterLink to="/resume" class="btn-hard px-5 py-2.5 md:px-7 md:py-3 lg:px-8 lg:py-3.5 text-sm md:text-base">
@@ -110,88 +114,88 @@
         <div class="flex flex-wrap gap-1.5 justify-center md:hidden mt-2">
           <span
             v-for="tag in techTags.slice(0,5)" :key="tag.label"
-            class="inline-flex items-center border-2 border-ink px-2.5 py-1
-                   font-mono text-[10px] font-bold tracking-wide cursor-default select-none"
-            :style="{ background: tag.bg }"
+            class="glass-pill px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wide cursor-default select-none"
           >{{ tag.label }}</span>
         </div>
       </div>
 
       <!-- ── 中轴分隔线（md+可见） ── -->
       <div class="hidden md:flex flex-col items-center self-stretch justify-center px-1 flex-shrink-0">
-        <div class="w-[3px] bg-ink/15 flex-1 my-4"></div>
+        <div class="w-px flex-1 my-4" style="background: var(--border-glass);"></div>
         <div class="flex flex-col gap-1.5 my-1">
-          <span class="w-2.5 h-2.5 bg-memphis-yellow border border-ink inline-block rotate-45"></span>
-          <span class="w-2.5 h-2.5 bg-memphis-coral border border-ink rounded-full inline-block"></span>
-          <span class="w-2.5 h-2.5 bg-memphis-blue border border-ink inline-block"></span>
+          <span class="w-2 h-2 rounded-full inline-block" style="background: var(--accent);"></span>
+          <span class="w-2 h-2 rounded-full inline-block" style="background: var(--status-green);"></span>
         </div>
-        <div class="w-[3px] bg-ink/15 flex-1 my-4"></div>
+        <div class="w-px flex-1 my-4" style="background: var(--border-glass);"></div>
       </div>
 
       <!-- ══ RIGHT: info panel（md+ 可见） ══ -->
       <div ref="infoPanelEl" class="hidden md:flex flex-col gap-4 w-80 lg:w-96 xl:w-[26rem] flex-shrink-0 md:pl-8 lg:pl-12" style="opacity:0;">
 
         <!-- Stat chips：紧凑三列 -->
-        <div class="grid grid-cols-3 gap-2 lg:gap-3">
-          <div v-for="stat in heroStats" :key="stat.label"
-               class="border-[3px] border-ink px-2 py-3 lg:py-4 bg-warm-beige flex flex-col items-center gap-0.5
-                      shadow-[3px_3px_0_0_#1A1A1A] hover:shadow-[1px_1px_0_0_#1A1A1A]
-                      hover:translate-x-[2px] hover:translate-y-[2px]
-                      transition-[transform,box-shadow] duration-150 cursor-default select-none">
-            <span class="font-display font-extrabold text-xl lg:text-2xl leading-none" :style="{ color: stat.color }">
+        <div class="grid grid-cols-3 gap-2.5 lg:gap-3">
+          <div
+            v-for="stat in heroStats"
+            :key="stat.label"
+            v-ambient-glow
+            class="glass-card rounded-2xl px-2 py-3.5 lg:py-4 flex flex-col items-center gap-1 cursor-default select-none"
+          >
+            <span class="font-display font-extrabold text-xl lg:text-2xl leading-none tabular-nums" :style="{ color: stat.color }">
               {{ stat.value }}
             </span>
-            <span class="font-mono text-[9px] lg:text-[10px] text-ink/50 uppercase tracking-widest text-center leading-tight">
+            <span class="font-mono text-[9px] lg:text-[10px] uppercase tracking-widest text-center leading-tight" style="color: var(--text-muted);">
               {{ stat.label }}
             </span>
           </div>
         </div>
 
-        <!-- Tech tag cloud：更紧凑 -->
+        <!-- Tech tag cloud：圆角毛玻璃胶囊 -->
         <div>
-          <div class="font-mono text-[9px] lg:text-[10px] text-ink/40 uppercase tracking-widest mb-2">
+          <div class="font-mono text-[9px] lg:text-[10px] uppercase tracking-widest mb-2" style="color: var(--text-muted);">
             {{ locale === 'en' ? 'Tech Stack' : '技术栈' }}
           </div>
           <div class="flex flex-wrap gap-1.5 lg:gap-2">
             <span
-              v-for="tag in techTags" :key="tag.label"
-              class="inline-flex items-center border-2 border-ink px-2.5 py-1 lg:px-3 lg:py-1.5
-                     font-mono text-[10px] lg:text-[11px] font-bold tracking-wide
-                     hover:bg-ink hover:text-warm-white transition-colors duration-150 cursor-default select-none"
-              :style="{ background: tag.bg }"
+              v-for="tag in techTags"
+              :key="tag.label"
+              class="glass-pill px-3 py-1 font-mono text-[10px] lg:text-[11px] font-semibold tracking-wide cursor-default select-none"
             >{{ tag.label }}</span>
           </div>
         </div>
 
-        <!-- Currently section：更紧凑 -->
-        <div class="border-[3px] border-ink bg-warm-beige/80 shadow-[3px_3px_0_0_#1A1A1A] overflow-hidden">
-          <div class="flex items-center gap-2 px-3 py-2 border-b-2 border-ink/20 bg-ink/[0.03]">
-            <span class="w-1.5 h-1.5 rounded-full bg-memphis-mint animate-pulse"></span>
-            <span class="font-mono text-[9px] lg:text-[10px] text-ink/50 uppercase tracking-widest">
+        <!-- Currently section：大圆角毛玻璃卡片 -->
+        <div v-ambient-glow class="glass-card rounded-2xl overflow-hidden">
+          <div class="flex items-center gap-2 px-3.5 py-2.5 border-b" style="border-color: var(--border-glass);">
+            <span class="w-1.5 h-1.5 rounded-full animate-pulse" style="background: var(--status-green);"></span>
+            <span class="font-mono text-[9px] lg:text-[10px] uppercase tracking-widest" style="color: var(--text-muted);">
               {{ locale === 'en' ? 'Currently' : '当前状态' }}
             </span>
           </div>
-          <ul class="px-3 py-2.5 space-y-1.5 lg:py-3 lg:space-y-2">
-            <li v-for="item in currentlyItems" :key="item"
-                class="flex items-start gap-2 font-mono text-[11px] lg:text-[12px] text-ink/70 leading-snug">
-              <span class="mt-1 flex-shrink-0 w-1.5 h-1.5 border border-ink bg-memphis-yellow inline-block"></span>
+          <ul class="px-3.5 py-3 space-y-2">
+            <li
+              v-for="item in currentlyItems"
+              :key="item"
+              class="flex items-start gap-2 font-mono text-[11px] lg:text-[12px] leading-snug"
+              style="color: var(--text-secondary);"
+            >
+              <span class="mt-1.5 flex-shrink-0 w-1.5 h-1.5 rounded-full inline-block" style="background: var(--accent);"></span>
               {{ item }}
             </li>
           </ul>
         </div>
 
         <!-- 快速入口（仅 lg+ 展示额外的链接行） -->
-        <div class="hidden lg:grid grid-cols-2 gap-2 lg:gap-3">
+        <div class="hidden lg:grid grid-cols-2 gap-2.5">
           <RouterLink
-            v-for="shortcut in quickLinks" :key="shortcut.to"
+            v-for="shortcut in quickLinks"
+            :key="shortcut.to"
             :to="shortcut.to"
-            class="flex items-center gap-2 border-2 border-ink px-3 py-2 lg:px-4 lg:py-2.5
-                   font-mono text-[10px] lg:text-[11px] font-bold
-                   hover:bg-ink hover:text-warm-white transition-colors duration-100"
+            class="glass-card rounded-xl flex items-center gap-2 px-3.5 py-2.5 font-mono text-[11px] font-semibold"
+            style="color: var(--text-primary);"
           >
             <span v-html="shortcut.icon" aria-hidden="true"></span>
             {{ locale === 'en' ? shortcut.labelEn : shortcut.label }}
-            <span class="ml-auto text-ink/30">→</span>
+            <span class="ml-auto" style="color: var(--text-muted);">→</span>
           </RouterLink>
         </div>
 
@@ -199,10 +203,10 @@
     </div>
 
     <!-- ── Scroll hint ── -->
-    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 hidden sm:flex flex-col items-center gap-2 font-mono text-xs text-ink-light">
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 hidden sm:flex flex-col items-center gap-2 font-mono text-xs" style="color: var(--text-muted);">
       <span>{{ $t('hero.scroll') }}</span>
-      <span class="w-1.5 h-6 border-2 border-ink relative overflow-hidden">
-        <span class="absolute top-0 left-0 right-0 h-2 bg-ink animate-bounce"></span>
+      <span class="w-2 h-6 rounded-full border relative overflow-hidden" style="border-color: var(--border-glass-hover);">
+        <span class="absolute top-0.5 left-0.5 right-0.5 h-2 rounded-full animate-bounce" style="background: var(--accent);"></span>
       </span>
     </div>
   </section>
