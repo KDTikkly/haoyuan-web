@@ -57,14 +57,19 @@ Configured exclusively on Fly.io (`fly secrets set --app haoyuan-api ...`):
 
 ## 3. Release Highlights
 
-### v1.1 (2026-12-08)
+### v1.1.1 (2026-12-10)
+- **2026 CV & Experiences Sync**: Updated personal positioning (`Product Manager / AI Product / User Growth`), added Xunlei | PikPak (`2026-04–2026-10`) and Tencent Bodian (`2026-01–2026-03`) to the top of experiences while retaining SZTU College of Engineering Physics RA (`2025-06–2025-12`) on the website, upgraded the 4-category tech stack on `/resume`, replaced legacy PDFs with `public/resumes/resume-2026.pdf`, and added high-contrast metric highlighting (`highlightMetrics.ts`).
+- **Antigravity Education Spotlight Viewport**: Added a `design.md`-aligned frosted-glass 2-column Bento Academic Viewport at the top of `/experience` (CityU QS Top 100 + SZTU, with live Dev Mode edit controls and deduplicated `All` timeline).
+- **i18n Polish**: Fixed Chinese/English header switching on `/resume` (`简历中心` / `Resume Hub`) and `/experience` subtitles.
+
+### v1.1.0 (2026-12-08)
 - **P0 Globe Physics Fix**: Migrated `ProjectGlobe.vue` to `cobe` v2 `requestAnimationFrame` + `globe.update`, fixing frame-rate-independent West-to-East Earth rotation, dual-axis pointer drag with `setPointerCapture`, exponential inertia damping (`Math.exp(-5.5 * dt)`), and instant decoupling from city focus animations.
 - **P1 Search Autofill Isolation**: Hardened desktop & mobile search inputs (`type="search"`, `role="searchbox"`, `autocomplete="off"`, `data-lpignore="true"`, `data-1p-ignore`) and ensured `DeveloperLoginModal` unmounts completely via `v-if` when closed.
 - **Google One-Click Admin Login**: Added on-demand Google Identity Services (`useGoogleAuth.ts`) + `POST /api/v1/admin/google-login` backend verification (`google.golang.org/api/idtoken` + exact-match `ADMIN_GOOGLE_EMAILS` whitelist), with collapsible password fallback.
 - **Design System & Typography (`design.md`)**: Established [`design.md`](./design.md) as the single source of truth and unified typography to Google Sans / Plus Jakarta Sans + Noto Sans SC + JetBrains Mono with `tabular-nums`.
 - **AI-Native Motion Polish**: Introduced Material 3 motion tokens (`src/styles/motion.css`), staggered `v-reveal`, Gemini/Antigravity pointer-following `v-ambient-glow`, spring modal/drawer/route transitions, and mandatory `prefers-reduced-motion` downgrade.
 
-### v1.0 (2026-12-07)
+### v1.0.0 (2026-12-07)
 - **Full Frontend/Backend Decoupling**: Removed legacy Vercel Serverless functions (`api/*.js`) and static JSON dumps; migrated all APIs and SQLite persistence to `haoyuan-api` on Fly.io.
 - **Visual Language Upgrade**: Introduced warm neutral Light/Dark Glassmorphism (`#FAF9F6` / `#141413` + Terracotta `#D97757`) and replaced heavy Three.js Earth textures with `cobe` WebGL dot-matrix globe.
 - **Visual Developer CMS**: Added bcrypt + JWT admin auth, `Dev Mode` status pill, live Project & Experience CRUD drawers, and `/admin` management console.

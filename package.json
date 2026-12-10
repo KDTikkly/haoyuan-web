@@ -1,6 +1,6 @@
 {
   "name": "@kdtikkly/haoyuan-web",
-  "version": "0.6.0",
+  "version": "1.1.1",
   "type": "module",
   "description": "Haoyuan personal portfolio web app — Vue 3 + Vite",
   "license": "MIT",
