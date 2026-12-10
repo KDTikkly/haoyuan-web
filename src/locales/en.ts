@@ -34,7 +34,7 @@ export default {
   experience: {
     badge: 'EXPERIENCE',
     title: 'Experience',
-    subtitle: 'Education · Internship · Work',
+    subtitle: 'Education · Internship · Research · Awards',
     edu_title: 'Education',
     work_title: 'Work & Internship',
   },
@@ -77,7 +77,7 @@ export default {
     skills_title: 'Skills',
     tools_title: 'Toolbox',
     hub_title: 'Resume Hub',
-    hub_subtitle: 'Select the resume version for your target role',
+    hub_subtitle: 'Product Manager / AI Product / User Growth · 2026 One-Page CV & Core Stack',
     hub_skills_title: 'Core Skills & Background',
     hub_download: '↓ Download {short} Resume',
   },

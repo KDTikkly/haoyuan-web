@@ -28,6 +28,106 @@
       </button>
     </div>
 
+    <!-- ── Antigravity / design.md Education Spotlight Viewport ── -->
+    <section
+      v-if="!loading && educationItems.length > 0"
+      v-reveal="0"
+      v-ambient-glow
+      class="glass-surface rounded-3xl p-5 sm:p-6 mb-10 relative overflow-hidden"
+      aria-label="Education Spotlight"
+    >
+      <!-- Viewport Top Status Bar -->
+      <div
+        class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b"
+        style="border-color: var(--border-glass);"
+      >
+        <div class="flex items-center gap-2.5">
+          <span class="w-2 h-2 rounded-full" style="background: var(--status-green);"></span>
+          <span class="font-mono text-[11px] font-semibold uppercase tracking-widest" style="color: var(--text-primary);">
+            {{ locale === 'en' ? 'EDUCATION // ACADEMIC VIEWPORT' : '教育背景 // 学术履历视窗' }}
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="glass-pill active px-2.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums">
+            {{ locale === 'en' ? 'QS Top 100' : 'QS 前 100' }}
+          </span>
+          <span class="glass-pill px-2.5 py-0.5 font-mono text-[10px] tabular-nums" style="color: var(--text-secondary);">
+            GPA 3.6/4.5
+          </span>
+          <span class="glass-pill px-2.5 py-0.5 font-mono text-[10px] tabular-nums" style="color: var(--text-secondary);">
+            Oxford 3.7/4.0
+          </span>
+          <span class="glass-pill px-2.5 py-0.5 font-mono text-[10px] tabular-nums" style="color: var(--text-secondary);">
+            DKU 4.0/4.0
+          </span>
+        </div>
+      </div>
+
+      <!-- 2-Column Bento Degree Cards -->
+      <div class="grid md:grid-cols-2 gap-4">
+        <article
+          v-for="(edu, eIdx) in educationItems"
+          :key="edu.id"
+          v-ambient-glow
+          class="glass-card rounded-2xl p-5 flex flex-col justify-between relative"
+        >
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span
+                  class="glass-pill px-2.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums"
+                  :class="{ active: eIdx === 0 }"
+                >
+                  {{ edu.start_date }} — {{ edu.end_date === 'present' ? (locale === 'en' ? 'Present' : '至今') : edu.end_date }}
+                </span>
+                <span v-if="edu.location" class="font-mono text-[11px]" style="color: var(--text-muted);">
+                  · {{ edu.location }}
+                </span>
+              </div>
+
+              <!-- Dev Mode Edit / Delete -->
+              <div v-if="isDeveloper" class="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  class="glass-pill px-2 py-0.5 font-mono text-[10px] font-bold uppercase"
+                  @click="openEditDrawer(edu)"
+                >✎</button>
+                <button
+                  type="button"
+                  class="glass-pill px-2 py-0.5 font-mono text-[10px] font-bold uppercase"
+                  style="color: var(--accent);"
+                  @click="handleDelete(edu)"
+                >✕</button>
+              </div>
+            </div>
+
+            <h2 class="font-display font-bold text-lg sm:text-xl leading-snug mb-1" style="color: var(--text-primary);">
+              {{ edu.org }}
+            </h2>
+            <p class="font-mono text-xs tracking-wide mb-3" style="color: var(--accent);">
+              {{ edu.role }}
+            </p>
+
+            <p v-if="edu.summary" class="text-sm leading-relaxed mb-4" style="color: var(--text-secondary);">
+              <template v-for="(seg, si) in tokenizeMetrics(edu.summary)" :key="si">
+                <strong v-if="seg.highlight" class="font-semibold tabular-nums" style="color: var(--text-primary);">{{ seg.text }}</strong>
+                <span v-else>{{ seg.text }}</span>
+              </template>
+            </p>
+          </div>
+
+          <div v-if="edu.tags?.length" class="flex flex-wrap gap-1.5 pt-3 border-t" style="border-color: var(--border-glass);">
+            <span
+              v-for="tag in edu.tags"
+              :key="tag"
+              class="glass-pill px-2.5 py-0.5 font-mono text-[10px]"
+            >{{ tag }}</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <!-- ── Category Filter Pills ── -->
     <div class="flex flex-wrap gap-2 mb-10">
       <button
@@ -187,8 +287,15 @@ const activeCategory = ref('all')
 const drawerOpen = ref(false)
 const editingItem = ref<ExperienceItem | null>(null)
 
+const educationItems = computed(() =>
+  items.value.filter((i) => i.category === 'education')
+)
+
 const filtered = computed(() => {
-  if (activeCategory.value === 'all') return items.value
+  if (activeCategory.value === 'all') {
+    // Education is showcased in the top spotlight viewport to avoid duplication in 'All' view
+    return items.value.filter((i) => i.category !== 'education')
+  }
   return items.value.filter((i) => i.category === activeCategory.value)
 })
 
