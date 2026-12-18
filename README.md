@@ -57,6 +57,11 @@ Configured exclusively on Fly.io (`fly secrets set --app haoyuan-api ...`):
 
 ## 3. Release Highlights
 
+### v1.1.4 (2026-12-18)
+- **Game Product & Operations 2-Page Resume (ZH + EN Bilingual PDFs)**: Added `resume-game-pm-zh.pdf` and a freshly translated, 2-page A4 English edition `resume-game-pm-en.pdf` to `/resume` (`ResumeView.vue`), automatically matching the active site language with one-click switching between ZH and EN editions.
+- **Drawing Canvas & AI Lab Glassmorphism Unification**: Upgraded `MemphisGameBg.vue` (`OPEN DRAWING CANVAS` pill, `TOOL TERMINAL` panel, rounded tool buttons, circular color swatches, pill sliders, `GEMINI VISION` stream card, and bottom-left `AI ANALYZE` / close pills) and `PhysicsCharm.vue` (`AI LAB` hanging card & rope) to `design.md` frosted-glass tokens.
+- **Bottom-Right Lyria Floating Bubble**: Upgraded `.bubble-speech` in `ChatWidget.vue` from sharp yellow/black borders to `rounded-2xl` frosted glass with Terracotta accent dot and soft shadow.
+
 ### v1.1.3 (2026-12-18)
 - **Dynamic Steam Genre Sync & Full-Library Tagging (`src/utils/steamGenres.ts`)**: Added standardized AppID + title-pattern genre resolution for all Steam API games and stripped non-genre editorial tags (`Game Teardown`, `Long-term Operation`, `Narrative Design`) from genre statistics; synced genres across both `GamingView.vue` and `FullLibraryPortal.vue` with clickable genre pills that open the full library pre-filtered.
 - **Cloud Synced 6-Card Showcase (`GamingView.vue`)**: Expanded the `云端链路` section from recent-only (2 games) to **6** cards (recent Steam games prioritized, filled by top-played owned Steam games excluding non-game utilities like Wallpaper Engine), complete with synced genre pills and `RECENT` / `TOP PLAYED` badges.

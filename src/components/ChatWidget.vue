@@ -1769,33 +1769,35 @@ onBeforeUnmount(() => {
 <style scoped>
 /* ── 气泡主体 */
 .bubble-speech {
-  max-width: 240px;
-  min-width: 140px;
-  background: #FFFDE7;
-  border: 2px solid #1A1A1A;
-  box-shadow: 4px 4px 0 0 #1A1A1A;
-  padding: 0 0 10px;
-  /* 2px 圆角让整体不那么生硬 */
-  border-radius: 2px;
+  max-width: 248px;
+  min-width: 150px;
+  background: var(--bg-glass-modal);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-glass-hover);
+  padding: 0 0 11px;
+  border-radius: 1rem;
   display: flex;
   flex-direction: column;
   gap: 0;
+  overflow: visible;
 }
 
 /* 说话人标签条 */
 .bubble-speaker {
   display: flex;
   align-items: center;
-  gap: 5px;
-  padding: 5px 10px 5px;
-  background: #FFD600;
-  border-bottom: 2px solid #1A1A1A;
-  border-radius: 0;
+  gap: 6px;
+  padding: 7px 12px 6px;
+  background: var(--accent-soft);
+  border-bottom: 1px solid var(--border-glass);
+  border-radius: 1rem 1rem 0 0;
 }
 .bubble-speaker-dot {
-  width: 5px;
-  height: 5px;
-  background: #1A1A1A;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
   border-radius: 50%;
   flex-shrink: 0;
   /* 呼吸动效 */
@@ -1806,21 +1808,21 @@ onBeforeUnmount(() => {
   50%       { opacity: 0.35; }
 }
 .bubble-speaker-name {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 8.5px;
-  font-weight: 900;
-  letter-spacing: 0.2em;
-  color: #1A1A1A;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--accent);
   text-transform: uppercase;
 }
 
 /* 正文 */
 .bubble-text {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-sans);
   font-size: 12px;
-  font-weight: 600;
-  line-height: 1.65;
-  color: #1A1A1A;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--text-primary);
   margin: 0;
   padding: 9px 12px 0;
 }
@@ -1835,16 +1837,16 @@ onBeforeUnmount(() => {
   border-style: solid;
 }
 .bubble-tail-outer {
-  bottom: -10px;
-  right: 20px;
-  border-width: 10px 8px 0 8px;
-  border-color: #1A1A1A transparent transparent transparent;
+  bottom: -8px;
+  right: 22px;
+  border-width: 8px 7px 0 7px;
+  border-color: var(--border-glass) transparent transparent transparent;
 }
 .bubble-tail-inner {
-  bottom: -7px;
-  right: 22px;
-  border-width: 8px 6px 0 6px;
-  border-color: #FFFDE7 transparent transparent transparent;
+  bottom: -6.5px;
+  right: 23px;
+  border-width: 7px 6px 0 6px;
+  border-color: var(--bg-glass-modal) transparent transparent transparent;
 }
 
 /* 气泡弹出动效 */

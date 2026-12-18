@@ -22,17 +22,15 @@
       <line
         :x1="anchorX" :y1="anchorY"
         :x2="px" :y2="ropeEndY"
-        stroke="#1A1A1A" stroke-width="4"
+        stroke="var(--text-tertiary)" stroke-width="2.5"
         stroke-linecap="round"
         filter="url(#rope-shadow)"
-        opacity="0.9"
+        opacity="0.65"
       />
       <!-- 锚点螺钉 -->
-      <circle :cx="anchorX" :cy="anchorY" r="7" fill="#FFD600" stroke="#1A1A1A" stroke-width="2.5"/>
-      <circle :cx="anchorX" :cy="anchorY" r="3" fill="#1A1A1A"/>
-      <line :x1="anchorX - 6" :y1="anchorY" :x2="anchorX + 6" :y2="anchorY" stroke="#1A1A1A" stroke-width="1.5" opacity="0.4"/>
+      <circle :cx="anchorX" :cy="anchorY" r="5.5" fill="var(--accent)" stroke="var(--bg-canvas)" stroke-width="2"/>
       <!-- 绳端挂钩点 -->
-      <circle :cx="px" :cy="ropeEndY" r="5" fill="#1A1A1A" stroke="#FFD600" stroke-width="2.5"/>
+      <circle :cx="px" :cy="ropeEndY" r="4" fill="var(--bg-canvas)" stroke="var(--accent)" stroke-width="2"/>
     </svg>
   </Teleport>
 
@@ -47,13 +45,11 @@
     >
       <!-- drag-hitarea 仅保留卡片上方绳端小区域，防止误触 -->
       <div class="drag-hitarea" aria-hidden="true" @pointerdown="startDrag"></div>
-      <!-- Memphis 装饰元素 -->
+      <!-- 柔光几何装饰 -->
       <svg class="charm-deco" width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-        <rect x="0" y="0" width="9" height="9" fill="#FF6B6B" stroke="#1A1A1A" stroke-width="2"/>
-        <rect x="11" y="3" width="5" height="5" fill="#2979FF" stroke="#1A1A1A" stroke-width="1.5"/>
-        <polygon points="37,39 46,39 46,46" fill="#FFD600" stroke="#1A1A1A" stroke-width="1.5"/>
-        <circle cx="42" cy="5" r="4.5" fill="#00E5A0" stroke="#1A1A1A" stroke-width="2"/>
-        <line x1="13" y1="7" x2="37" y2="41" stroke="#1A1A1A" stroke-width="1.5" stroke-dasharray="3 4" opacity="0.25"/>
+        <circle cx="5" cy="5" r="4" fill="var(--accent)" opacity="0.85"/>
+        <circle cx="15" cy="6" r="2.5" fill="#2979FF" opacity="0.75"/>
+        <circle cx="42" cy="5" r="4" fill="#10B981" opacity="0.8"/>
       </svg>
 
       <div class="charm-card" @pointerdown="startDrag">
@@ -474,19 +470,26 @@ onUnmounted(() => {
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  background: #FFD600;
-  border: 3px solid #1A1A1A;
-  box-shadow: 6px 6px 0 0 #1A1A1A;
-  padding: 10px 18px 12px;
-  min-width: 175px;
-  transition: box-shadow 0.12s ease, transform 0.12s ease;
+  gap: 5px;
+  background: var(--bg-glass-modal);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid var(--border-glass);
+  border-radius: 1.25rem;
+  box-shadow: var(--shadow-glass-hover);
+  padding: 12px 18px 13px;
+  min-width: 178px;
+  transition: box-shadow 0.2s var(--ease-standard), transform 0.2s var(--ease-standard), border-color 0.2s var(--ease-standard);
+}
+
+.physics-charm:hover .charm-card {
+  border-color: var(--accent);
 }
 
 .physics-charm:active .charm-card,
 .physics-charm.charm--dragging .charm-card {
-  box-shadow: 2px 2px 0 0 #1A1A1A;
-  transform: translate(4px, 4px);
+  box-shadow: var(--shadow-glass);
+  transform: scale(0.98);
 }
 
 /* ── 顶部 header：模型标签 + 状态指示灯 ─────────────────────────────────── */
@@ -498,38 +501,38 @@ onUnmounted(() => {
 }
 
 .charm-tag {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.2em;
-  color: #1A1A1A70;
+  letter-spacing: 0.16em;
+  color: var(--accent);
   text-transform: uppercase;
 }
 
 /* 活跃状态绿点 */
 .charm-dot {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: #00C853;
-  border: 1.5px solid #1A1A1A;
+  background: var(--status-green);
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.55);
   animation: dot-blink 2s ease-in-out infinite;
   flex-shrink: 0;
 }
 
 @keyframes dot-blink {
   0%, 100% { opacity: 1; }
-  50%       { opacity: 0.35; }
+  50%       { opacity: 0.4; }
 }
 
 /* ── 主标题 ─────────────────────────────────────────────────────────────── */
 .charm-title {
   font-family: var(--font-display);
-  font-size: 42px;
-  font-weight: 900;
-  color: #1A1A1A;
-  line-height: 0.92;
-  letter-spacing: -0.04em;
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 0.96;
+  letter-spacing: -0.03em;
   text-transform: uppercase;
 }
 
@@ -538,39 +541,39 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-top: 2.5px solid #1A1A1A;
-  padding-top: 5px;
+  border-top: 1px solid var(--border-glass);
+  padding-top: 6px;
   margin-top: 2px;
 }
 
 .charm-sub {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: #1A1A1A;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--text-secondary);
   text-transform: uppercase;
 }
 
 .charm-hint {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: #1A1A1A50;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text-tertiary);
   text-transform: uppercase;
   transition: color 0.2s;
 }
 
 .physics-charm:hover .charm-hint {
-  color: #1A1A1A;
+  color: var(--accent);
 }
 
 /* ── 拖拽手柄（右上角） ─────────────────────────────────────────────────── */
 .drag-handle {
   position: absolute;
-  top: 4px;
-  right: 5px;
+  top: 6px;
+  right: 8px;
   z-index: 2;
   width: 18px;
   height: 18px;
@@ -578,24 +581,25 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   font-size: 11px;
-  color: #1A1A1A30;
+  color: var(--text-tertiary);
+  opacity: 0.45;
   letter-spacing: -1px;
   pointer-events: none;
-  transition: color 0.2s;
+  transition: opacity 0.2s;
 }
 
 .physics-charm:hover .drag-handle {
-  color: #1A1A1A80;
+  opacity: 0.9;
 }
 
 /* ── 响应式 ─────────────────────────────────────────────────────────────── */
 @media (max-width: 640px) {
   .charm-card {
-    min-width: 130px;
-    padding: 8px 12px 10px;
+    min-width: 132px;
+    padding: 9px 12px 10px;
   }
-  .charm-title { font-size: 30px; }
-  .charm-sub { font-size: 6px; }
+  .charm-title { font-size: 26px; }
+  .charm-sub { font-size: 6.5px; }
   .charm-hint { display: none; }
 }
 
@@ -606,10 +610,10 @@ onUnmounted(() => {
 
 @keyframes charm-idle-pulse {
   0%, 100% {
-    box-shadow: 6px 6px 0 0 #1A1A1A;
+    box-shadow: var(--shadow-glass-hover);
   }
   45%, 55% {
-    box-shadow: 6px 6px 0 0 #1A1A1A, 0 0 0 5px #FFD60055, 0 0 12px 2px #FFD60022;
+    box-shadow: var(--shadow-glass-hover), 0 0 0 4px var(--accent-soft);
   }
 }
 

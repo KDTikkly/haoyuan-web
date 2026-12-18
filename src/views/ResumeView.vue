@@ -13,8 +13,8 @@
       </p>
     </div>
 
-    <!-- ── Latest 2026 Single-Page CV Card ── -->
-    <div class="mb-14">
+    <!-- ── 2026 Resumes (General 1-Page + Game Product & Operations 2-Page ZH/EN) ── -->
+    <div class="space-y-6 mb-14">
       <div
         v-for="(resume, idx) in resumeList"
         :key="resume.id"
@@ -30,10 +30,10 @@
               v-html="resume.icon"
             ></div>
             <span class="glass-pill active px-3 py-1 font-mono text-[11px] font-semibold">
-              {{ locale === 'en' ? 'Product Manager / AI Product / User Growth' : '产品经理 / AI 产品 / 用户增长' }}
+              {{ locale === 'en' ? resume.roleEn : resume.role }}
             </span>
             <span class="glass-pill px-3 py-1 font-mono text-[11px] tabular-nums" style="color: var(--text-muted);">
-              2026 · 1-Page PDF
+              {{ locale === 'en' ? resume.metaEn : resume.meta }}
             </span>
           </div>
 
@@ -58,25 +58,37 @@
           </div>
         </div>
 
-        <div class="shrink-0 flex flex-col gap-2.5 md:w-60">
+        <div class="shrink-0 flex flex-col gap-2.5 md:w-64">
           <button
             type="button"
             class="w-full px-6 py-3.5 rounded-xl font-display font-semibold text-sm transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98]"
             style="background: var(--accent); color: #FAF9F6;"
-            @click="downloadResume(resume)"
+            @click="downloadResume(activeFile(resume), activeDownloadName(resume))"
           >
             {{ locale === 'en'
               ? `↓ Download ${resume.shortEn} PDF`
               : `↓ 下载 ${resume.short} 简历 PDF` }}
           </button>
           <a
-            :href="resume.file"
+            :href="activeFile(resume)"
             target="_blank"
             rel="noopener noreferrer"
             class="glass-pill w-full justify-center px-5 py-2.5 font-mono text-xs font-semibold"
           >
             {{ locale === 'en' ? '↗ Preview in Browser' : '↗ 浏览器在线预览' }}
           </a>
+          <!-- Bilingual alternate edition quick link (when both ZH & EN PDFs exist) -->
+          <div v-if="resume.fileEn" class="flex items-center justify-center gap-2 pt-0.5">
+            <a
+              :href="locale === 'en' ? resume.file : resume.fileEn"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-mono text-[11px] font-medium hover:underline transition-colors"
+              style="color: var(--text-tertiary);"
+            >
+              {{ locale === 'en' ? '↗ Switch to Chinese PDF (中文原版)' : '↗ 切换英文翻译版 PDF (English)' }}
+            </a>
+          </div>
         </div>
       </div>
     </div>
@@ -137,10 +149,39 @@ import { tokenizeMetrics } from '@/utils/highlightMetrics'
 
 const { locale, t } = useI18n({ useScope: 'global' })
 
-function downloadResume(resume: { file: string; downloadName: string }) {
+interface ResumeItem {
+  id: string
+  icon: string
+  role: string
+  roleEn: string
+  meta: string
+  metaEn: string
+  title: string
+  titleEn: string
+  short: string
+  shortEn: string
+  desc: string
+  descEn: string
+  highlights: string[]
+  highlightsEn: string[]
+  file: string
+  fileEn?: string
+  downloadName: string
+  downloadNameEn?: string
+}
+
+function activeFile(resume: ResumeItem): string {
+  return locale.value === 'en' && resume.fileEn ? resume.fileEn : resume.file
+}
+
+function activeDownloadName(resume: ResumeItem): string {
+  return locale.value === 'en' && resume.downloadNameEn ? resume.downloadNameEn : resume.downloadName
+}
+
+function downloadResume(file: string, downloadName: string) {
   const a = document.createElement('a')
-  a.href = resume.file
-  a.download = resume.downloadName
+  a.href = file
+  a.download = downloadName
   a.click()
 }
 
@@ -153,10 +194,22 @@ const ICON_CV = `<svg width="24" height="24" viewBox="0 0 26 26" fill="none" xml
   <line x1="11" y1="16" x2="16" y2="16" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
 </svg>`
 
-const resumeList = [
+const ICON_GAME_CV = `<svg width="24" height="24" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="2.5" y="7" width="21" height="13" rx="6.5" stroke="var(--accent)" stroke-width="2"/>
+  <line x1="8.5" y1="11" x2="8.5" y2="16" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+  <line x1="6" y1="13.5" x2="11" y2="13.5" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="16.5" cy="12" r="1.2" fill="var(--accent)"/>
+  <circle cx="19" cy="14.5" r="1.2" fill="var(--accent)"/>
+</svg>`
+
+const resumeList: ResumeItem[] = [
   {
     id: 'cv-2026',
     icon: ICON_CV,
+    role: '产品经理 / AI 产品 / 用户增长',
+    roleEn: 'Product Manager / AI Product / User Growth',
+    meta: '2026 · 单页通用版 PDF',
+    metaEn: '2026 · 1-Page PDF',
     title: '林昊塬 · 2026 最新单页简历',
     titleEn: 'Haoyuan Lin · 2026 One-Page Resume',
     short: '2026 单页',
@@ -167,6 +220,26 @@ const resumeList = [
     highlightsEn: ['Revenue +300%', '1,233 First-Logins', '10 Shared Languages', 'MAPE < 12%', '24 Certificates'],
     file: '/resumes/resume-2026.pdf',
     downloadName: 'Haoyuan_Lin_Resume_2026.pdf',
+  },
+  {
+    id: 'cv-game-pm-2026',
+    icon: ICON_GAME_CV,
+    role: '游戏产品 / 游戏运营',
+    roleEn: 'Game Product / Game Operations',
+    meta: '2026 · 两页版（含游戏品类与运营分析 · 中英双语）',
+    metaEn: '2026 · 2-Page PDF (With Genre & Live-Ops Analysis · ZH/EN)',
+    title: '林昊塬 · 游戏产品与运营简历（两页通用版）',
+    titleEn: 'Haoyuan Lin · Game Product & Operations Resume (2-Page)',
+    short: '游戏产运两页',
+    shortEn: 'Game PM 2-Page',
+    desc: '第 1 页完整呈现互联网/AI 产品实习与 ACG 500+ 人社群实践；第 2 页附《游戏品类与产品运营分析》，涵盖维多利亚 3 & 钢铁雄心 IV（Steam 合计 3,380+ 小时）策略模拟取舍、FGO 角色养成拆解、撤离射击与开放世界 ARPG 留存框架，以及古茗 × 崩坏：星穹铁道 IP 联动试点复盘。',
+    descEn: 'Page 1 highlights product/growth internships and 500+ ACG community leadership; Page 2 presents a structured Game Genre & Live-Ops Analysis covering Victoria 3 & Hearts of Iron IV (3,380+ Steam hours), Fate/Grand Order progression loops, extraction shooter & open-world ARPG retention frameworks, and a GuMing × Honkai: Star Rail IP collaboration post-mortem.',
+    highlights: ['Steam 3,380+ 小时策略深玩', 'FGO 养成拆解', 'IP 联动试点复盘', '中英双语 PDF'],
+    highlightsEn: ['3,380+ hrs Grand Strategy', 'FGO Progression Teardown', 'IP Collab Post-Mortem', 'ZH & EN PDFs'],
+    file: '/resumes/resume-game-pm-zh.pdf',
+    fileEn: '/resumes/resume-game-pm-en.pdf',
+    downloadName: '林昊塬_游戏产品与运营_两页通用版.pdf',
+    downloadNameEn: 'Haoyuan_Lin_Game_Product_Operations_2Page_EN.pdf',
   },
 ]
 
