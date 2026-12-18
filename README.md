@@ -57,6 +57,9 @@ Configured exclusively on Fly.io (`fly secrets set --app haoyuan-api ...`):
 
 ## 3. Release Highlights
 
+### v1.1.5 (2026-12-18)
+- **Steam Spotlight Zoom-Forward Modal (`GamingView.vue`)**: Replaced inline accordion expansion on the 6 Cloud Synced Steam cards (which caused CSS Grid row neighbors to stretch with empty whitespace) with a Telegram / App Store style FLIP zoom-forward `glass-modal rounded-3xl` Spotlight Modal. Clicking any card smoothly zooms forward from its exact grid position with frosted backdrop blur, clickable genre pills, playtime share bar, live Steam achievement progress, and `ESC` / backdrop close while keeping the 6-card Bento grid completely undisturbed.
+
 ### v1.1.4 (2026-12-18)
 - **Game Product & Operations 2-Page Resume (ZH + EN Bilingual PDFs)**: Added `resume-game-pm-zh.pdf` and a freshly translated, 2-page A4 English edition `resume-game-pm-en.pdf` to `/resume` (`ResumeView.vue`), automatically matching the active site language with one-click switching between ZH and EN editions.
 - **Drawing Canvas & AI Lab Glassmorphism Unification**: Upgraded `MemphisGameBg.vue` (`OPEN DRAWING CANVAS` pill, `TOOL TERMINAL` panel, rounded tool buttons, circular color swatches, pill sliders, `GEMINI VISION` stream card, and bottom-left `AI ANALYZE` / close pills) and `PhysicsCharm.vue` (`AI LAB` hanging card & rope) to `design.md` frosted-glass tokens.

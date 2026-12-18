@@ -335,7 +335,7 @@
           ></div>
         </div>
 
-        <!-- Steam 卡片网格（6 款：近期游玩优先 + 总时长 Top 补齐） -->
+        <!-- Steam 卡片网格（6 款：近期游玩优先 + 总时长 Top 补齐，点击触发向前放大 Spotlight 浮层） -->
         <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <div
             v-for="(game, idx) in featuredSteamGames"
@@ -343,11 +343,13 @@
             v-reveal="idx * 50"
             v-ambient-glow
             class="steam-card glass-card rounded-2xl group overflow-hidden cursor-pointer select-none flex flex-col"
-            :style="expandedSteam === game.appid ? { borderColor: 'var(--accent)' } : {}"
-            @click="toggleSteamExpand(game)"
+            :class="{ 'opacity-40 scale-[0.98]': activeSteamGame?.appid === game.appid }"
+            @click="openSteamSpotlight(game, $event)"
             role="button"
-            :aria-expanded="expandedSteam === game.appid"
-            :aria-label="`${game.name} — 点击查看详情`"
+            tabindex="0"
+            @keydown.enter.prevent="openSteamSpotlight(game, $event)"
+            @keydown.space.prevent="openSteamSpotlight(game, $event)"
+            :aria-label="`${game.name} — ${locale === 'en' ? 'Open details' : '点击查看详情'}`"
           >
             <!-- ── Cover ── -->
             <div class="relative h-44 overflow-hidden border-b flex-shrink-0" style="border-color: var(--border-glass);">
@@ -387,31 +389,25 @@
               <span
                 class="absolute bottom-2.5 right-2.5 font-mono text-[9px] font-semibold px-2.5 py-0.5 rounded-full
                        bg-black/65 text-white border border-white/20 backdrop-blur-md uppercase tracking-wider
-                       transition-opacity duration-200"
-                :class="expandedSteam === game.appid ? 'opacity-0' : 'opacity-0 group-hover:opacity-100'"
+                       opacity-0 group-hover:opacity-100 transition-opacity duration-200"
                 aria-hidden="true"
-              >▾ {{ locale === 'en' ? 'DETAILS' : '详情' }}</span>
+              >↗ {{ locale === 'en' ? 'INSPECT' : '查看详情' }}</span>
             </div>
 
             <!-- ── Content: 标题 + 品类标签 + 基础 Stats ── -->
             <div class="p-4 flex flex-col flex-1">
-              <!-- 标题行 + 展开箭头 -->
+              <!-- 标题行 + 放大指示器 -->
               <div class="flex items-start justify-between gap-2 mb-2">
                 <h3 class="font-display font-bold text-lg tracking-tight leading-snug line-clamp-1 flex-1" style="color: var(--text-primary);">
                   {{ game.name }}
                 </h3>
-                <!-- 箭头指示器 -->
                 <span
                   class="flex-shrink-0 mt-0.5 w-6 h-6 rounded-full border flex items-center justify-center
-                         transition-all duration-200"
-                  :style="expandedSteam === game.appid
-                    ? { background: 'var(--accent)', borderColor: 'var(--accent)', transform: 'rotate(180deg)' }
-                    : { borderColor: 'var(--border-glass)' }"
+                         transition-all duration-200 group-hover:border-[var(--accent)] group-hover:text-[var(--accent)]"
+                  style="border-color: var(--border-glass); color: var(--text-secondary);"
                   aria-hidden="true"
                 >
-                  <span class="text-[9px] font-bold leading-none"
-                    :style="expandedSteam === game.appid ? { color: '#FFFFFF' } : { color: 'var(--text-secondary)' }"
-                  >▾</span>
+                  <span class="text-[10px] font-bold leading-none">↗</span>
                 </span>
               </div>
 
@@ -463,150 +459,267 @@
                 </div>
               </div>
             </div>
-
-            <!-- ── 展开详情面板 ── -->
-            <Transition name="steam-expand">
-              <div
-                v-if="expandedSteam === game.appid"
-                class="border-t"
-                style="border-color: var(--border-glass);"
-                @click.stop
-              >
-                <!-- 面板标题栏 -->
-                <div class="flex items-center justify-between px-4 py-2 border-b border-dashed"
-                     style="background: var(--surface-pill); border-color: var(--border-glass);">
-                  <span class="font-mono text-[9px] font-semibold uppercase tracking-widest" style="color: var(--accent);">
-                    ▸ GAME DETAILS
-                  </span>
-                  <span v-if="steamAchievements[game.appid]?.loading" class="font-mono text-[8px] animate-pulse uppercase tracking-wider" style="color: var(--text-tertiary);">
-                    LOADING...
-                  </span>
-                </div>
-
-                <div class="p-4 flex flex-col gap-3">
-
-                  <!-- 时长细分：近两周 vs 历史 -->
-                  <div v-if="game.playtime_2weeks > 0">
-                    <span class="font-mono text-[8px] uppercase tracking-widest block mb-1.5" style="color: var(--text-tertiary);">PLAYTIME BREAKDOWN</span>
-                    <div class="flex h-2 rounded-full overflow-hidden mb-1.5" style="background: var(--border-glass);">
-                      <div
-                        class="bg-[#FF6B6B] rounded-full transition-all duration-700"
-                        :style="{ width: game.playtime_forever > 0
-                          ? Math.min(game.playtime_2weeks / game.playtime_forever * 100, 100) + '%'
-                          : '0%' }"
-                      ></div>
-                    </div>
-                    <div class="flex justify-between">
-                      <span class="font-mono text-[9px] text-[#FF6B6B] font-semibold tabular-nums">
-                        {{ locale === 'en' ? '2W' : '近两周' }} {{ (game.playtime_2weeks / 60).toFixed(1) }}h
-                      </span>
-                      <span class="font-mono text-[9px] text-[#2979FF] font-semibold tabular-nums">
-                        {{ locale === 'en' ? 'Total' : '总计' }} {{ (game.playtime_forever / 60).toFixed(1) }}h
-                      </span>
-                    </div>
-                  </div>
-
-                  <!-- 成就进度 -->
-                  <div>
-                    <span class="font-mono text-[8px] uppercase tracking-widest block mb-1.5" style="color: var(--text-tertiary);">ACHIEVEMENTS</span>
-
-                    <!-- 加载中 -->
-                    <div v-if="steamAchievements[game.appid]?.loading"
-                         class="h-8 rounded-xl border animate-pulse flex items-center px-3"
-                         style="background: var(--surface-pill); border-color: var(--border-glass);">
-                      <span class="font-mono text-[8px] uppercase tracking-widest" style="color: var(--text-tertiary);">FETCHING...</span>
-                    </div>
-
-                    <!-- 无成就系统 -->
-                    <div v-else-if="steamAchievements[game.appid]?.total === 0"
-                         class="flex items-center gap-2 px-3 py-2 rounded-xl border"
-                         style="background: var(--surface-pill); border-color: var(--border-glass);">
-                      <span class="font-mono text-[9px] uppercase tracking-wider" style="color: var(--text-tertiary);">NO ACHIEVEMENT SYSTEM</span>
-                    </div>
-
-                    <!-- 成就进度条 -->
-                    <div v-else-if="steamAchievements[game.appid]">
-                      <div class="flex h-2 rounded-full overflow-hidden mb-1.5" style="background: var(--border-glass);">
-                        <div
-                          class="rounded-full transition-all duration-700"
-                          :style="{
-                            width: steamAchievements[game.appid].pct + '%',
-                            background: steamAchievements[game.appid].pct >= 100
-                              ? '#10B981'
-                              : steamAchievements[game.appid].pct >= 50
-                                ? '#F59E0B'
-                                : '#2979FF'
-                          }"
-                        ></div>
-                      </div>
-                      <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-1.5">
-                          <span
-                            class="font-display font-extrabold text-lg leading-none tabular-nums"
-                            :style="{
-                              color: steamAchievements[game.appid].pct >= 100
-                                ? '#10B981'
-                                : steamAchievements[game.appid].pct >= 50
-                                  ? '#F59E0B'
-                                  : '#2979FF'
-                            }"
-                          >{{ steamAchievements[game.appid].unlocked }}</span>
-                          <span class="font-mono text-[9px] tabular-nums" style="color: var(--text-tertiary);">
-                            / {{ steamAchievements[game.appid].total }} {{ locale === 'en' ? 'achievements' : '成就' }}
-                          </span>
-                        </div>
-                        <span
-                          class="font-mono text-[9px] font-bold px-2 py-0.5 rounded-full tabular-nums"
-                          :style="{
-                            background: steamAchievements[game.appid].pct >= 100
-                              ? 'rgba(16, 185, 129, 0.16)'
-                              : 'rgba(41, 121, 255, 0.14)',
-                            color: steamAchievements[game.appid].pct >= 100
-                              ? '#10B981'
-                              : '#2979FF'
-                          }"
-                        >{{ steamAchievements[game.appid].pct }}%</span>
-                      </div>
-                    </div>
-
-                    <!-- 初始占位（触发加载前） -->
-                    <div v-else class="flex items-center gap-2 px-3 py-2 rounded-xl border" style="border-color: var(--border-glass);">
-                      <span class="font-mono text-[8px] uppercase tracking-widest" style="color: var(--text-tertiary);">—</span>
-                    </div>
-                  </div>
-
-                  <!-- 最后游玩时间 -->
-                  <div v-if="game.rtime_last_played && game.rtime_last_played > 0">
-                    <span class="font-mono text-[8px] uppercase tracking-widest block mb-1" style="color: var(--text-tertiary);">LAST PLAYED</span>
-                    <div class="flex items-center gap-2">
-                      <span class="font-mono text-[10px] font-semibold tabular-nums" style="color: var(--text-primary);">
-                        {{ formatLastPlayed(game.rtime_last_played) }}
-                      </span>
-                      <span class="font-mono text-[9px] uppercase tracking-wider" style="color: var(--text-tertiary);">
-                        {{ daysAgo(game.rtime_last_played) }}
-                      </span>
-                    </div>
-                  </div>
-
-                  <!-- 在 Steam 打开 -->
-                  <a
-                    :href="`https://store.steampowered.com/app/${game.appid}`"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="font-mono text-[10px] font-semibold uppercase tracking-wider px-3.5 py-2
-                           rounded-xl text-white inline-flex items-center gap-1.5
-                           hover:opacity-90 transition-opacity self-start"
-                    style="background: var(--accent);"
-                    @click.stop
-                  >
-                    ↗ STEAM STORE
-                  </a>
-                </div>
-              </div>
-            </Transition>
           </div>
         </div>
       </div>
+
+      <!-- ════════════════════════════════════════════
+           Telegram / App Store 风格「向前放大」Steam Spotlight 浮层
+      ════════════════════════════════════════════ -->
+      <Teleport to="body">
+        <Transition name="steam-spotlight">
+          <div
+            v-if="activeSteamGame"
+            class="fixed inset-0 z-[260] flex items-center justify-center p-4 sm:p-6"
+            role="dialog"
+            aria-modal="true"
+            :aria-label="activeSteamGame.name"
+          >
+            <!-- 背景毛玻璃遮罩 -->
+            <div
+              class="spotlight-backdrop absolute inset-0 bg-black/55 backdrop-blur-md"
+              @click="closeSteamSpotlight"
+              aria-hidden="true"
+            ></div>
+
+            <!-- 居中放大卡片（FLIP 共享位置缩放） -->
+            <div
+              class="spotlight-card glass-modal relative z-10 w-full max-w-lg rounded-3xl border overflow-hidden max-h-[88dvh] flex flex-col"
+              :style="[spotlightFlipStyle, { borderColor: 'var(--border-glass-hover)' }]"
+              @click.stop
+            >
+              <!-- 封面头图 -->
+              <div class="relative h-52 sm:h-56 overflow-hidden border-b flex-shrink-0" style="border-color: var(--border-glass);">
+                <img
+                  v-if="activeSteamGame.cover && !steamCoverFailed[activeSteamGame.appid]"
+                  :src="activeSteamGame.cover"
+                  :alt="activeSteamGame.name"
+                  class="w-full h-full object-cover"
+                  @error="onSteamCoverError(activeSteamGame.appid)"
+                />
+                <img
+                  v-else-if="steamCoverFailed[activeSteamGame.appid] && steamFallbackImages[activeSteamGame.appid]"
+                  :src="steamFallbackImages[activeSteamGame.appid]"
+                  :alt="activeSteamGame.name"
+                  class="w-full h-full object-cover"
+                />
+                <div v-else class="w-full h-full bg-[#2979FF]/20 flex items-center justify-center">
+                  <span class="font-display font-bold text-3xl opacity-35">STEAM</span>
+                </div>
+
+                <!-- 渐变底色 + 标题 -->
+                <div class="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-black/85 via-black/45 to-transparent">
+                  <div class="flex items-center gap-2 mb-1.5">
+                    <span
+                      class="font-mono text-[9px] font-semibold px-2.5 py-0.5 rounded-full backdrop-blur-md border uppercase tracking-wider flex items-center gap-1.5"
+                      :class="activeSteamGame.isRecent
+                        ? 'bg-emerald-950/75 text-emerald-300 border-emerald-400/30'
+                        : 'bg-black/60 text-white/90 border-white/20'"
+                    >
+                      <span v-if="activeSteamGame.isRecent" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                      {{ activeSteamGame.isRecent ? (locale === 'en' ? 'RECENT' : '近期在玩') : (locale === 'en' ? 'TOP PLAYED' : '高时长') }}
+                    </span>
+                    <span class="font-mono text-[9px] font-semibold px-2.5 py-0.5 rounded-full bg-black/60 text-white border border-white/20 backdrop-blur-md">
+                      STEAM · #{{ activeSteamGame.appid }}
+                    </span>
+                  </div>
+                  <h3 class="font-display font-extrabold text-2xl text-white leading-tight drop-shadow">
+                    {{ activeSteamGame.name }}
+                  </h3>
+                </div>
+
+                <!-- 关闭按钮 -->
+                <button
+                  @click="closeSteamSpotlight"
+                  class="glass-pill absolute top-3.5 right-3.5 w-9 h-9 rounded-full flex items-center justify-center
+                         font-bold text-sm hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+                  :aria-label="locale === 'en' ? 'Close' : '关闭'"
+                >✕</button>
+              </div>
+
+              <!-- 详情主体 -->
+              <div class="p-5 sm:p-6 overflow-y-auto flex flex-col gap-4">
+                <!-- 品类标签 -->
+                <div v-if="activeSteamGame.genres.length > 0" class="flex flex-wrap gap-2">
+                  <button
+                    v-for="genre in activeSteamGame.genres"
+                    :key="genre"
+                    class="font-mono text-[10px] font-semibold px-3 py-1 rounded-full border uppercase tracking-wider
+                           hover:scale-[1.03] transition-transform cursor-pointer"
+                    :style="{
+                      background: getGenreColor(genre) + '16',
+                      borderColor: getGenreColor(genre) + '40',
+                      color: getGenreColor(genre),
+                    }"
+                    @click="closeSteamSpotlight(); openLibraryWithGenre(genre)"
+                  >{{ getGenreLabel(genre, locale) }}</button>
+                </div>
+
+                <!-- 核心统计卡片 -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <div class="rounded-2xl border p-3.5" style="border-color: var(--border-glass); background: var(--surface-pill);">
+                    <span class="font-mono text-[9px] uppercase tracking-wider block mb-1" style="color: var(--text-tertiary);">
+                      {{ locale === 'en' ? 'Total Playtime' : '总游玩时长' }}
+                    </span>
+                    <span class="font-display font-extrabold text-xl text-[#2979FF] tabular-nums">
+                      {{ (activeSteamGame.playtime_forever / 60).toFixed(1) }}h
+                    </span>
+                  </div>
+                  <div class="rounded-2xl border p-3.5" style="border-color: var(--border-glass); background: var(--surface-pill);">
+                    <span class="font-mono text-[9px] uppercase tracking-wider block mb-1" style="color: var(--text-tertiary);">
+                      {{ activeSteamGame.playtime_2weeks > 0 ? (locale === 'en' ? 'Past 2 Weeks' : '近两周') : (locale === 'en' ? 'Last Played' : '最近游玩') }}
+                    </span>
+                    <span
+                      v-if="activeSteamGame.playtime_2weeks > 0"
+                      class="font-display font-extrabold text-xl text-[#FF6B6B] tabular-nums"
+                    >
+                      {{ (activeSteamGame.playtime_2weeks / 60).toFixed(1) }}h
+                    </span>
+                    <span v-else class="font-display font-bold text-lg tabular-nums" style="color: var(--text-primary);">
+                      {{ activeSteamGame.rtime_last_played ? daysAgo(activeSteamGame.rtime_last_played) : '—' }}
+                    </span>
+                  </div>
+                  <div
+                    v-if="activeSteamGame.rtime_last_played && activeSteamGame.rtime_last_played > 0"
+                    class="rounded-2xl border p-3.5 col-span-2 sm:col-span-1"
+                    style="border-color: var(--border-glass); background: var(--surface-pill);"
+                  >
+                    <span class="font-mono text-[9px] uppercase tracking-wider block mb-1" style="color: var(--text-tertiary);">
+                      {{ locale === 'en' ? 'Last Session' : '上次游玩日期' }}
+                    </span>
+                    <span class="font-mono font-bold text-sm tabular-nums" style="color: var(--text-primary);">
+                      {{ formatLastPlayed(activeSteamGame.rtime_last_played) }}
+                    </span>
+                  </div>
+                </div>
+
+                <!-- 时长细分（有近两周数据时显示） -->
+                <div v-if="activeSteamGame.playtime_2weeks > 0" class="rounded-2xl border p-4" style="border-color: var(--border-glass); background: var(--surface-pill);">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="font-mono text-[9px] font-semibold uppercase tracking-widest" style="color: var(--text-tertiary);">
+                      {{ locale === 'en' ? 'RECENT SHARE' : '近期投入占比' }}
+                    </span>
+                    <span class="font-mono text-[10px] font-bold text-[#FF6B6B] tabular-nums">
+                      {{ activeSteamGame.playtime_forever > 0 ? Math.min(Math.round((activeSteamGame.playtime_2weeks / activeSteamGame.playtime_forever) * 100), 100) : 0 }}%
+                    </span>
+                  </div>
+                  <div class="flex h-2 rounded-full overflow-hidden mb-2" style="background: var(--border-glass);">
+                    <div
+                      class="bg-[#FF6B6B] rounded-full transition-all duration-700"
+                      :style="{ width: activeSteamGame.playtime_forever > 0
+                        ? Math.min((activeSteamGame.playtime_2weeks / activeSteamGame.playtime_forever) * 100, 100) + '%'
+                        : '0%' }"
+                    ></div>
+                  </div>
+                  <div class="flex justify-between font-mono text-[10px] tabular-nums">
+                    <span class="text-[#FF6B6B] font-semibold">
+                      {{ locale === 'en' ? '2 Weeks' : '近两周' }} {{ (activeSteamGame.playtime_2weeks / 60).toFixed(1) }}h
+                    </span>
+                    <span class="text-[#2979FF] font-semibold">
+                      {{ locale === 'en' ? 'All Time' : '总计' }} {{ (activeSteamGame.playtime_forever / 60).toFixed(1) }}h
+                    </span>
+                  </div>
+                </div>
+
+                <!-- 成就进度 -->
+                <div class="rounded-2xl border p-4" style="border-color: var(--border-glass); background: var(--surface-pill);">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="font-mono text-[9px] font-semibold uppercase tracking-widest" style="color: var(--text-tertiary);">
+                      {{ locale === 'en' ? 'ACHIEVEMENTS' : 'Steam 成就进度' }}
+                    </span>
+                    <span
+                      v-if="steamAchievements[activeSteamGame.appid]?.loading"
+                      class="font-mono text-[9px] animate-pulse uppercase"
+                      style="color: var(--text-tertiary);"
+                    >SYNCING...</span>
+                  </div>
+
+                  <div
+                    v-if="steamAchievements[activeSteamGame.appid]?.loading"
+                    class="h-8 rounded-xl animate-pulse flex items-center px-3"
+                    style="background: var(--border-glass);"
+                  >
+                    <span class="font-mono text-[9px] uppercase tracking-widest" style="color: var(--text-tertiary);">FETCHING ACHIEVEMENTS...</span>
+                  </div>
+
+                  <div
+                    v-else-if="steamAchievements[activeSteamGame.appid]?.total === 0"
+                    class="font-mono text-xs"
+                    style="color: var(--text-tertiary);"
+                  >
+                    {{ locale === 'en' ? 'No Steam achievement system for this title.' : '该作品暂无 Steam 成就系统' }}
+                  </div>
+
+                  <div v-else-if="steamAchievements[activeSteamGame.appid]">
+                    <div class="flex h-2.5 rounded-full overflow-hidden mb-2.5" style="background: var(--border-glass);">
+                      <div
+                        class="rounded-full transition-all duration-700"
+                        :style="{
+                          width: steamAchievements[activeSteamGame.appid].pct + '%',
+                          background: steamAchievements[activeSteamGame.appid].pct >= 100
+                            ? '#10B981'
+                            : steamAchievements[activeSteamGame.appid].pct >= 50
+                              ? '#F59E0B'
+                              : '#2979FF'
+                        }"
+                      ></div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-baseline gap-1.5">
+                        <span
+                          class="font-display font-extrabold text-2xl leading-none tabular-nums"
+                          :style="{
+                            color: steamAchievements[activeSteamGame.appid].pct >= 100
+                              ? '#10B981'
+                              : steamAchievements[activeSteamGame.appid].pct >= 50
+                                ? '#F59E0B'
+                                : '#2979FF'
+                          }"
+                        >{{ steamAchievements[activeSteamGame.appid].unlocked }}</span>
+                        <span class="font-mono text-[11px] tabular-nums" style="color: var(--text-tertiary);">
+                          / {{ steamAchievements[activeSteamGame.appid].total }} {{ locale === 'en' ? 'unlocked' : '已解锁' }}
+                        </span>
+                      </div>
+                      <span
+                        class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full tabular-nums"
+                        :style="{
+                          background: steamAchievements[activeSteamGame.appid].pct >= 100
+                            ? 'rgba(16, 185, 129, 0.16)'
+                            : 'rgba(41, 121, 255, 0.14)',
+                          color: steamAchievements[activeSteamGame.appid].pct >= 100
+                            ? '#10B981'
+                            : '#2979FF'
+                        }"
+                      >{{ steamAchievements[activeSteamGame.appid].pct }}%</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 底部操作栏 -->
+                <div class="flex items-center justify-between gap-3 pt-1">
+                  <a
+                    :href="`https://store.steampowered.com/app/${activeSteamGame.appid}`"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="flex-1 text-center font-mono text-xs font-semibold uppercase tracking-wider px-5 py-3
+                           rounded-xl text-white inline-flex items-center justify-center gap-2
+                           hover:opacity-90 transition-opacity"
+                    style="background: var(--accent);"
+                  >
+                    ↗ {{ locale === 'en' ? 'Open in Steam Store' : '前往 Steam 商店页' }}
+                  </a>
+                  <button
+                    @click="closeSteamSpotlight"
+                    class="glass-pill px-4 py-3 rounded-xl font-mono text-xs font-semibold"
+                  >
+                    {{ locale === 'en' ? 'Close' : '关闭' }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </Transition>
+      </Teleport>
 
       <!-- ════════════════════════════════════════════
            Section 2：💾 LOCAL ARCHIVE（原：本地全栖战绩）
@@ -1086,11 +1199,15 @@ function onSteamCoverError(appid: number) {
 }
 
 // ════════════════════════════════════════════
-//  Steam 卡片展开详情
+//  Steam Spotlight 浮层（Telegram / App Store 向前放大动效）
 // ════════════════════════════════════════════
 
-/** 当前展开的 appid（null = 全收起） */
-const expandedSteam = ref<number | null>(null)
+const activeSteamGame = ref<FeaturedSteamGame | null>(null)
+const spotlightFlipStyle = ref<Record<string, string>>({
+  '--flip-x': '0px',
+  '--flip-y': '18px',
+  '--flip-scale': '0.88',
+})
 
 interface AchievementData {
   total: number
@@ -1104,7 +1221,7 @@ const steamAchievements = ref<Record<number, AchievementData>>({})
 
 async function fetchAchievements(appid: number) {
   const cached = steamAchievements.value[appid]
-  if (cached) return   // 已有数据（含 loading 占位，防重复请求）
+  if (cached) return
 
   steamAchievements.value[appid] = { total: 0, unlocked: 0, pct: 0, loading: true }
   try {
@@ -1115,12 +1232,42 @@ async function fetchAchievements(appid: number) {
   }
 }
 
-function toggleSteamExpand(game: SteamGame) {
-  if (expandedSteam.value === game.appid) {
-    expandedSteam.value = null
+function openSteamSpotlight(game: FeaturedSteamGame, ev?: Event) {
+  const target = (ev?.currentTarget as HTMLElement | null)
+  if (target && typeof window !== 'undefined') {
+    const rect = target.getBoundingClientRect()
+    const cardCx = rect.left + rect.width / 2
+    const cardCy = rect.top + rect.height / 2
+    const viewCx = window.innerWidth / 2
+    const viewCy = window.innerHeight / 2
+    const dx = Math.round(cardCx - viewCx)
+    const dy = Math.round(cardCy - viewCy)
+    const scale = Math.max(0.45, Math.min(0.88, rect.width / Math.min(512, window.innerWidth * 0.92)))
+    spotlightFlipStyle.value = {
+      '--flip-x': `${dx}px`,
+      '--flip-y': `${dy}px`,
+      '--flip-scale': scale.toFixed(3),
+    }
   } else {
-    expandedSteam.value = game.appid
-    fetchAchievements(game.appid)
+    spotlightFlipStyle.value = { '--flip-x': '0px', '--flip-y': '18px', '--flip-scale': '0.88' }
+  }
+
+  activeSteamGame.value = game
+  fetchAchievements(game.appid)
+}
+
+function closeSteamSpotlight() {
+  activeSteamGame.value = null
+}
+
+watch(activeSteamGame, (val, prev) => {
+  if (val && !prev) enterDeepOverlay()
+  else if (!val && prev) leaveDeepOverlay()
+})
+
+function onGlobalKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape' && activeSteamGame.value) {
+    closeSteamSpotlight()
   }
 }
 
@@ -1431,6 +1578,7 @@ const allGamesCount = computed(() => {
 //  初始化：并发加载所有数据，任意失败不阻断其他
 // ════════════════════════════════════════════
 onMounted(() => {
+  window.addEventListener('keydown', onGlobalKeydown)
   Promise.allSettled([
     loadGalleryIndex(),
     loadSteamData(),
@@ -1439,11 +1587,38 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  window.removeEventListener('keydown', onGlobalKeydown)
   if (activeStatIdx.value !== null) leaveDeepOverlay()
+  if (activeSteamGame.value !== null) leaveDeepOverlay()
 })
 </script>
 
 <style scoped>
+/* ── Steam Spotlight 向前放大 FLIP 动效（Telegram / App Store 质感） ── */
+.steam-spotlight-enter-active,
+.steam-spotlight-leave-active {
+  transition: opacity 0.28s var(--ease-standard);
+}
+.steam-spotlight-enter-active :global(.spotlight-backdrop),
+.steam-spotlight-leave-active :global(.spotlight-backdrop) {
+  transition: opacity 0.28s ease;
+}
+.steam-spotlight-enter-active :global(.spotlight-card) {
+  transition: transform 0.34s var(--ease-emphasized), opacity 0.24s ease;
+}
+.steam-spotlight-leave-active :global(.spotlight-card) {
+  transition: transform 0.22s var(--ease-standard), opacity 0.18s ease;
+}
+.steam-spotlight-enter-from,
+.steam-spotlight-leave-to {
+  opacity: 0;
+}
+.steam-spotlight-enter-from :global(.spotlight-card),
+.steam-spotlight-leave-to :global(.spotlight-card) {
+  transform: translate3d(var(--flip-x, 0px), var(--flip-y, 18px), 0) scale(var(--flip-scale, 0.88));
+  opacity: 0;
+}
+
 /* ── Brutalist SVG 图标规范 ── */
 .brutalist-icon {
   display: inline-block;
