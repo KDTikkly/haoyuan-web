@@ -57,6 +57,11 @@ Configured exclusively on Fly.io (`fly secrets set --app haoyuan-api ...`):
 
 ## 3. Release Highlights
 
+### v1.1.3 (2026-12-18)
+- **Dynamic Steam Genre Sync & Full-Library Tagging (`src/utils/steamGenres.ts`)**: Added standardized AppID + title-pattern genre resolution for all Steam API games and stripped non-genre editorial tags (`Game Teardown`, `Long-term Operation`, `Narrative Design`) from genre statistics; synced genres across both `GamingView.vue` and `FullLibraryPortal.vue` with clickable genre pills that open the full library pre-filtered.
+- **Cloud Synced 6-Card Showcase (`GamingView.vue`)**: Expanded the `云端链路` section from recent-only (2 games) to **6** cards (recent Steam games prioritized, filled by top-played owned Steam games excluding non-game utilities like Wallpaper Engine), complete with synced genre pills and `RECENT` / `TOP PLAYED` badges.
+- **100% Dynamic 4-Column Breakdowns & `design.md` Sync**: Removed static zero-value `其他` buckets and placeholder `—` genre counts in `hoursBreakdown`, `genreBreakdown`, and `gamesBreakdown`, and upgraded desktop/mobile breakdown panels, Full Library CTA badges, and Steam card expand panels to rounded Glassmorphism tokens.
+
 ### v1.1.2 (2026-12-10)
 - **Complete Rounding & Glassmorphism Unification (`design.md` Alignment)**: Eliminated all remaining legacy sharp-corner & hard `#1A1A1A` drop-shadow residues across 6 key views and overlays:
   - **Home Hero & Language Toggle**: Upgraded `HeroSection.vue` (status pill, stat cards, tech stack pills, Currently card, quick links, scroll indicator) and `LangToggle.vue` (`ZH / EN` rounded-full glass pill toggle).

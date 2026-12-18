@@ -319,7 +319,7 @@
                 class="glass-pill font-mono text-[9px] font-semibold px-2.5 py-0.5 rounded-full uppercase tracking-wider flex-shrink-0 transition-all"
                 :class="activeGenre === genre ? 'active' : ''"
                 @click="activeGenre = activeGenre === genre ? 'all' : genre"
-              >{{ genre }}</button>
+              >{{ getGenreLabel(genre, locale) }}</button>
             </div>
           </div>
 
@@ -397,7 +397,7 @@
                       :key="tag"
                       class="font-mono text-[9px] uppercase tracking-wider"
                       style="color: var(--text-tertiary);"
-                    >{{ tag }}</span>
+                    >{{ getGenreLabel(tag, locale) }}</span>
                   </div>
                 </div>
 
@@ -540,6 +540,7 @@ import { useI18n } from 'vue-i18n'
 import { FULL_FALLBACK_POOL } from '@/utils/cloudinaryFallbackPool'
 import { useDeepOverlay } from '@/composables/useDeepOverlay'
 import { fetchSteamOwned } from '@/api/steamService'
+import { resolveSteamGenres, normalizeLocalGenres, getGenreLabel } from '@/utils/steamGenres'
 
 const { locale } = useI18n()
 const { enterDeepOverlay, leaveDeepOverlay } = useDeepOverlay()
@@ -599,9 +600,10 @@ interface AchievementData {
 
 const props = defineProps<{
   visible: boolean
-  steamGames: SteamGame[]      // GamingView 传入的近期游戏（用作首屏快速展示）
+  steamGames: SteamGame[]      // GamingView 传入的近期/全量游戏（用作首屏快速展示）
   localGames: LocalGame[]
   steamAchievements: Record<number, AchievementData>
+  initialGenre?: string
 }>()
 
 defineEmits<{
@@ -610,8 +612,15 @@ defineEmits<{
 }>()
 
 watch(() => props.visible, (v) => {
-  if (v) enterDeepOverlay()
-  else leaveDeepOverlay()
+  if (v) {
+    enterDeepOverlay()
+    if (props.initialGenre) {
+      activeGenre.value = props.initialGenre
+      activeTab.value = 'all'
+    }
+  } else {
+    leaveDeepOverlay()
+  }
 })
 
 onUnmounted(() => {
@@ -890,7 +899,7 @@ const allGames = computed((): UnifiedGame[] => {
     hours: Math.round(g.playtime_forever / 60),
     cover: g.cover,
     accentColor: '#2979FF',
-    tags: [],
+    tags: resolveSteamGenres(g.appid, g.name),
     isSteam: true,
     appid: g.appid,
     hasPmInsight: false,
@@ -905,7 +914,7 @@ const allGames = computed((): UnifiedGame[] => {
     hours: g.estimatedHours ?? 0,
     cover: g.coverUrl,
     accentColor: g.accentColor ?? '#A78BFA',
-    tags: g.tags ?? [],
+    tags: normalizeLocalGenres(g.tags),
     isSteam: false,
     hasPmInsight: !!(g.reviewMarkdown && g.reviewMarkdown.trim()),
     rawGame: g,

@@ -92,7 +92,7 @@
                  font-mono font-bold uppercase tracking-widest
                  py-4 px-6 relative overflow-hidden select-none"
           style="background: var(--accent-soft); border-color: var(--accent); color: var(--accent);"
-          @click="showLibraryPortal = true"
+          @click="openLibraryWithGenre('all')"
           :aria-label="locale === 'en' ? 'View full game library' : '展示全部游戏库'"
         >
           <!-- 流动斜纹装饰层 -->
@@ -100,164 +100,185 @@
 
           <!-- 文件夹图标 -->
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" class="relative z-10 flex-shrink-0">
-            <rect x="1" y="5" width="16" height="12" stroke="#1A1A1A" stroke-width="2.5" stroke-linejoin="round"/>
-            <path d="M1 5 L1 4 L6 4 L7.5 6" stroke="#1A1A1A" stroke-width="2.5" stroke-linejoin="round"/>
-            <line x1="5" y1="10" x2="13" y2="10" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round"/>
-            <line x1="5" y1="13" x2="10" y2="13" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round"/>
+            <rect x="1.5" y="5" width="15" height="11" rx="2.5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M1.5 6 L1.5 4.5 C1.5 3.7 2.2 3 3 3 L6.5 3 L8 5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <line x1="5" y1="9.5" x2="13" y2="9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="5" y1="12.5" x2="10" y2="12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
           </svg>
 
           <span class="relative z-10 text-[13px] md:text-[15px]">
-            {{ locale === 'en' ? '📂 VIEW FULL LIBRARY' : '📂 展示全部库' }}
+            {{ locale === 'en' ? 'VIEW FULL LIBRARY' : '展示全部库' }}
           </span>
 
           <!-- 游戏数量角标 -->
           <span
-            class="relative z-10 font-mono text-[10px] font-bold px-2 py-0.5
-                   border-[2px] border-ink bg-ink text-memphis-yellow ml-1"
+            class="relative z-10 font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full
+                   text-white tabular-nums ml-1"
+            style="background: var(--accent);"
           >
             {{ allGamesCount }} TITLES
           </span>
 
           <!-- STEAM · API badge -->
-          <span class="relative z-10 hidden md:inline font-mono text-[9px] font-bold px-2 py-0.5 border-[2px] border-ink/40 bg-ink/10 uppercase tracking-wider ml-auto">
+          <span
+            class="relative z-10 hidden md:inline font-mono text-[9px] font-semibold px-2.5 py-0.5 rounded-full border uppercase tracking-wider ml-auto"
+            style="border-color: var(--accent); background: var(--bg-glass); color: var(--accent);"
+          >
             STEAM · API + LOCAL
           </span>
         </button>
       </div>
 
       <!-- ════════════════════════════════════════════
-           Stats 三级明细展开面板（PC 端 inline，手机端 Modal）
+           Stats 三级明细展开面板（PC 端 inline，手机端 Drawer）
       ════════════════════════════════════════════ -->
       <Transition name="stat-detail">
         <div
           v-if="activeStatIdx !== null"
-          class="mb-10 border-[3px] border-ink bg-warm-white shadow-[6px_6px_0_0_#1A1A1A] overflow-hidden
-                 max-h-[80vh] overflow-y-auto"
+          class="hidden md:block glass-card rounded-3xl mb-10 overflow-hidden max-h-[80vh] overflow-y-auto"
+          style="border-color: var(--border-glass-hover);"
         >
           <!-- 面板标题栏 -->
           <div
-            class="flex items-center justify-between px-5 py-3 border-b-[3px] border-ink"
-            :style="{ background: statsDisplay[activeStatIdx].color + '18' }"
+            class="flex items-center justify-between px-6 py-3.5 border-b"
+            :style="{ background: statsDisplay[activeStatIdx].color + '14', borderColor: 'var(--border-glass)' }"
           >
             <span class="font-display font-bold text-xl tracking-tight" :style="{ color: statsDisplay[activeStatIdx].color }">
               {{ locale === 'en' ? statsDisplay[activeStatIdx].labelEn : statsDisplay[activeStatIdx].label }}
-              <span class="font-mono text-[11px] text-ink/40 ml-2 uppercase tracking-wider">/ BREAKDOWN</span>
+              <span class="font-mono text-[11px] ml-2 uppercase tracking-wider" style="color: var(--text-tertiary);">/ BREAKDOWN</span>
             </span>
             <button
-              class="font-mono text-xs font-bold px-2 py-1 border-[2px] border-ink hover:bg-ink hover:text-warm-white transition-colors"
+              class="glass-pill font-mono text-xs font-semibold px-3 py-1 rounded-full hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
               @click.stop="activeStatIdx = null"
-            >✕ CLOSE</button>
+            >✕ {{ locale === 'en' ? 'CLOSE' : '关闭' }}</button>
           </div>
 
           <!-- 明细内容 -->
-          <div class="p-5">
+          <div class="p-6">
             <!-- 0: 总时长 -->
             <template v-if="activeStatIdx === 0">
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div
+                class="grid grid-cols-1 gap-4"
+                :class="hoursBreakdown.length >= 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'"
+              >
                 <div
                   v-for="item in hoursBreakdown"
                   :key="item.label"
-                  class="border-[2px] border-ink p-4 relative overflow-hidden"
+                  class="rounded-2xl border p-4 relative overflow-hidden"
+                  style="border-color: var(--border-glass); background: var(--surface-pill);"
                 >
                   <div
                     class="absolute top-0 left-0 h-full transition-all duration-700"
-                    :style="{ width: item.pct + '%', background: item.color + '22' }"
+                    :style="{ width: item.pct + '%', background: item.color + '18' }"
                   ></div>
                   <div class="relative z-10">
                     <div class="flex items-center justify-between mb-2">
-                      <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-ink/60">{{ item.label }}</span>
-                      <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 border border-ink/20"
-                            :style="{ background: item.color + '30', color: item.color }">{{ item.pct }}%</span>
+                      <span class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color: var(--text-secondary);">{{ item.label }}</span>
+                      <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full tabular-nums"
+                            :style="{ background: item.color + '24', color: item.color }">{{ item.pct }}%</span>
                     </div>
-                    <span class="font-display font-extrabold text-3xl" :style="{ color: item.color }">{{ item.hours }}h</span>
-                    <p class="font-mono text-[9px] text-ink/40 uppercase tracking-wider mt-1">{{ item.desc }}</p>
+                    <span class="font-display font-extrabold text-3xl tabular-nums" :style="{ color: item.color }">{{ item.hours.toLocaleString() }}h</span>
+                    <p class="font-mono text-[10px] uppercase tracking-wider mt-1" style="color: var(--text-tertiary);">{{ item.desc }}</p>
                   </div>
                 </div>
               </div>
               <!-- 进度条 -->
-              <div class="mt-4 flex h-3 border-[2px] border-ink overflow-hidden">
+              <div class="mt-4 flex h-2.5 rounded-full overflow-hidden" style="background: var(--border-glass);">
                 <div
                   v-for="item in hoursBreakdown"
                   :key="item.label + '-bar'"
                   :style="{ width: item.pct + '%', background: item.color }"
-                  class="transition-all duration-700"
+                  class="transition-all duration-700 first:rounded-l-full last:rounded-r-full"
                 ></div>
               </div>
             </template>
 
-            <!-- 1: 游玩品类 -->
+            <!-- 1: 游玩品类（全平台动态同步：Steam 126 款 + 本地存档） -->
             <template v-if="activeStatIdx === 1">
-              <div class="flex flex-wrap gap-2">
-                <div
+              <div class="flex flex-wrap gap-2.5">
+                <button
                   v-for="genre in genreBreakdown"
-                  :key="genre.name"
-                  class="flex items-center gap-2 border-[2px] border-ink px-3 py-2"
+                  :key="genre.id"
+                  class="glass-pill rounded-full flex items-center gap-2 px-3.5 py-2
+                         hover:border-[var(--accent)] transition-all duration-150 cursor-pointer"
+                  @click.stop="openLibraryWithGenre(genre.id)"
+                  :title="locale === 'en' ? `Filter ${genre.labelEn} in Full Library` : `在全部库中筛选「${genre.label}」`"
                 >
                   <span
-                    class="w-2 h-2 flex-shrink-0"
+                    class="w-2 h-2 rounded-full flex-shrink-0"
                     :style="{ background: genre.color }"
                   ></span>
-                  <span class="font-mono text-[11px] font-bold uppercase tracking-wider">{{ genre.name }}</span>
+                  <span class="font-mono text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-primary);">
+                    {{ locale === 'en' ? genre.labelEn : genre.label }}
+                  </span>
                   <span
-                    class="font-mono text-[9px] px-1 py-0.5 border border-ink/20"
-                    :style="{ background: genre.color + '25', color: genre.color }"
+                    class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full tabular-nums"
+                    :style="{ background: genre.color + '20', color: genre.color }"
                   >{{ genre.count }}</span>
-                </div>
+                </button>
               </div>
-              <p class="font-mono text-[9px] text-ink/35 uppercase tracking-widest mt-4">
-                {{ locale === 'en' ? `${totalGenres} unique genres across all platforms` : `全平台共 ${totalGenres} 个独立品类` }}
+              <p class="font-mono text-[10px] uppercase tracking-widest mt-4" style="color: var(--text-tertiary);">
+                {{ locale === 'en'
+                  ? `${totalGenres} dynamic genres synced across Steam & local library · Click any genre to browse`
+                  : `已动态同步 Steam 与本地共 ${totalGenres} 个真实品类 · 点击任意品类可筛选全部库` }}
               </p>
             </template>
 
-            <!-- 2: 代表作品 -->
+            <!-- 2: 代表作品（按实际非空平台动态分组） -->
             <template v-if="activeStatIdx === 2">
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div
+                class="grid grid-cols-1 gap-4"
+                :class="gamesBreakdown.length >= 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'"
+              >
                 <div
                   v-for="platform in gamesBreakdown"
                   :key="platform.name"
-                  class="border-[2px] border-ink p-4"
+                  class="rounded-2xl border p-4"
+                  style="border-color: var(--border-glass); background: var(--surface-pill);"
                 >
                   <div class="flex items-center justify-between mb-3">
                     <span class="font-mono text-[10px] font-bold uppercase tracking-wider" :style="{ color: platform.color }">{{ platform.name }}</span>
-                    <span class="font-display font-extrabold text-2xl" :style="{ color: platform.color }">{{ platform.count }}</span>
+                    <span class="font-display font-extrabold text-2xl tabular-nums" :style="{ color: platform.color }">{{ platform.count }}</span>
                   </div>
-                  <div class="w-full bg-ink/10 h-2 border border-ink/20">
+                  <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--border-glass);">
                     <div
-                      class="h-full transition-all duration-700"
-                      :style="{ width: (platform.count / totalGamesCount * 100) + '%', background: platform.color }"
+                      class="h-full rounded-full transition-all duration-700"
+                      :style="{ width: Math.max((platform.count / Math.max(totalGamesCount, 1)) * 100, 3) + '%', background: platform.color }"
                     ></div>
                   </div>
-                  <p class="font-mono text-[9px] text-ink/40 uppercase tracking-wider mt-2">{{ platform.desc }}</p>
+                  <p class="font-mono text-[10px] uppercase tracking-wider mt-2" style="color: var(--text-tertiary);">{{ platform.desc }}</p>
                 </div>
               </div>
             </template>
 
             <!-- 3: 深度拆解 -->
             <template v-if="activeStatIdx === 3">
-              <div class="space-y-2">
+              <div class="space-y-2.5">
                 <div
                   v-for="game in insightGames"
                   :key="game.id"
-                  class="flex items-center gap-3 border-[2px] border-ink p-3 hover:bg-ink/5 transition-colors cursor-pointer"
+                  class="flex items-center gap-3 rounded-2xl border p-3.5
+                         hover:border-[var(--accent)] transition-colors cursor-pointer"
+                  style="border-color: var(--border-glass); background: var(--surface-pill);"
                   @click.stop="selectedGame = game"
                 >
                   <span
-                    class="w-2 h-full flex-shrink-0 self-stretch min-h-[20px]"
-                    :style="{ background: game.accentColor || '#FFD600' }"
+                    class="w-1.5 rounded-full flex-shrink-0 self-stretch min-h-[24px]"
+                    :style="{ background: game.accentColor || 'var(--accent)' }"
                   ></span>
                   <div class="flex-1 min-w-0">
-                    <p class="font-display font-bold text-sm tracking-tight truncate">
+                    <p class="font-display font-bold text-sm tracking-tight truncate" style="color: var(--text-primary);">
                       {{ locale === 'en' ? game.titleEn : game.title }}
                     </p>
-                    <p class="font-mono text-[9px] text-ink/40 uppercase tracking-wider">{{ game.platform }}</p>
+                    <p class="font-mono text-[10px] uppercase tracking-wider" style="color: var(--text-tertiary);">{{ game.platform }}</p>
                   </div>
-                  <span class="font-mono text-[8px] font-bold px-2 py-0.5 border-[2px] border-ink bg-pastel-yellow text-ink uppercase flex-shrink-0">
+                  <span class="glass-pill active font-mono text-[9px] font-semibold px-2.5 py-0.5 rounded-full uppercase flex-shrink-0">
                     PM INSIGHT
                   </span>
-                  <span class="font-mono text-[10px] text-ink/40">→</span>
+                  <span class="font-mono text-xs" style="color: var(--text-tertiary);">→</span>
                 </div>
               </div>
-              <p class="font-mono text-[9px] text-ink/35 uppercase tracking-widest mt-4">
+              <p class="font-mono text-[10px] uppercase tracking-widest mt-4" style="color: var(--text-tertiary);">
                 {{ locale === 'en' ? 'Click any game to view teardown report' : '点击任意游戏查看产品拆解报告' }}
               </p>
             </template>
@@ -271,22 +292,22 @@
       <Transition name="fade-in">
         <div
           v-if="steamError"
-          class="border-[3px] border-pastel-red bg-pastel-red/10 p-4 mb-8 flex items-start gap-3"
+          class="rounded-2xl border border-red-400/40 bg-red-500/10 p-4 mb-8 flex items-start gap-3"
         >
-          <span class="text-pastel-red text-xl">⚠️</span>
+          <span class="text-red-500 text-xl">⚠️</span>
           <div>
-            <p class="font-display font-bold text-sm mb-1">
+            <p class="font-display font-bold text-sm mb-1" style="color: var(--text-primary);">
               {{ locale === 'en' ? 'Steam Data Unavailable' : 'Steam 数据不可用' }}
             </p>
-            <p class="font-mono text-xs text-ink/70">{{ steamError }}</p>
+            <p class="font-mono text-xs" style="color: var(--text-secondary);">{{ steamError }}</p>
           </div>
         </div>
       </Transition>
 
       <!-- ════════════════════════════════════════════
-           Section 1：☁️ CLOUD SYNCED（原：平台直连库）
+           Section 1：☁️ CLOUD SYNCED（Steam 近期 + 热门 6 款展示）
       ════════════════════════════════════════════ -->
-      <div v-if="steamGames.length > 0 || steamLoading" class="mb-16">
+      <div v-if="featuredSteamGames.length > 0 || steamLoading" class="mb-16">
         <!-- Section 大标题 -->
         <div v-reveal="0" class="flex items-center gap-4 mb-6">
           <h2 class="glass-card rounded-2xl flex items-center gap-3 font-display font-bold text-2xl md:text-3xl tracking-tight px-4 py-2.5" style="color: var(--text-primary);">
@@ -299,29 +320,29 @@
             {{ locale === 'en' ? 'Cloud Synced' : '云端链路' }}
           </h2>
           <div class="flex-1 h-px" style="background: var(--border-glass);"></div>
-          <span class="glass-pill active font-mono text-[10px] font-semibold px-3 py-1 uppercase tracking-wider">
+          <span class="glass-pill active font-mono text-[10px] font-semibold px-3 py-1 rounded-full uppercase tracking-wider flex items-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full animate-pulse" style="background: var(--status-green);"></span>
-            STEAM · API
+            STEAM · TOP {{ featuredSteamGames.length || 6 }}
           </span>
         </div>
 
         <!-- Steam 加载骨架 -->
         <div v-if="steamLoading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <div
-            v-for="n in 3"
+            v-for="n in 6"
             :key="`skel-${n}`"
-            class="glass-card rounded-2xl h-[340px] animate-pulse"
+            class="glass-card rounded-2xl h-[320px] animate-pulse"
           ></div>
         </div>
 
-        <!-- Steam 卡片网格（点击展开详情） -->
+        <!-- Steam 卡片网格（6 款：近期游玩优先 + 总时长 Top 补齐） -->
         <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <div
-            v-for="(game, idx) in steamGames.slice(0, 6)"
+            v-for="(game, idx) in featuredSteamGames"
             :key="`steam-${game.appid}`"
             v-reveal="idx * 50"
             v-ambient-glow
-            class="steam-card glass-card rounded-2xl group overflow-hidden cursor-pointer select-none"
+            class="steam-card glass-card rounded-2xl group overflow-hidden cursor-pointer select-none flex flex-col"
             :style="expandedSteam === game.appid ? { borderColor: 'var(--accent)' } : {}"
             @click="toggleSteamExpand(game)"
             role="button"
@@ -329,7 +350,7 @@
             :aria-label="`${game.name} — 点击查看详情`"
           >
             <!-- ── Cover ── -->
-            <div class="relative h-44 overflow-hidden border-b" style="border-color: var(--border-glass);">
+            <div class="relative h-44 overflow-hidden border-b flex-shrink-0" style="border-color: var(--border-glass);">
               <img
                 v-if="game.cover && !steamCoverFailed[game.appid]"
                 :src="game.cover"
@@ -343,62 +364,100 @@
                 :alt="game.name"
                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
               />
-              <div v-else class="w-full h-full bg-[#2979FF]/20 flex items-center justify-center">
-                <span class="font-display font-bold text-3xl text-ink/30">STEAM</span>
+              <div v-else class="w-full h-full bg-[#2979FF]/15 flex items-center justify-center">
+                <span class="font-display font-bold text-3xl opacity-30">STEAM</span>
               </div>
-              <!-- Platform Badge -->
-              <span class="absolute top-2 right-2 font-mono text-[8px] font-bold px-1.5 py-0.5
-                           bg-ink text-warm-white border border-warm-white/30">
+              <!-- Status Badge (左上) -->
+              <span
+                class="absolute top-2.5 left-2.5 font-mono text-[9px] font-semibold px-2.5 py-0.5 rounded-full
+                       backdrop-blur-md border uppercase tracking-wider flex items-center gap-1.5"
+                :class="game.isRecent
+                  ? 'bg-emerald-950/70 text-emerald-300 border-emerald-400/30'
+                  : 'bg-black/60 text-white/90 border-white/20'"
+              >
+                <span v-if="game.isRecent" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                {{ game.isRecent ? (locale === 'en' ? 'RECENT' : '近期在玩') : (locale === 'en' ? 'TOP PLAYED' : '高时长') }}
+              </span>
+              <!-- Platform Badge (右上) -->
+              <span class="absolute top-2.5 right-2.5 font-mono text-[9px] font-semibold px-2.5 py-0.5 rounded-full
+                           bg-black/60 text-white border border-white/20 backdrop-blur-md">
                 STEAM
               </span>
               <!-- 展开提示角标（右下） -->
               <span
-                class="absolute bottom-2 right-2 font-mono text-[7px] font-bold px-1.5 py-0.5
-                       border-[2px] border-[#2979FF] text-[#2979FF] bg-warm-white/90 uppercase tracking-wider
+                class="absolute bottom-2.5 right-2.5 font-mono text-[9px] font-semibold px-2.5 py-0.5 rounded-full
+                       bg-black/65 text-white border border-white/20 backdrop-blur-md uppercase tracking-wider
                        transition-opacity duration-200"
                 :class="expandedSteam === game.appid ? 'opacity-0' : 'opacity-0 group-hover:opacity-100'"
                 aria-hidden="true"
-              >▾ DETAILS</span>
+              >▾ {{ locale === 'en' ? 'DETAILS' : '详情' }}</span>
             </div>
 
-            <!-- ── Content: 标题 + 基础 Stats ── -->
-            <div class="p-4 flex flex-col">
+            <!-- ── Content: 标题 + 品类标签 + 基础 Stats ── -->
+            <div class="p-4 flex flex-col flex-1">
               <!-- 标题行 + 展开箭头 -->
-              <div class="flex items-start justify-between gap-2 mb-1">
-                <h3 class="font-display font-bold text-xl tracking-tight leading-tight line-clamp-2 flex-1">
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <h3 class="font-display font-bold text-lg tracking-tight leading-snug line-clamp-1 flex-1" style="color: var(--text-primary);">
                   {{ game.name }}
                 </h3>
                 <!-- 箭头指示器 -->
                 <span
-                  class="flex-shrink-0 mt-0.5 w-5 h-5 border-[3px] border-ink flex items-center justify-center
-                         transition-all duration-250"
+                  class="flex-shrink-0 mt-0.5 w-6 h-6 rounded-full border flex items-center justify-center
+                         transition-all duration-200"
                   :style="expandedSteam === game.appid
-                    ? { background: '#2979FF', borderColor: '#2979FF', transform: 'rotate(180deg)' }
-                    : { background: 'transparent' }"
+                    ? { background: 'var(--accent)', borderColor: 'var(--accent)', transform: 'rotate(180deg)' }
+                    : { borderColor: 'var(--border-glass)' }"
                   aria-hidden="true"
                 >
-                  <span class="text-[9px] font-black leading-none"
-                    :style="expandedSteam === game.appid ? { color: '#FAF8F5' } : { color: '#1A1A1A' }"
+                  <span class="text-[9px] font-bold leading-none"
+                    :style="expandedSteam === game.appid ? { color: '#FFFFFF' } : { color: 'var(--text-secondary)' }"
                   >▾</span>
                 </span>
               </div>
 
-              <!-- 点状分割线 -->
-              <div class="w-full border-b border-dashed border-ink/20 mb-3"></div>
+              <!-- 同步的动态品类标签 -->
+              <div v-if="game.genres.length > 0" class="flex flex-wrap gap-1.5 mb-3">
+                <span
+                  v-for="genre in game.genres.slice(0, 2)"
+                  :key="genre"
+                  class="font-mono text-[9px] font-semibold px-2 py-0.5 rounded-full border uppercase tracking-wider"
+                  :style="{
+                    background: getGenreColor(genre) + '16',
+                    borderColor: getGenreColor(genre) + '38',
+                    color: getGenreColor(genre),
+                  }"
+                >{{ getGenreLabel(genre, locale) }}</span>
+              </div>
 
-              <!-- 基础 Stats：近两周 + 总时长 -->
+              <!-- 分割线 -->
+              <div class="w-full border-b border-dashed mb-3 mt-auto" style="border-color: var(--border-glass);"></div>
+
+              <!-- 基础 Stats：近两周（或最近游玩） + 总时长 -->
               <div class="grid grid-cols-2 gap-2">
-                <div class="flex flex-col gap-0.5 relative pl-2">
-                  <span class="absolute left-0 top-0 bottom-0 w-[2px] bg-[#FF6B6B]"></span>
-                  <span class="font-mono text-[7.5px] text-ink/35 uppercase tracking-wide">近两周</span>
-                  <span class="font-display font-bold text-sm text-[#FF6B6B]">
+                <div v-if="game.playtime_2weeks > 0" class="flex flex-col gap-0.5 relative pl-2.5">
+                  <span class="absolute left-0 top-0.5 bottom-0.5 w-[2px] rounded-full bg-[#FF6B6B]"></span>
+                  <span class="font-mono text-[9px] uppercase tracking-wide" style="color: var(--text-tertiary);">
+                    {{ locale === 'en' ? 'Past 2 Weeks' : '近两周' }}
+                  </span>
+                  <span class="font-display font-bold text-sm text-[#FF6B6B] tabular-nums">
                     {{ (game.playtime_2weeks / 60).toFixed(1) }}h
                   </span>
                 </div>
-                <div class="flex flex-col gap-0.5 relative pl-2">
-                  <span class="absolute left-0 top-0 bottom-0 w-[2px] bg-[#2979FF]"></span>
-                  <span class="font-mono text-[7.5px] text-ink/35 uppercase tracking-wide">总时长</span>
-                  <span class="font-display font-bold text-sm text-[#2979FF]">
+                <div v-else class="flex flex-col gap-0.5 relative pl-2.5">
+                  <span class="absolute left-0 top-0.5 bottom-0.5 w-[2px] rounded-full" style="background: var(--accent);"></span>
+                  <span class="font-mono text-[9px] uppercase tracking-wide" style="color: var(--text-tertiary);">
+                    {{ locale === 'en' ? 'Last Played' : '最近游玩' }}
+                  </span>
+                  <span class="font-display font-bold text-sm tabular-nums" style="color: var(--text-primary);">
+                    {{ game.rtime_last_played ? daysAgo(game.rtime_last_played) : '—' }}
+                  </span>
+                </div>
+                <div class="flex flex-col gap-0.5 relative pl-2.5">
+                  <span class="absolute left-0 top-0.5 bottom-0.5 w-[2px] rounded-full bg-[#2979FF]"></span>
+                  <span class="font-mono text-[9px] uppercase tracking-wide" style="color: var(--text-tertiary);">
+                    {{ locale === 'en' ? 'Total' : '总时长' }}
+                  </span>
+                  <span class="font-display font-bold text-sm text-[#2979FF] tabular-nums">
                     {{ (game.playtime_forever / 60).toFixed(1) }}h
                   </span>
                 </div>
@@ -409,15 +468,17 @@
             <Transition name="steam-expand">
               <div
                 v-if="expandedSteam === game.appid"
-                class="border-t-[3px] border-ink"
+                class="border-t"
+                style="border-color: var(--border-glass);"
                 @click.stop
               >
                 <!-- 面板标题栏 -->
-                <div class="flex items-center justify-between px-4 py-2 bg-[#2979FF]/8 border-b-[2px] border-dashed border-ink/25">
-                  <span class="font-mono text-[8px] font-bold uppercase tracking-widest text-[#2979FF]">
+                <div class="flex items-center justify-between px-4 py-2 border-b border-dashed"
+                     style="background: var(--surface-pill); border-color: var(--border-glass);">
+                  <span class="font-mono text-[9px] font-semibold uppercase tracking-widest" style="color: var(--accent);">
                     ▸ GAME DETAILS
                   </span>
-                  <span v-if="steamAchievements[game.appid]?.loading" class="font-mono text-[7px] text-ink/40 animate-pulse uppercase tracking-wider">
+                  <span v-if="steamAchievements[game.appid]?.loading" class="font-mono text-[8px] animate-pulse uppercase tracking-wider" style="color: var(--text-tertiary);">
                     LOADING...
                   </span>
                 </div>
@@ -425,84 +486,83 @@
                 <div class="p-4 flex flex-col gap-3">
 
                   <!-- 时长细分：近两周 vs 历史 -->
-                  <div>
-                    <span class="font-mono text-[7px] text-ink/40 uppercase tracking-widest block mb-1.5">PLAYTIME BREAKDOWN</span>
-                    <!-- 进度条（近两周占总时长比例） -->
-                    <div class="flex h-2.5 border-[2px] border-ink overflow-hidden mb-1.5">
+                  <div v-if="game.playtime_2weeks > 0">
+                    <span class="font-mono text-[8px] uppercase tracking-widest block mb-1.5" style="color: var(--text-tertiary);">PLAYTIME BREAKDOWN</span>
+                    <div class="flex h-2 rounded-full overflow-hidden mb-1.5" style="background: var(--border-glass);">
                       <div
-                        class="bg-[#FF6B6B] transition-all duration-700"
+                        class="bg-[#FF6B6B] rounded-full transition-all duration-700"
                         :style="{ width: game.playtime_forever > 0
                           ? Math.min(game.playtime_2weeks / game.playtime_forever * 100, 100) + '%'
                           : '0%' }"
                       ></div>
-                      <div class="flex-1 bg-[#2979FF]/20"></div>
                     </div>
                     <div class="flex justify-between">
-                      <span class="font-mono text-[8px] text-[#FF6B6B] font-bold">
-                        近两周 {{ (game.playtime_2weeks / 60).toFixed(1) }}h
+                      <span class="font-mono text-[9px] text-[#FF6B6B] font-semibold tabular-nums">
+                        {{ locale === 'en' ? '2W' : '近两周' }} {{ (game.playtime_2weeks / 60).toFixed(1) }}h
                       </span>
-                      <span class="font-mono text-[8px] text-[#2979FF] font-bold">
-                        总计 {{ (game.playtime_forever / 60).toFixed(1) }}h
+                      <span class="font-mono text-[9px] text-[#2979FF] font-semibold tabular-nums">
+                        {{ locale === 'en' ? 'Total' : '总计' }} {{ (game.playtime_forever / 60).toFixed(1) }}h
                       </span>
                     </div>
                   </div>
 
                   <!-- 成就进度 -->
                   <div>
-                    <span class="font-mono text-[7px] text-ink/40 uppercase tracking-widest block mb-1.5">ACHIEVEMENTS</span>
+                    <span class="font-mono text-[8px] uppercase tracking-widest block mb-1.5" style="color: var(--text-tertiary);">ACHIEVEMENTS</span>
 
                     <!-- 加载中 -->
                     <div v-if="steamAchievements[game.appid]?.loading"
-                         class="h-8 bg-ink/5 border-[2px] border-ink/20 animate-pulse flex items-center px-3">
-                      <span class="font-mono text-[7px] text-ink/30 uppercase tracking-widest">FETCHING...</span>
+                         class="h-8 rounded-xl border animate-pulse flex items-center px-3"
+                         style="background: var(--surface-pill); border-color: var(--border-glass);">
+                      <span class="font-mono text-[8px] uppercase tracking-widest" style="color: var(--text-tertiary);">FETCHING...</span>
                     </div>
 
                     <!-- 无成就系统 -->
                     <div v-else-if="steamAchievements[game.appid]?.total === 0"
-                         class="flex items-center gap-2 px-3 py-2 border-[2px] border-ink/20 bg-ink/3">
-                      <span class="font-mono text-[8px] text-ink/40 uppercase tracking-wider">NO ACHIEVEMENT SYSTEM</span>
+                         class="flex items-center gap-2 px-3 py-2 rounded-xl border"
+                         style="background: var(--surface-pill); border-color: var(--border-glass);">
+                      <span class="font-mono text-[9px] uppercase tracking-wider" style="color: var(--text-tertiary);">NO ACHIEVEMENT SYSTEM</span>
                     </div>
 
                     <!-- 成就进度条 -->
                     <div v-else-if="steamAchievements[game.appid]">
-                      <div class="flex h-2.5 border-[2px] border-ink overflow-hidden mb-1.5">
+                      <div class="flex h-2 rounded-full overflow-hidden mb-1.5" style="background: var(--border-glass);">
                         <div
-                          class="transition-all duration-700"
+                          class="rounded-full transition-all duration-700"
                           :style="{
                             width: steamAchievements[game.appid].pct + '%',
                             background: steamAchievements[game.appid].pct >= 100
-                              ? '#00E5A0'
+                              ? '#10B981'
                               : steamAchievements[game.appid].pct >= 50
-                                ? '#FFD600'
+                                ? '#F59E0B'
                                 : '#2979FF'
                           }"
                         ></div>
-                        <div class="flex-1 bg-ink/10"></div>
                       </div>
                       <div class="flex items-center justify-between">
                         <div class="flex items-center gap-1.5">
                           <span
-                            class="font-display font-extrabold text-lg leading-none"
+                            class="font-display font-extrabold text-lg leading-none tabular-nums"
                             :style="{
                               color: steamAchievements[game.appid].pct >= 100
-                                ? '#00E5A0'
+                                ? '#10B981'
                                 : steamAchievements[game.appid].pct >= 50
-                                  ? '#FFD600'
+                                  ? '#F59E0B'
                                   : '#2979FF'
                             }"
                           >{{ steamAchievements[game.appid].unlocked }}</span>
-                          <span class="font-mono text-[8px] text-ink/40">
-                            / {{ steamAchievements[game.appid].total }} 成就
+                          <span class="font-mono text-[9px] tabular-nums" style="color: var(--text-tertiary);">
+                            / {{ steamAchievements[game.appid].total }} {{ locale === 'en' ? 'achievements' : '成就' }}
                           </span>
                         </div>
                         <span
-                          class="font-mono text-[9px] font-bold px-1.5 py-0.5 border-[2px] border-ink"
+                          class="font-mono text-[9px] font-bold px-2 py-0.5 rounded-full tabular-nums"
                           :style="{
                             background: steamAchievements[game.appid].pct >= 100
-                              ? '#00E5A0' + '25'
-                              : '#2979FF' + '18',
+                              ? 'rgba(16, 185, 129, 0.16)'
+                              : 'rgba(41, 121, 255, 0.14)',
                             color: steamAchievements[game.appid].pct >= 100
-                              ? '#00E5A0'
+                              ? '#10B981'
                               : '#2979FF'
                           }"
                         >{{ steamAchievements[game.appid].pct }}%</span>
@@ -510,19 +570,19 @@
                     </div>
 
                     <!-- 初始占位（触发加载前） -->
-                    <div v-else class="flex items-center gap-2 px-3 py-2 border-[2px] border-ink/20">
-                      <span class="font-mono text-[7px] text-ink/30 uppercase tracking-widest">—</span>
+                    <div v-else class="flex items-center gap-2 px-3 py-2 rounded-xl border" style="border-color: var(--border-glass);">
+                      <span class="font-mono text-[8px] uppercase tracking-widest" style="color: var(--text-tertiary);">—</span>
                     </div>
                   </div>
 
                   <!-- 最后游玩时间 -->
                   <div v-if="game.rtime_last_played && game.rtime_last_played > 0">
-                    <span class="font-mono text-[7px] text-ink/40 uppercase tracking-widest block mb-1">LAST PLAYED</span>
+                    <span class="font-mono text-[8px] uppercase tracking-widest block mb-1" style="color: var(--text-tertiary);">LAST PLAYED</span>
                     <div class="flex items-center gap-2">
-                      <span class="font-mono text-[9px] text-ink/70 font-bold">
+                      <span class="font-mono text-[10px] font-semibold tabular-nums" style="color: var(--text-primary);">
                         {{ formatLastPlayed(game.rtime_last_played) }}
                       </span>
-                      <span class="font-mono text-[7px] text-ink/30 uppercase tracking-wider">
+                      <span class="font-mono text-[9px] uppercase tracking-wider" style="color: var(--text-tertiary);">
                         {{ daysAgo(game.rtime_last_played) }}
                       </span>
                     </div>
@@ -533,12 +593,10 @@
                     :href="`https://store.steampowered.com/app/${game.appid}`"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="font-mono text-[9px] font-bold uppercase tracking-wider px-3 py-2
-                           border-[3px] border-ink bg-[#2979FF] text-warm-white
-                           shadow-[3px_3px_0_0_#1A1A1A] inline-flex items-center gap-2
-                           hover:shadow-[5px_5px_0_0_#1A1A1A] hover:-translate-x-[1px] hover:-translate-y-[1px]
-                           active:translate-x-[3px] active:translate-y-[3px] active:shadow-none
-                           transition-all duration-100 self-start"
+                    class="font-mono text-[10px] font-semibold uppercase tracking-wider px-3.5 py-2
+                           rounded-xl text-white inline-flex items-center gap-1.5
+                           hover:opacity-90 transition-opacity self-start"
+                    style="background: var(--accent);"
                     @click.stop
                   >
                     ↗ STEAM STORE
@@ -588,11 +646,11 @@
       ════════════════════════════════════════════ -->
       <Transition name="fade-in">
         <div
-          v-if="!steamLoading && !gamesLoading && steamGames.length === 0 && localGames.length === 0"
+          v-if="!steamLoading && !gamesLoading && featuredSteamGames.length === 0 && localGames.length === 0"
           class="text-center py-20"
         >
-          <span class="font-display font-extrabold text-6xl text-ink/20">∅</span>
-          <p class="font-mono text-sm text-ink/40 mt-4">
+          <span class="font-display font-extrabold text-6xl opacity-20">∅</span>
+          <p class="font-mono text-sm mt-4" style="color: var(--text-tertiary);">
             {{ locale === 'en' ? 'No games data available' : '暂无游戏数据' }}
           </p>
         </div>
@@ -601,7 +659,6 @@
 
     <!-- ════════════════════════════════════════════
          手机端统计明细 — 右侧全屏侧滑面板（md 以下专用）
-         仿米哈游角色详情页侧滑交互模式
     ════════════════════════════════════════════ -->
     <Teleport to="body">
       <Transition name="stat-drawer">
@@ -614,57 +671,57 @@
         >
           <!-- 背景遮罩 -->
           <div
-            class="stat-drawer-backdrop absolute inset-0 bg-ink/60"
+            class="stat-drawer-backdrop absolute inset-0 bg-black/50 backdrop-blur-sm"
             @click="activeStatIdx = null"
             aria-hidden="true"
           />
 
           <!-- 右侧抽屉面板 -->
           <div
-            class="stat-drawer-panel absolute right-0 top-0 bottom-0 w-[88vw] max-w-[360px]
-                   bg-warm-white flex flex-col overflow-hidden"
-            style="box-shadow: -6px 0 0 0 #1A1A1A; border-left: 3px solid #1A1A1A;"
+            class="stat-drawer-panel glass-modal absolute right-0 top-0 bottom-0 w-[88vw] max-w-[360px]
+                   rounded-l-3xl border-l flex flex-col overflow-hidden"
+            style="border-color: var(--border-glass);"
             @click.stop
           >
             <!-- ── 顶部色条 + 标题栏 ── -->
             <div
-              class="flex-shrink-0 border-b-[3px] border-ink"
-              :style="{ background: statsDisplay[activeStatIdx].color + '12' }"
+              class="flex-shrink-0 border-b"
+              :style="{ background: statsDisplay[activeStatIdx].color + '12', borderColor: 'var(--border-glass)' }"
             >
               <!-- 色条 -->
-              <div class="h-[5px] w-full" :style="{ background: statsDisplay[activeStatIdx].color }"></div>
+              <div class="h-[4px] w-full" :style="{ background: statsDisplay[activeStatIdx].color }"></div>
 
               <!-- 标题行 -->
               <div class="flex items-center justify-between px-5 pt-4 pb-3">
                 <div class="flex flex-col gap-0.5">
-                  <span class="font-mono text-[9px] text-ink/35 uppercase tracking-widest">BREAKDOWN</span>
+                  <span class="font-mono text-[9px] uppercase tracking-widest" style="color: var(--text-tertiary);">BREAKDOWN</span>
                   <span class="font-display font-extrabold text-2xl tracking-tight leading-tight"
                         :style="{ color: statsDisplay[activeStatIdx].color }">
                     {{ locale === 'en' ? statsDisplay[activeStatIdx].labelEn : statsDisplay[activeStatIdx].label }}
                   </span>
                 </div>
                 <!-- 数值展示 -->
-                <div class="flex flex-col items-end gap-1">
+                <div class="flex flex-col items-end gap-1.5">
                   <span class="font-display font-black text-3xl leading-none tabular-nums"
                         :style="{ color: statsDisplay[activeStatIdx].color }">
                     {{ statsDisplay[activeStatIdx].value }}
                   </span>
                   <button
-                    class="font-mono text-[9px] font-bold px-2 py-1 border-[2px] border-ink/30
-                           hover:border-ink hover:bg-ink hover:text-warm-white transition-colors"
+                    class="glass-pill font-mono text-[10px] font-semibold px-2.5 py-1 rounded-full
+                           hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
                     @click.stop="activeStatIdx = null"
                     aria-label="关闭"
-                  >✕ CLOSE</button>
+                  >✕ {{ locale === 'en' ? 'CLOSE' : '关闭' }}</button>
                 </div>
               </div>
 
               <!-- 数据来源标签行 -->
               <div class="flex items-center gap-2 px-5 pb-3">
-                <span class="font-mono text-[8px] font-bold px-2 py-0.5 border uppercase tracking-wider"
-                      :style="{ borderColor: statsDisplay[activeStatIdx].color + '60', color: statsDisplay[activeStatIdx].color, background: statsDisplay[activeStatIdx].color + '15' }">
+                <span class="font-mono text-[9px] font-semibold px-2 py-0.5 rounded-full border uppercase tracking-wider"
+                      :style="{ borderColor: statsDisplay[activeStatIdx].color + '50', color: statsDisplay[activeStatIdx].color, background: statsDisplay[activeStatIdx].color + '18' }">
                   {{ statsDisplay[activeStatIdx].source }}
                 </span>
-                <span class="font-mono text-[9px] text-ink/40 uppercase tracking-wider">
+                <span class="font-mono text-[9px] uppercase tracking-wider" style="color: var(--text-tertiary);">
                   {{ locale === 'en' ? statsDisplay[activeStatIdx].descEn : statsDisplay[activeStatIdx].desc }}
                 </span>
               </div>
@@ -675,28 +732,26 @@
 
               <!-- 0: 总时长 -->
               <template v-if="activeStatIdx === 0">
-                <!-- 整体进度条（横向比例可视化） -->
-                <div class="flex h-3 border-[2px] border-ink overflow-hidden mb-1">
+                <div class="flex h-2.5 rounded-full overflow-hidden mb-1" style="background: var(--border-glass);">
                   <div
                     v-for="item in hoursBreakdown"
                     :key="item.label + '-bar'"
                     :style="{ width: item.pct + '%', background: item.color }"
-                    class="transition-all duration-700"
+                    class="transition-all duration-700 first:rounded-l-full last:rounded-r-full"
                   ></div>
                 </div>
-                <!-- 图例说明 -->
-                <div class="flex items-center gap-3 mb-4">
+                <div class="flex flex-wrap items-center gap-3 mb-3">
                   <div v-for="item in hoursBreakdown" :key="item.label + '-legend'" class="flex items-center gap-1.5">
-                    <span class="w-2.5 h-2.5 border border-ink/30 flex-shrink-0" :style="{ background: item.color }"></span>
-                    <span class="font-mono text-[9px] text-ink/50 uppercase">{{ item.label }}</span>
+                    <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" :style="{ background: item.color }"></span>
+                    <span class="font-mono text-[9px] uppercase" style="color: var(--text-secondary);">{{ item.label }}</span>
                   </div>
                 </div>
 
-                <!-- 明细卡片 -->
                 <div
                   v-for="item in hoursBreakdown"
                   :key="item.label"
-                  class="border-[2px] border-ink p-4 relative overflow-hidden"
+                  class="rounded-2xl border p-4 relative overflow-hidden"
+                  style="border-color: var(--border-glass); background: var(--surface-pill);"
                 >
                   <div
                     class="absolute top-0 left-0 bottom-0 transition-all duration-700"
@@ -704,11 +759,11 @@
                   ></div>
                   <div class="relative z-10 flex items-center justify-between">
                     <div>
-                      <p class="font-mono text-[10px] font-bold uppercase tracking-wider text-ink/55 mb-1">{{ item.label }}</p>
-                      <span class="font-display font-extrabold text-3xl leading-none" :style="{ color: item.color }">{{ item.hours }}h</span>
-                      <p class="font-mono text-[9px] text-ink/35 uppercase tracking-wider mt-1">{{ item.desc }}</p>
+                      <p class="font-mono text-[10px] font-bold uppercase tracking-wider mb-1" style="color: var(--text-secondary);">{{ item.label }}</p>
+                      <span class="font-display font-extrabold text-3xl leading-none tabular-nums" :style="{ color: item.color }">{{ item.hours.toLocaleString() }}h</span>
+                      <p class="font-mono text-[9px] uppercase tracking-wider mt-1" style="color: var(--text-tertiary);">{{ item.desc }}</p>
                     </div>
-                    <span class="font-mono text-lg font-black opacity-60" :style="{ color: item.color }">
+                    <span class="font-mono text-lg font-bold opacity-80 tabular-nums" :style="{ color: item.color }">
                       {{ item.pct }}%
                     </span>
                   </div>
@@ -718,23 +773,26 @@
               <!-- 1: 游玩品类 -->
               <template v-if="activeStatIdx === 1">
                 <div class="grid grid-cols-2 gap-2">
-                  <div
+                  <button
                     v-for="genre in genreBreakdown"
-                    :key="genre.name"
-                    class="flex items-center gap-2 border-[2px] border-ink px-3 py-2.5"
+                    :key="genre.id"
+                    class="glass-pill rounded-2xl flex items-center gap-2 px-3 py-2.5 text-left"
+                    @click.stop="activeStatIdx = null; openLibraryWithGenre(genre.id)"
                   >
-                    <span class="w-2 h-2 flex-shrink-0" :style="{ background: genre.color }"></span>
+                    <span class="w-2 h-2 rounded-full flex-shrink-0" :style="{ background: genre.color }"></span>
                     <div class="flex-1 min-w-0">
-                      <p class="font-mono text-[10px] font-bold uppercase tracking-wide truncate">{{ genre.name }}</p>
+                      <p class="font-mono text-[10px] font-semibold uppercase tracking-wide truncate" style="color: var(--text-primary);">
+                        {{ locale === 'en' ? genre.labelEn : genre.label }}
+                      </p>
                     </div>
                     <span
-                      class="font-mono text-[9px] font-bold px-1.5 py-0.5 border flex-shrink-0"
-                      :style="{ borderColor: genre.color + '60', background: genre.color + '20', color: genre.color }"
+                      class="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded-full flex-shrink-0 tabular-nums"
+                      :style="{ background: genre.color + '20', color: genre.color }"
                     >{{ genre.count }}</span>
-                  </div>
+                  </button>
                 </div>
-                <p class="font-mono text-[9px] text-ink/35 uppercase tracking-widest pt-2">
-                  {{ locale === 'en' ? `${totalGenres} unique genres across all platforms` : `全平台共 ${totalGenres} 个独立品类` }}
+                <p class="font-mono text-[9px] uppercase tracking-widest pt-2" style="color: var(--text-tertiary);">
+                  {{ locale === 'en' ? `${totalGenres} synced genres across Steam & local` : `已动态同步 ${totalGenres} 个真实品类` }}
                 </p>
               </template>
 
@@ -743,26 +801,25 @@
                 <div
                   v-for="(platform, i) in gamesBreakdown"
                   :key="platform.name"
-                  class="border-[2px] border-ink p-4"
+                  class="rounded-2xl border p-4"
+                  style="border-color: var(--border-glass); background: var(--surface-pill);"
                 >
-                  <!-- 排名 + 平台名 -->
                   <div class="flex items-center gap-3 mb-3">
-                    <span class="font-display font-black text-2xl leading-none opacity-20">{{ String(i+1).padStart(2,'0') }}</span>
+                    <span class="font-display font-black text-2xl leading-none opacity-20 tabular-nums">{{ String(i+1).padStart(2,'0') }}</span>
                     <div class="flex-1">
                       <p class="font-mono text-[10px] font-bold uppercase tracking-wider" :style="{ color: platform.color }">
                         {{ platform.name }}
                       </p>
-                      <p class="font-mono text-[9px] text-ink/35 uppercase tracking-wider">{{ platform.desc }}</p>
+                      <p class="font-mono text-[9px] uppercase tracking-wider" style="color: var(--text-tertiary);">{{ platform.desc }}</p>
                     </div>
-                    <span class="font-display font-extrabold text-3xl leading-none" :style="{ color: platform.color }">
+                    <span class="font-display font-extrabold text-3xl leading-none tabular-nums" :style="{ color: platform.color }">
                       {{ platform.count }}
                     </span>
                   </div>
-                  <!-- 进度条 -->
-                  <div class="w-full bg-ink/8 h-2 border border-ink/15">
+                  <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--border-glass);">
                     <div
-                      class="h-full transition-all duration-700"
-                      :style="{ width: (platform.count / totalGamesCount * 100) + '%', background: platform.color }"
+                      class="h-full rounded-full transition-all duration-700"
+                      :style="{ width: Math.max((platform.count / Math.max(totalGamesCount, 1)) * 100, 3) + '%', background: platform.color }"
                     ></div>
                   </div>
                 </div>
@@ -770,24 +827,22 @@
 
               <!-- 3: 深度拆解 -->
               <template v-if="activeStatIdx === 3">
-                <p class="font-mono text-[9px] text-ink/35 uppercase tracking-widest">
+                <p class="font-mono text-[9px] uppercase tracking-widest" style="color: var(--text-tertiary);">
                   {{ locale === 'en' ? 'Tap to view teardown report' : '点击查看产品拆解报告' }}
                 </p>
-                <div class="space-y-2">
+                <div class="space-y-2.5">
                   <div
                     v-for="game in insightGames"
                     :key="game.id"
-                    class="flex items-center gap-3 border-[2px] border-ink p-3
-                           active:bg-ink/8 transition-colors cursor-pointer"
+                    class="flex items-center gap-3 rounded-2xl border p-3 cursor-pointer"
+                    style="border-color: var(--border-glass); background: var(--surface-pill);"
                     @click.stop="selectedGame = game; activeStatIdx = null"
                   >
-                    <!-- 游戏色块 -->
                     <div
-                      class="w-1.5 self-stretch flex-shrink-0 min-h-[44px]"
-                      :style="{ background: game.accentColor || '#FFD600' }"
+                      class="w-1.5 rounded-full self-stretch flex-shrink-0 min-h-[44px]"
+                      :style="{ background: game.accentColor || 'var(--accent)' }"
                     ></div>
-                    <!-- 封面缩略图 -->
-                    <div class="w-10 h-10 flex-shrink-0 border-[2px] border-ink overflow-hidden bg-ink/5">
+                    <div class="w-10 h-10 rounded-xl flex-shrink-0 border overflow-hidden" style="border-color: var(--border-glass);">
                       <img
                         v-if="game.coverUrl"
                         :src="game.coverUrl"
@@ -795,19 +850,17 @@
                         class="w-full h-full object-cover"
                       />
                     </div>
-                    <!-- 游戏信息 -->
                     <div class="flex-1 min-w-0">
-                      <p class="font-display font-bold text-sm tracking-tight leading-tight truncate">
+                      <p class="font-display font-bold text-sm tracking-tight leading-tight truncate" style="color: var(--text-primary);">
                         {{ locale === 'en' ? game.titleEn : game.title }}
                       </p>
-                      <p class="font-mono text-[9px] text-ink/40 uppercase tracking-wider">{{ game.platform }}</p>
+                      <p class="font-mono text-[9px] uppercase tracking-wider" style="color: var(--text-tertiary);">{{ game.platform }}</p>
                     </div>
-                    <!-- PM 标签 + 箭头 -->
                     <div class="flex flex-col items-end gap-1 flex-shrink-0">
-                      <span class="font-mono text-[7px] font-bold px-1.5 py-0.5 border-[2px] border-ink bg-pastel-yellow text-ink uppercase">
+                      <span class="glass-pill active font-mono text-[8px] font-bold px-2 py-0.5 rounded-full uppercase">
                         PM
                       </span>
-                      <span class="font-mono text-[11px] text-ink/40">→</span>
+                      <span class="font-mono text-[11px]" style="color: var(--text-tertiary);">→</span>
                     </div>
                   </div>
                 </div>
@@ -816,16 +869,16 @@
             </div>
 
             <!-- ── 底部装饰栏 ── -->
-            <div class="flex-shrink-0 flex items-center justify-between px-5 py-3 border-t-[3px] border-ink bg-ink/3">
-              <span class="font-mono text-[8px] text-ink/25 uppercase tracking-widest">GAMING STATS · BREAKDOWN</span>
-              <!-- 导航点（切换不同统计） -->
+            <div class="flex-shrink-0 flex items-center justify-between px-5 py-3 border-t"
+                 style="border-color: var(--border-glass); background: var(--surface-pill);">
+              <span class="font-mono text-[8px] uppercase tracking-widest" style="color: var(--text-tertiary);">GAMING STATS · BREAKDOWN</span>
               <div class="flex items-center gap-2">
                 <button
                   v-for="(s, i) in statsDisplay"
                   :key="i"
-                  class="w-2.5 h-2.5 border border-ink/30 transition-all duration-150"
+                  class="w-2.5 h-2.5 rounded-full border transition-all duration-150"
                   :class="activeStatIdx === i ? 'scale-125' : 'opacity-40 hover:opacity-70'"
-                  :style="activeStatIdx === i ? { background: s.color, borderColor: s.color } : {}"
+                  :style="activeStatIdx === i ? { background: s.color, borderColor: s.color } : { borderColor: 'var(--border-glass)' }"
                   @click.stop="activeStatIdx = i"
                   :aria-label="locale === 'en' ? s.labelEn : s.label"
                 ></button>
@@ -850,9 +903,10 @@
     ════════════════════════════════════════════ -->
     <FullLibraryPortal
       :visible="showLibraryPortal"
-      :steam-games="steamGames"
+      :steam-games="allSteamGames"
       :local-games="localGames"
       :steam-achievements="steamAchievements"
+      :initial-genre="portalInitialGenre"
       @close="showLibraryPortal = false"
       @open-game="(g) => { selectedGame = g; showLibraryPortal = false }"
     />
@@ -868,8 +922,15 @@ import GameCard from '@/components/GameCard.vue'
 import FullLibraryPortal from '@/components/FullLibraryPortal.vue'
 import { pickRandomFallback } from '@/utils/cloudinaryFallbackPool'
 import { useDeepOverlay } from '@/composables/useDeepOverlay'
-import { fetchSteamSummary, fetchSteamAchievements } from '@/api/steamService'
+import { fetchSteamSummary, fetchSteamOwned, fetchSteamAchievements } from '@/api/steamService'
 import { fetchGamingProfiles } from '@/api/gamingService'
+import {
+  resolveSteamGenres,
+  normalizeLocalGenres,
+  getGenreColor,
+  getGenreLabel,
+  STEAM_UTILITY_APPIDS,
+} from '@/utils/steamGenres'
 const { locale } = useI18n()
 const { enterDeepOverlay, leaveDeepOverlay } = useDeepOverlay()
 
@@ -885,6 +946,11 @@ interface SteamGame {
   has_community_visible_stats?: boolean
   cover: string
   icon: string | null
+}
+
+interface FeaturedSteamGame extends SteamGame {
+  isRecent: boolean
+  genres: string[]
 }
 
 interface OwnedStats {
@@ -914,20 +980,41 @@ interface LocalGame {
 }
 
 // ════════════════════════════════════════════
-//  Steam 数据
+//  Steam 数据（并发拉取 summary + owned 全量库）
 // ════════════════════════════════════════════
-const steamGames   = ref<SteamGame[]>([])
-const ownedStats   = ref<OwnedStats | null>(null)
-const steamLoading = ref(true)
-const steamError   = ref('')
+const steamGames      = ref<SteamGame[]>([])
+const steamOwnedGames = ref<SteamGame[]>([])
+const ownedStats      = ref<OwnedStats | null>(null)
+const steamLoading    = ref(true)
+const steamError      = ref('')
 
 async function loadSteamData() {
   steamLoading.value = true
   steamError.value   = ''
   try {
-    const data = await fetchSteamSummary()
-    steamGames.value = data.recentGames ?? []
-    if (data.ownedStats) ownedStats.value = data.ownedStats
+    const [summaryRes, ownedRes] = await Promise.allSettled([
+      fetchSteamSummary(),
+      fetchSteamOwned(),
+    ])
+
+    if (summaryRes.status === 'fulfilled') {
+      steamGames.value = summaryRes.value.recentGames ?? []
+      if (summaryRes.value.ownedStats) ownedStats.value = summaryRes.value.ownedStats
+    } else {
+      throw summaryRes.reason
+    }
+
+    if (ownedRes.status === 'fulfilled') {
+      steamOwnedGames.value = (ownedRes.value.games ?? []).map((g: any) => ({
+        appid: g.appid,
+        name: g.name,
+        playtime_2weeks: g.playtime_2weeks ?? 0,
+        playtime_forever: g.playtime_forever ?? 0,
+        rtime_last_played: g.rtime_last_played ?? 0,
+        cover: g.cover,
+        icon: g.icon ?? null,
+      }))
+    }
   } catch (e: any) {
     const codeMap: Record<string, string> = {
       STEAM_NOT_CONFIGURED: locale.value === 'en' ? '[UNCONFIGURED] Steam service not configured' : '[未配置] Steam 服务未配置',
@@ -940,6 +1027,44 @@ async function loadSteamData() {
     steamLoading.value = false
   }
 }
+
+/** 传给 FullLibraryPortal 的完整 Steam 列表（全量优先，回退近期） */
+const allSteamGames = computed<SteamGame[]>(() =>
+  steamOwnedGames.value.length > 0 ? steamOwnedGames.value : steamGames.value
+)
+
+/** 云端链路展示的 6 款代表作：近期游玩优先 + 总时长 Top 补齐（排除壁纸引擎等非游戏工具） */
+const featuredSteamGames = computed<FeaturedSteamGame[]>(() => {
+  const result: FeaturedSteamGame[] = []
+  const seen = new Set<number>()
+
+  for (const g of steamGames.value) {
+    if (seen.has(g.appid) || STEAM_UTILITY_APPIDS.has(g.appid)) continue
+    seen.add(g.appid)
+    result.push({
+      ...g,
+      isRecent: true,
+      genres: resolveSteamGenres(g.appid, g.name),
+    })
+    if (result.length >= 6) return result
+  }
+
+  const topOwned = [...steamOwnedGames.value]
+    .filter(g => !seen.has(g.appid) && !STEAM_UTILITY_APPIDS.has(g.appid) && g.playtime_forever > 0)
+    .sort((a, b) => b.playtime_forever - a.playtime_forever)
+
+  for (const g of topOwned) {
+    seen.add(g.appid)
+    result.push({
+      ...g,
+      isRecent: false,
+      genres: resolveSteamGenres(g.appid, g.name),
+    })
+    if (result.length >= 6) break
+  }
+
+  return result
+})
 
 // ════════════════════════════════════════════
 //  Steam 封面图 fallback（随机 Cloudinary 图库，83 张）
@@ -1002,12 +1127,19 @@ function toggleSteamExpand(game: SteamGame) {
 /** Unix 时间戳 → 本地日期字符串 */
 function formatLastPlayed(ts: number): string {
   const d = new Date(ts * 1000)
-  return d.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' })
+  return d.toLocaleDateString(locale.value === 'en' ? 'en-US' : 'zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' })
 }
 
 /** 计算距今天数 */
 function daysAgo(ts: number): string {
-  const days = Math.floor((Date.now() / 1000 - ts) / 86400)
+  const days = Math.max(0, Math.floor((Date.now() / 1000 - ts) / 86400))
+  if (locale.value === 'en') {
+    if (days === 0) return 'Today'
+    if (days === 1) return 'Yesterday'
+    if (days < 30) return `${days}d ago`
+    if (days < 365) return `${Math.floor(days / 30)}mo ago`
+    return `${Math.floor(days / 365)}y ago`
+  }
   if (days === 0) return '今天'
   if (days === 1) return '昨天'
   if (days < 30) return `${days} 天前`
@@ -1030,36 +1162,56 @@ async function loadLocalGames() {
 }
 
 // ════════════════════════════════════════════
-//  双源聚合 — computed 统计
+//  双源聚合 — 100% 动态 computed 统计
 // ════════════════════════════════════════════
 
 /** 总时长：Steam 总时长(h) + 本地 JSON estimatedHours 总和 */
-/** Fallback：Steam 失败时纯用本地数据，显示 'Local' 作为来源 */
 const totalHours = computed(() => {
-  // 优先使用 Steam 数据，失败则 fallback 到 0（仅用本地数据）
   const steamH = ownedStats.value?.totalHours ?? 0
-  // 本地数据始终累加
   const localH = localGames.value.reduce((s, g) => s + (g.estimatedHours ?? 0), 0)
   return Math.round(steamH + localH)
 })
 
-/** 游玩品类（唯一 tags 去重计数） */
-const totalGenres = computed(() => {
-  const set = new Set<string>()
-  localGames.value.forEach(g => g.tags?.forEach(t => t && set.add(t.trim())))
-  // Steam 游戏暂无 tag 返回，使用固定已知类型补充
-  ;['FPS', 'Strategy', 'Visual Novel', 'Gacha', 'Action RPG', 'Open World', 'Turn-based RPG'].forEach(t => set.add(t))
-  return set.size
+/** 品类明细：动态汇总 Steam 全量库 + 本地存档，仅保留真实游戏品类与实际计数 */
+const genreBreakdown = computed(() => {
+  const map = new Map<string, number>()
+
+  for (const g of allSteamGames.value) {
+    const genres = resolveSteamGenres(g.appid, g.name)
+    for (const genre of genres) {
+      map.set(genre, (map.get(genre) ?? 0) + 1)
+    }
+  }
+
+  for (const g of localGames.value) {
+    const genres = normalizeLocalGenres(g.tags)
+    for (const genre of genres) {
+      map.set(genre, (map.get(genre) ?? 0) + 1)
+    }
+  }
+
+  return [...map.entries()]
+    .filter(([, count]) => count > 0)
+    .sort((a, b) => b[1] - a[1])
+    .map(([id, count]) => ({
+      id,
+      label: getGenreLabel(id, 'zh'),
+      labelEn: getGenreLabel(id, 'en'),
+      count,
+      color: getGenreColor(id),
+    }))
 })
+
+/** 游玩品类数量（动态去重计数） */
+const totalGenres = computed(() => genreBreakdown.value.length)
 
 /** 代表作品：Steam 入库 + 本地 JSON 数量 */
 const totalGamesCount = computed(() => {
-  const steamOwned = ownedStats.value ? ownedStats.value.totalGames : 0
+  const steamOwned = ownedStats.value ? ownedStats.value.totalGames : allSteamGames.value.length
   return steamOwned + localGames.value.length
 })
 
 /** 产品洞察：reviewMarkdown 不为空的数量 */
-/** 逻辑：检查 reviewMarkdown 字段是否存在且非空字符串 */
 const insightCount = computed(() =>
   localGames.value.filter(g => {
     const md = g.reviewMarkdown
@@ -1076,28 +1228,25 @@ const statsDisplay = computed(() => [
     labelEn: 'Total Hours',
     desc: 'Steam + 手游累计',
     descEn: 'Steam + Mobile Combined',
-    // 优先显示本地数据（即使 Steam 失败），避免显示 '—'
     value: totalHours.value > 0 ? `${totalHours.value.toLocaleString()}h` : (localGames.value.length > 0 ? `${localGames.value.reduce((s, g) => s + (g.estimatedHours ?? 0), 0).toLocaleString()}h` : '—'),
     numericTarget: totalHours.value,
     suffix: 'h',
     color: '#FF6B6B',
-    // loading 仅在完全无数据时显示，本地数据加载完成即停止 loading
     loading: gamesLoading.value && localGames.value.length === 0,
-    // 根据是否有 Steam 数据显示来源
     source: ownedStats.value ? 'Mixed' : 'Local',
     trend: totalHours.value > 0 ? '↗' : undefined,
   },
   {
     label: '游玩品类',
     labelEn: 'Genres',
-    desc: '跨平台品类去重',
-    descEn: 'Unique Across Platforms',
-    value: `${totalGenres.value}+`,
+    desc: 'Steam + 本地动态同步',
+    descEn: 'Synced Across Platforms',
+    value: totalGenres.value > 0 ? `${totalGenres.value}` : '—',
     numericTarget: totalGenres.value,
-    suffix: '+',
+    suffix: '',
     color: '#2979FF',
-    loading: false,
-    source: 'Mixed',
+    loading: steamLoading.value && gamesLoading.value,
+    source: allSteamGames.value.length > 0 ? 'Mixed' : 'Local',
   },
   {
     label: '代表作品',
@@ -1108,7 +1257,6 @@ const statsDisplay = computed(() => [
     numericTarget: totalGamesCount.value,
     suffix: '',
     color: '#A78BFA',
-    // loading 仅在完全无数据时显示
     loading: gamesLoading.value && localGames.value.length === 0,
     source: ownedStats.value ? 'Mixed' : 'Local',
   },
@@ -1117,11 +1265,10 @@ const statsDisplay = computed(() => [
     labelEn: 'PM Insights',
     desc: '完成产品拆解报告',
     descEn: 'Teardown Reports Done',
-    // 显示实际数量，0 也显示（不显示 '—'）
     value: `${insightCount.value}`,
     numericTarget: insightCount.value,
     suffix: '',
-    color: '#FFD600',
+    color: '#F59E0B',
     loading: false,
     source: 'Local',
   },
@@ -1148,9 +1295,9 @@ function runCountUp() {
       const obj = { val: 0 }
       gsap.to(obj, {
         val: stat.numericTarget,
-        duration: 1.4,
+        duration: 1.2,
         ease: 'power2.out',
-        delay: i * 0.12,
+        delay: i * 0.1,
         onUpdate() {
           if (el) el.textContent = Math.round(obj.val).toLocaleString() + stat.suffix
         }
@@ -1159,7 +1306,6 @@ function runCountUp() {
   })
 }
 
-// 监听数据加载完成，触发 CountUp
 watch([steamLoading, gamesLoading], ([sL, gL]) => {
   if (!sL && !gL) {
     runCountUp()
@@ -1180,74 +1326,81 @@ watch(activeStatIdx, (val) => {
   else leaveDeepOverlay()
 })
 
-/** 总时长明细：Steam / 手游 / PS5 */
+const PLATFORM_PALETTE = ['#FF6B6B', '#A78BFA', '#10B981', '#F59E0B', '#EC4899']
+
+/** 总时长明细：按实际非空平台动态聚合（Steam + 各本地平台，无 0h 占位项） */
 const hoursBreakdown = computed(() => {
-  const steamH  = ownedStats.value?.totalHours ?? 0
-  const localH  = localGames.value.reduce((s, g) => s + (g.estimatedHours ?? 0), 0)
-  const total   = steamH + localH || 1
-  // 从 localGames 中分离手游（platform 不含 Steam）
-  const mobileH = localGames.value
-    .filter(g => g.platform && g.platform.toLowerCase() !== 'steam')
-    .reduce((s, g) => s + (g.estimatedHours ?? 0), 0)
-  const pureLocalH = localH - mobileH
-  return [
-    {
+  const buckets: Array<{ label: string; hours: number; color: string; desc: string }> = []
+  const steamH = Math.round(ownedStats.value?.totalHours ?? 0)
+  if (steamH > 0) {
+    buckets.push({
       label: 'Steam',
-      hours: Math.round(steamH),
-      pct: Math.round((steamH / total) * 100),
+      hours: steamH,
       color: '#2979FF',
-      desc: locale.value === 'en' ? 'PC / Steam library' : 'PC Steam 库存',
-    },
-    {
-      label: locale.value === 'en' ? 'Mobile' : '手游',
-      hours: Math.round(mobileH),
-      pct: Math.round((mobileH / total) * 100),
-      color: '#FF6B6B',
-      desc: locale.value === 'en' ? 'HoYoverse / Kuro / Mobile' : '米哈游 / 库洛 / 手游',
-    },
-    {
-      label: locale.value === 'en' ? 'Others' : '其他',
-      hours: Math.round(pureLocalH),
-      pct: Math.round((pureLocalH / total) * 100),
-      color: '#A78BFA',
-      desc: locale.value === 'en' ? 'Console / other platforms' : '主机 / 其他平台',
-    },
-  ]
-})
+      desc: locale.value === 'en' ? 'PC / Steam library' : 'PC Steam 实时同步',
+    })
+  }
 
-/** 品类明细：去重后带颜色和计数 */
-const GENRE_COLORS: Record<string, string> = {
-  'Action RPG': '#FF6B6B', 'Gacha': '#FFD600', 'Open World': '#2979FF',
-  'Turn-based RPG': '#A78BFA', 'FPS': '#00E5A0', 'Strategy': '#FF9800',
-  'Visual Novel': '#F472B6', 'Puzzle': '#22D3EE', 'Simulation': '#84CC16',
-}
-const genreBreakdown = computed(() => {
-  const map = new Map<string, number>()
-  localGames.value.forEach(g => g.tags?.forEach(t => {
-    if (t) map.set(t.trim(), (map.get(t.trim()) ?? 0) + 1)
+  const localByPlatform = new Map<string, { hours: number; count: number }>()
+  for (const g of localGames.value) {
+    const plat = (g.platform || 'Other').trim()
+    const prev = localByPlatform.get(plat) ?? { hours: 0, count: 0 }
+    prev.hours += g.estimatedHours ?? 0
+    prev.count += 1
+    localByPlatform.set(plat, prev)
+  }
+
+  let colorIdx = 0
+  for (const [plat, info] of [...localByPlatform.entries()].sort((a, b) => b[1].hours - a[1].hours)) {
+    if (info.hours <= 0) continue
+    buckets.push({
+      label: plat,
+      hours: Math.round(info.hours),
+      color: PLATFORM_PALETTE[colorIdx % PLATFORM_PALETTE.length],
+      desc: locale.value === 'en' ? `${info.count} tracked titles` : `${info.count} 款深度追踪作品`,
+    })
+    colorIdx++
+  }
+
+  const total = buckets.reduce((s, b) => s + b.hours, 0) || 1
+  return buckets.map(b => ({
+    ...b,
+    pct: Math.round((b.hours / total) * 100),
   }))
-  ;['FPS', 'Strategy', 'Visual Novel', 'Gacha', 'Action RPG', 'Open World', 'Turn-based RPG'].forEach(t => {
-    if (!map.has(t)) map.set(t, 0)
-  })
-  return [...map.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .map(([name, count]) => ({
-      name,
-      count: count || '—',
-      color: GENRE_COLORS[name] ?? '#888',
-    }))
 })
 
-/** 代表作品明细：按平台分组 */
+/** 代表作品明细：按实际非空平台动态分组（无 0 计数占位项） */
 const gamesBreakdown = computed(() => {
-  const steamCount  = ownedStats.value?.totalGames ?? 0
-  const hoyo        = localGames.value.filter(g => ['HoYoverse', 'Kuro', '米哈游', '库洛'].some(k => g.platform?.includes(k))).length
-  const otherLocal  = localGames.value.length - hoyo
-  return [
-    { name: 'Steam', count: steamCount, color: '#2979FF', desc: locale.value === 'en' ? 'PC library owned' : 'Steam 购买入库' },
-    { name: locale.value === 'en' ? 'HoYo / Kuro' : '米哈游/库洛', count: hoyo, color: '#FF6B6B', desc: locale.value === 'en' ? 'Live-service mobile' : '实时在线手游' },
-    { name: locale.value === 'en' ? 'Others' : '其他', count: otherLocal, color: '#A78BFA', desc: locale.value === 'en' ? 'Console / indie' : '主机 / 独立游戏' },
-  ]
+  const items: Array<{ name: string; count: number; color: string; desc: string }> = []
+  const steamCount = ownedStats.value?.totalGames ?? allSteamGames.value.length
+  if (steamCount > 0) {
+    items.push({
+      name: 'Steam',
+      count: steamCount,
+      color: '#2979FF',
+      desc: locale.value === 'en' ? 'PC library synced via API' : 'Steam API 实时入库',
+    })
+  }
+
+  const localByPlatform = new Map<string, number>()
+  for (const g of localGames.value) {
+    const plat = (g.platform || 'Other').trim()
+    localByPlatform.set(plat, (localByPlatform.get(plat) ?? 0) + 1)
+  }
+
+  let colorIdx = 0
+  for (const [plat, count] of [...localByPlatform.entries()].sort((a, b) => b[1] - a[1])) {
+    if (count <= 0) continue
+    items.push({
+      name: plat,
+      count,
+      color: PLATFORM_PALETTE[colorIdx % PLATFORM_PALETTE.length],
+      desc: locale.value === 'en' ? 'Local archive & PM teardown' : '本地档案与深度拆解',
+    })
+    colorIdx++
+  }
+
+  return items
 })
 
 /** 深度拆解明细：有 reviewMarkdown 的游戏列表 */
@@ -1256,18 +1409,20 @@ const insightGames = computed(() =>
 )
 
 // ════════════════════════════════════════════
-//  侧滑面板状态
+//  侧滑面板状态 & 全量库弹窗
 // ════════════════════════════════════════════
-const selectedGame = ref<LocalGame | null>(null)
+const selectedGame       = ref<LocalGame | null>(null)
+const showLibraryPortal  = ref(false)
+const portalInitialGenre = ref<string>('all')
 
-// ════════════════════════════════════════════
-//  全量库弹窗
-// ════════════════════════════════════════════
-const showLibraryPortal = ref(false)
+function openLibraryWithGenre(genreId: string) {
+  portalInitialGenre.value = genreId
+  showLibraryPortal.value = true
+}
 
 /** 一级入口按钮上显示的总游戏数 */
 const allGamesCount = computed(() => {
-  const steamOwned = ownedStats.value?.totalGames ?? steamGames.value.length
+  const steamOwned = ownedStats.value?.totalGames ?? allSteamGames.value.length
   return steamOwned + localGames.value.length
 })
 
