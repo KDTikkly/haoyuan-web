@@ -57,6 +57,9 @@ Configured exclusively on Fly.io (`fly secrets set --app haoyuan-api ...`):
 
 ## 3. Release Highlights
 
+### v1.1.7 (2026-12-18)
+- **PhysicsCharm Bungee Rope & Global CSS Token Fix**: Defined missing `--bg-glass-modal`, `--surface-pill`, and `--text-tertiary` aliases in `src/assets/css/main.css` (Light + Dark) and restored clear `3px` `var(--text-secondary)` bungee rope stroke in `PhysicsCharm.vue` so the dangling `AI LAB` charm cord is crisply visible in both themes.
+
 ### v1.1.6 (2026-12-18)
 - **Critical Vue Scoped Transition Fix (`GamingView.vue`)**: Removed erroneous `:global()` wrappers from `.stat-drawer-*` and `.steam-spotlight-*` transitions (which Vue SFC compiler hoisted into permanent `transform: translateX(100%)` / `opacity: 0` rules), restoring both the mobile Breakdown Drawer and the Telegram-style Steam Spotlight zoom-forward modal on all viewports, plus `ESC` key dismissal for both.
 - **iPhone 17 Pro (`402×874`) Mobile Polish**: Adjusted mobile stat card typography (`text-2xl sm:text-4xl`) for symmetric padding on 5-digit numbers (`12,926h`), added mobile footer clearance (`pb-24 md:py-8` in `App.vue`) above floating corner controls, and removed the translucent border-triangle artifact below the frosted-glass Lyria bubble (`ChatWidget.vue`).

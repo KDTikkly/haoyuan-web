@@ -22,15 +22,15 @@
       <line
         :x1="anchorX" :y1="anchorY"
         :x2="px" :y2="ropeEndY"
-        stroke="var(--text-tertiary)" stroke-width="2.5"
+        stroke="var(--text-secondary)" stroke-width="3"
         stroke-linecap="round"
         filter="url(#rope-shadow)"
-        opacity="0.65"
+        opacity="0.85"
       />
       <!-- 锚点螺钉 -->
       <circle :cx="anchorX" :cy="anchorY" r="5.5" fill="var(--accent)" stroke="var(--bg-canvas)" stroke-width="2"/>
       <!-- 绳端挂钩点 -->
-      <circle :cx="px" :cy="ropeEndY" r="4" fill="var(--bg-canvas)" stroke="var(--accent)" stroke-width="2"/>
+      <circle :cx="px" :cy="ropeEndY" r="4.5" fill="var(--bg-canvas)" stroke="var(--accent)" stroke-width="2.2"/>
     </svg>
   </Teleport>
 
