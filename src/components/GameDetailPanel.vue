@@ -9,19 +9,21 @@
     <Transition name="slide-panel">
       <div
         v-if="isOpen && selectedGame"
-        class="fixed inset-0 z-[100] flex"
+        class="fixed inset-0 z-[100] flex items-stretch justify-end md:items-center md:justify-center md:p-6"
       >
         <!-- Backdrop -->
         <div
-          class="absolute inset-0 bg-black/45 backdrop-blur-sm"
+          class="absolute inset-0 bg-black/50 backdrop-blur-md"
           @click="close"
         ></div>
 
-        <!-- Side Panel — 从右侧滑入 -->
+        <!-- Adaptive Panel: Desktop Centered Spotlight Modal / Mobile Right Slide-Over -->
         <div
-          class="drawer-panel glass-modal relative ml-auto w-full max-w-xl h-full overflow-y-auto
-                 rounded-l-3xl border-l flex flex-col"
-          style="border-color: var(--border-glass);"
+          class="detail-panel glass-modal relative z-10 w-full h-full overflow-y-auto
+                 rounded-l-3xl border-l flex flex-col
+                 md:max-w-2xl md:h-auto md:max-h-[88dvh] md:rounded-3xl md:border"
+          style="border-color: var(--border-glass-hover);"
+          @click.stop
         >
           <!-- ─── 顶部彩条装饰 ─── -->
           <div
@@ -428,41 +430,45 @@ function close() {
   opacity: 1;
 }
 
-/* ── 页面切换动画 ── */
+/* ── 响应式切换动画：PC 端居中放大，移动端右侧滑入 ── */
 .slide-panel-enter-active {
-  transition: opacity 0.25s ease;
+  transition: opacity 0.26s ease;
 }
 .slide-panel-leave-active {
   transition: opacity 0.2s ease;
 }
-
-/* Backdrop */
 .slide-panel-enter-from,
 .slide-panel-leave-to {
   opacity: 0;
 }
 
-/* 面板本身从右滑入 */
-.slide-panel-enter-active .ml-auto {
-  transition: transform 0.32s var(--ease-emphasized);
+.slide-panel-enter-active .detail-panel {
+  transition: transform 0.32s var(--ease-emphasized), opacity 0.24s ease;
 }
-.slide-panel-leave-active .ml-auto {
-  transition: transform 0.22s var(--ease-standard);
+.slide-panel-leave-active .detail-panel {
+  transition: transform 0.22s var(--ease-standard), opacity 0.18s ease;
 }
-.slide-panel-enter-from .ml-auto,
-.slide-panel-leave-to .ml-auto {
+.slide-panel-enter-from .detail-panel,
+.slide-panel-leave-to .detail-panel {
   transform: translateX(100%);
 }
 
+@media (min-width: 768px) {
+  .slide-panel-enter-from .detail-panel,
+  .slide-panel-leave-to .detail-panel {
+    transform: translateY(16px) scale(0.94);
+    opacity: 0;
+  }
+}
+
 /* 自定义滚动条 */
-.slide-panel-enter-active ::-webkit-scrollbar,
-.ml-auto::-webkit-scrollbar {
+.detail-panel::-webkit-scrollbar {
   width: 6px;
 }
-.ml-auto::-webkit-scrollbar-track {
+.detail-panel::-webkit-scrollbar-track {
   background: transparent;
 }
-.ml-auto::-webkit-scrollbar-thumb {
+.detail-panel::-webkit-scrollbar-thumb {
   background: var(--border-glass-hover);
   border-radius: 9999px;
 }

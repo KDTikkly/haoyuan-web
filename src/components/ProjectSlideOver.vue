@@ -4,16 +4,19 @@
     <Transition name="slideover">
       <div
         v-if="visible"
-        class="fixed inset-0 z-[100] flex items-stretch justify-end"
+        class="fixed inset-0 z-[100] flex items-stretch justify-end md:items-center md:justify-center md:p-6"
         @click.self="close"
       >
         <!-- Backdrop -->
-        <div class="absolute inset-0 bg-ink/40 backdrop-blur-sm" @click="close" />
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-md" @click="close" />
 
-        <!-- Panel -->
+        <!-- Adaptive Panel: Desktop Centered Spotlight Modal / Mobile Right Slide-Over -->
         <aside
-          class="drawer-panel glass-modal relative z-10 w-full sm:max-w-2xl rounded-l-3xl
-                 flex flex-col overflow-hidden"
+          class="project-panel glass-modal relative z-10 w-full h-full rounded-l-3xl border-l
+                 flex flex-col overflow-hidden
+                 md:max-w-3xl md:h-auto md:max-h-[88dvh] md:rounded-3xl md:border"
+          style="border-color: var(--border-glass-hover);"
+          @click.stop
         >
           <!-- Header -->
           <div class="flex items-center justify-between p-6 border-b flex-shrink-0" style="border-color: var(--border-glass);">
@@ -202,11 +205,25 @@ function bilibiliEmbed(url) {
 .slideover-enter-active, .slideover-leave-active {
   transition: opacity 0.25s ease;
 }
-.slideover-enter-active aside, .slideover-leave-active aside {
-  transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+.slideover-enter-active .project-panel {
+  transition: transform 0.32s var(--ease-emphasized), opacity 0.24s ease;
 }
-.slideover-enter-from { opacity: 0; }
-.slideover-leave-to   { opacity: 0; }
-.slideover-enter-from aside { transform: translateX(100%); }
-.slideover-leave-to   aside { transform: translateX(100%); }
+.slideover-leave-active .project-panel {
+  transition: transform 0.22s var(--ease-standard), opacity 0.18s ease;
+}
+.slideover-enter-from,
+.slideover-leave-to {
+  opacity: 0;
+}
+.slideover-enter-from .project-panel,
+.slideover-leave-to .project-panel {
+  transform: translateX(100%);
+}
+@media (min-width: 768px) {
+  .slideover-enter-from .project-panel,
+  .slideover-leave-to .project-panel {
+    transform: translateY(16px) scale(0.94);
+    opacity: 0;
+  }
+}
 </style>

@@ -57,6 +57,9 @@ Configured exclusively on Fly.io (`fly secrets set --app haoyuan-api ...`):
 
 ## 3. Release Highlights
 
+### v1.1.8 (2026-12-18)
+- **Unified Desktop-Centered / Mobile-Slide-Over Detail Interaction**: Upgraded `GameDetailPanel.vue` and `ProjectSlideOver.vue` to open as centered `rounded-3xl` Spotlight Glass Modals with scale-up transitions on desktop (`≥ 768px`, matching the Steam Spotlight Modal and centered page layout) while retaining right-side slide-over drawer behavior on mobile (`< 768px`).
+
 ### v1.1.7 (2026-12-18)
 - **PhysicsCharm Bungee Rope & Global CSS Token Fix**: Defined missing `--bg-glass-modal`, `--surface-pill`, and `--text-tertiary` aliases in `src/assets/css/main.css` (Light + Dark) and restored clear `3px` `var(--text-secondary)` bungee rope stroke in `PhysicsCharm.vue` so the dangling `AI LAB` charm cord is crisply visible in both themes.
 
