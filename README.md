@@ -58,6 +58,9 @@ Configured exclusively on Fly.io (`fly secrets set --app haoyuan-api ...`):
 
 ## 3. Release Highlights
 
+### v1.2.1 (2026-12-18)
+- **Official Payment Brand Marks & Micro-Pricing (`PaymentCheckoutModal.vue` & `haoyuan-api`)**: Lowered acquiring catalog tiers to accessible micro-pricing (`$2.99` Pro AI / `$1.99` AI Canvas / `$0.99` Sponsor), replaced the broken cross-platform `` glyph and plain text pills with official-style inline SVG brand marks for **Apple Pay**, **Google Pay** (4-color `G`), **Visa**, and **Mastercard**.
+
 ### v1.2.0 (2026-12-18)
 - **Real Multi-Chain Web3 & Apple Pay / Google Pay Acquiring System**: Built an end-to-end payment acquiring pipeline across `haoyuan-api` (`payment_orders` SQLite ledger with replay-safe unique indexes, live EVM JSON-RPC ERC-20 `Transfer` receipt verification across Ethereum/Arbitrum/Polygon/Base/BSC, Solana SPL USDT/USDC JSON-RPC verification, Bitcoin Mempool.space verification, and Stripe Checkout + HMAC-SHA256 webhook verification) and `haoyuan-web` (`src/api/paymentService.ts` with EIP-1193 wallet connect/transfer + unified `PaymentCheckoutModal.vue` replacing legacy `MOCK DEMO` modals in `Web3PaymentModal.vue`, `DrawingPayModal.vue`, and `SecurityPortal.vue`).
 - **Complete `design.md` Glassmorphism Unification (`ChatWidget.vue` & `SecurityPortal.vue`)**: Eliminated the last Brutalist black-and-yellow surfaces by upgrading the opened `Lyria · AI` chat window, bottom-right circular FAB button, and `SecurityPortal.vue` access portal to `rounded-3xl` frosted glass (`var(--bg-glass-modal)`, `1px var(--border-glass)`, Terracotta `var(--accent)` `#D97757`).

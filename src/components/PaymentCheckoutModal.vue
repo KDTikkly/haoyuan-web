@@ -41,7 +41,7 @@
               <span
                 class="font-display font-extrabold text-lg px-3 py-1 rounded-full tabular-nums"
                 style="background: var(--accent-soft); color: var(--accent);"
-              >${{ activeProduct.amount_usd }}</span>
+              >${{ activeProduct.amount_usd.toFixed(2) }}</span>
               <button
                 @click="$emit('close')"
                 class="glass-pill w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs
@@ -70,8 +70,11 @@
                 : { background: 'var(--surface-pill)', color: 'var(--text-secondary)', borderColor: 'var(--border-glass)' }"
               @click="rail = 'stripe'"
             >
-              <span></span>
-              <span>{{ locale === 'en' ? 'Apple / Google Pay' : 'Apple / Google Pay' }}</span>
+              <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="5" width="20" height="14" rx="3" />
+                <line x1="2" y1="10" x2="22" y2="10" />
+              </svg>
+              <span>Apple / Google Pay</span>
             </button>
           </div>
 
@@ -201,16 +204,77 @@
                 class="rounded-2xl border p-5 flex flex-col gap-4"
                 style="border-color: var(--border-glass); background: var(--surface-pill);"
               >
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="glass-pill px-3 py-1 rounded-full font-mono text-[10px] font-semibold"> Apple Pay</span>
-                  <span class="glass-pill px-3 py-1 rounded-full font-mono text-[10px] font-semibold">G Pay</span>
-                  <span class="glass-pill px-3 py-1 rounded-full font-mono text-[10px] font-semibold">Visa / Mastercard</span>
+                <!-- Official Payment Brand Marks (Apple Pay / Google Pay / Visa / Mastercard) -->
+                <div class="flex flex-wrap items-center gap-2.5" aria-label="Supported payment methods">
+                  <!-- Apple Pay Official Mark -->
+                  <span
+                    class="inline-flex items-center justify-center gap-1 h-9 px-3.5 rounded-lg select-none shadow-sm"
+                    style="background: #000000; color: #FFFFFF; border: 1px solid rgba(255,255,255,0.16);"
+                    title="Apple Pay"
+                  >
+                    <svg class="w-3.5 h-4 -mt-0.5 flex-shrink-0" viewBox="0 0 14 17" fill="currentColor" aria-hidden="true">
+                      <path d="M11.62 8.95c-.02-1.92 1.57-2.85 1.64-2.9-.9-1.31-2.29-1.49-2.78-1.51-1.17-.12-2.31.7-2.91.7-.61 0-1.53-.68-2.52-.66-1.29.02-2.49.76-3.15 1.92-1.35 2.34-.35 5.8.96 7.7.64.93 1.41 1.97 2.41 1.93.97-.04 1.34-.62 2.51-.62 1.17 0 1.5.62 2.52.6 1.05-.02 1.71-.94 2.34-1.87.74-1.08 1.04-2.13 1.06-2.18-.02-.01-2.06-.79-2.08-3.11zM9.7 3.22c.53-.65.89-1.55.79-2.45-.77.03-1.71.51-2.26 1.15-.49.57-.93 1.49-.81 2.37.86.07 1.74-.43 2.28-1.07z" />
+                    </svg>
+                    <span style="font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; font-size: 13.5px; font-weight: 500; letter-spacing: -0.02em; line-height: 1;">Pay</span>
+                  </span>
+
+                  <!-- Google Pay Official Mark -->
+                  <span
+                    class="inline-flex items-center justify-center gap-1 h-9 px-3.5 rounded-lg select-none shadow-sm"
+                    style="background: #FFFFFF; color: #3C4043; border: 1px solid #DADCE0;"
+                    title="Google Pay"
+                  >
+                    <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                      <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z" />
+                      <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z" />
+                      <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z" />
+                      <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z" />
+                    </svg>
+                    <span style="font-family: 'Google Sans', 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; font-weight: 500; letter-spacing: -0.01em; line-height: 1; color: #3C4043;">Pay</span>
+                  </span>
+
+                  <!-- Visa Official Mark -->
+                  <span
+                    class="inline-flex items-center justify-center h-9 px-3.5 rounded-lg select-none shadow-sm"
+                    style="background: #FFFFFF; border: 1px solid #DADCE0;"
+                    title="Visa"
+                  >
+                    <svg class="h-3.5 w-auto" viewBox="0 0 60 20" fill="none" aria-hidden="true">
+                      <text
+                        x="0"
+                        y="16.5"
+                        fill="#1434CB"
+                        font-family="'Plus Jakarta Sans', 'Arial Black', sans-serif"
+                        font-size="19"
+                        font-weight="900"
+                        font-style="italic"
+                        letter-spacing="-0.8"
+                      >VISA</text>
+                    </svg>
+                  </span>
+
+                  <!-- Mastercard Official Mark -->
+                  <span
+                    class="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg select-none shadow-sm"
+                    style="background: #FFFFFF; border: 1px solid #DADCE0;"
+                    title="Mastercard"
+                  >
+                    <svg class="h-5 w-8 flex-shrink-0" viewBox="0 0 36 22" fill="none" aria-hidden="true">
+                      <circle cx="13" cy="11" r="9.5" fill="#EB001B" />
+                      <circle cx="23" cy="11" r="9.5" fill="#F79E1B" />
+                      <path
+                        d="M18 3.62A9.47 9.47 0 0 0 14.5 11c0 3.04 1.43 5.75 3.5 7.38A9.47 9.47 0 0 0 21.5 11c0-3.04-1.43-5.75-3.5-7.38z"
+                        fill="#FF5F00"
+                      />
+                    </svg>
+                    <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 10.5px; font-weight: 700; color: #18181B; letter-spacing: -0.02em;">mastercard</span>
+                  </span>
                 </div>
 
                 <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">
                   {{ locale === 'en'
-                    ? 'Powered by Stripe Checkout with native Apple Pay, Google Pay, and global card acquiring. Orders are verified via HMAC-SHA256 webhooks.'
-                    : '通过 Stripe Checkout 托管收银台原生支持 Apple Pay、Google Pay 与国际银行卡，后端通过 HMAC-SHA256 Webhook 实时验签落单。' }}
+                    ? 'Powered by Stripe Checkout with native Apple Pay, Google Pay, Visa, and Mastercard acquiring. Orders are verified via HMAC-SHA256 webhooks.'
+                    : '通过 Stripe Checkout 托管收银台原生支持 Apple Pay、Google Pay、Visa 与 Mastercard 国际卡收单，后端通过 HMAC-SHA256 Webhook 实时验签落单。' }}
                 </p>
 
                 <button
@@ -222,7 +286,7 @@
                 >
                   <span v-if="stripeBusy">{{ locale === 'en' ? 'Redirecting to Stripe...' : '正在创建 Stripe 收银台...' }}</span>
                   <span v-else-if="stripeEnabled">
-                    {{ locale === 'en' ? `Pay $${activeProduct.amount_usd} with Apple / Google Pay` : `使用 Apple / Google Pay 支付 $${activeProduct.amount_usd}` }}
+                    {{ locale === 'en' ? `Pay $${activeProduct.amount_usd.toFixed(2)} with Apple / Google Pay` : `使用 Apple / Google Pay 支付 $${activeProduct.amount_usd.toFixed(2)}` }}
                   </span>
                   <span v-else>
                     {{ locale === 'en' ? 'Pending STRIPE_SECRET_KEY on Server' : '需在 Fly.io 填入 STRIPE_SECRET_KEY 后启用' }}
@@ -311,9 +375,9 @@ const verifyState     = ref<'idle' | 'verifying' | 'paid' | 'error'>('idle')
 const statusMessage   = ref('')
 
 const FALLBACK_PRODUCTS: Record<string, PaymentProduct> = {
-  pro_model: { id: 'pro_model', name: 'Lyria AI Pro Access', name_zh: 'Lyria AI Pro 满血模型解锁', description: 'Pro model access', amount_usd: 40 },
-  ai_canvas: { id: 'ai_canvas', name: 'AI Canvas Unlimited Pass', name_zh: 'AI 涂鸦画板无限次识别', description: 'Unlimited canvas vision', amount_usd: 10 },
-  sponsor_coffee: { id: 'sponsor_coffee', name: 'Support Corealis Lab', name_zh: '赞助 Corealis 独立开发', description: 'Support development', amount_usd: 5 },
+  pro_model: { id: 'pro_model', name: 'Lyria AI Pro Access', name_zh: 'Lyria AI Pro 满血模型解锁', description: 'Pro model access', amount_usd: 2.99 },
+  ai_canvas: { id: 'ai_canvas', name: 'AI Canvas Unlimited Pass', name_zh: 'AI 涂鸦画板无限次识别', description: 'Unlimited canvas vision', amount_usd: 1.99 },
+  sponsor_coffee: { id: 'sponsor_coffee', name: 'Support Corealis Lab', name_zh: '赞助 Corealis 独立开发', description: 'Support development', amount_usd: 0.99 },
 }
 
 const activeProduct = computed<PaymentProduct>(() =>
