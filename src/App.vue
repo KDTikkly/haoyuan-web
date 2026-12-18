@@ -427,7 +427,7 @@
 
     <!-- Footer -->
     <footer
-      class="border-t py-8 px-6 transition-all duration-500"
+      class="border-t pt-8 pb-24 md:py-8 px-6 transition-all duration-500"
       style="border-color: var(--border-glass);"
       :class="isDrawActive ? 'blur-[8px] brightness-[0.55]' : ''"
     >

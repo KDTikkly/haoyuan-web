@@ -57,6 +57,10 @@ Configured exclusively on Fly.io (`fly secrets set --app haoyuan-api ...`):
 
 ## 3. Release Highlights
 
+### v1.1.6 (2026-12-18)
+- **Critical Vue Scoped Transition Fix (`GamingView.vue`)**: Removed erroneous `:global()` wrappers from `.stat-drawer-*` and `.steam-spotlight-*` transitions (which Vue SFC compiler hoisted into permanent `transform: translateX(100%)` / `opacity: 0` rules), restoring both the mobile Breakdown Drawer and the Telegram-style Steam Spotlight zoom-forward modal on all viewports, plus `ESC` key dismissal for both.
+- **iPhone 17 Pro (`402×874`) Mobile Polish**: Adjusted mobile stat card typography (`text-2xl sm:text-4xl`) for symmetric padding on 5-digit numbers (`12,926h`), added mobile footer clearance (`pb-24 md:py-8` in `App.vue`) above floating corner controls, and removed the translucent border-triangle artifact below the frosted-glass Lyria bubble (`ChatWidget.vue`).
+
 ### v1.1.5 (2026-12-18)
 - **Steam Spotlight Zoom-Forward Modal (`GamingView.vue`)**: Replaced inline accordion expansion on the 6 Cloud Synced Steam cards (which caused CSS Grid row neighbors to stretch with empty whitespace) with a Telegram / App Store style FLIP zoom-forward `glass-modal rounded-3xl` Spotlight Modal. Clicking any card smoothly zooms forward from its exact grid position with frosted backdrop blur, clickable genre pills, playtime share bar, live Steam achievement progress, and `ESC` / backdrop close while keeping the 6-card Bento grid completely undisturbed.
 

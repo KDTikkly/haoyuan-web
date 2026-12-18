@@ -1827,26 +1827,10 @@ onBeforeUnmount(() => {
   padding: 9px 12px 0;
 }
 
-/* 气泡尾巴 — 指向右下角头像 */
+/* 气泡尾巴（毛玻璃模式下隐藏旧直角三角形避免半透明伪影） */
 .bubble-tail-outer,
 .bubble-tail-inner {
-  position: absolute;
-  display: block;
-  width: 0;
-  height: 0;
-  border-style: solid;
-}
-.bubble-tail-outer {
-  bottom: -8px;
-  right: 22px;
-  border-width: 8px 7px 0 7px;
-  border-color: var(--border-glass) transparent transparent transparent;
-}
-.bubble-tail-inner {
-  bottom: -6.5px;
-  right: 23px;
-  border-width: 7px 6px 0 6px;
-  border-color: var(--bg-glass-modal) transparent transparent transparent;
+  display: none;
 }
 
 /* 气泡弹出动效 */

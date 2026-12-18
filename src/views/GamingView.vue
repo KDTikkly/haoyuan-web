@@ -58,7 +58,7 @@
           <div v-else class="flex items-end gap-2 leading-none py-1">
             <span
               :ref="(el) => setStatRef(idx, el)"
-              class="font-display font-extrabold text-3xl sm:text-4xl leading-none tabular-nums"
+              class="font-display font-extrabold text-2xl sm:text-4xl leading-none tabular-nums"
               :style="{ color: stat.color }"
             >{{ stat.value }}</span>
             <span
@@ -1266,8 +1266,9 @@ watch(activeSteamGame, (val, prev) => {
 })
 
 function onGlobalKeydown(e: KeyboardEvent) {
-  if (e.key === 'Escape' && activeSteamGame.value) {
-    closeSteamSpotlight()
+  if (e.key === 'Escape') {
+    if (activeSteamGame.value) closeSteamSpotlight()
+    else if (activeStatIdx.value !== null) activeStatIdx.value = null
   }
 }
 
@@ -1599,22 +1600,22 @@ onUnmounted(() => {
 .steam-spotlight-leave-active {
   transition: opacity 0.28s var(--ease-standard);
 }
-.steam-spotlight-enter-active :global(.spotlight-backdrop),
-.steam-spotlight-leave-active :global(.spotlight-backdrop) {
+.steam-spotlight-enter-active .spotlight-backdrop,
+.steam-spotlight-leave-active .spotlight-backdrop {
   transition: opacity 0.28s ease;
 }
-.steam-spotlight-enter-active :global(.spotlight-card) {
+.steam-spotlight-enter-active .spotlight-card {
   transition: transform 0.34s var(--ease-emphasized), opacity 0.24s ease;
 }
-.steam-spotlight-leave-active :global(.spotlight-card) {
+.steam-spotlight-leave-active .spotlight-card {
   transition: transform 0.22s var(--ease-standard), opacity 0.18s ease;
 }
 .steam-spotlight-enter-from,
 .steam-spotlight-leave-to {
   opacity: 0;
 }
-.steam-spotlight-enter-from :global(.spotlight-card),
-.steam-spotlight-leave-to :global(.spotlight-card) {
+.steam-spotlight-enter-from .spotlight-card,
+.steam-spotlight-leave-to .spotlight-card {
   transform: translate3d(var(--flip-x, 0px), var(--flip-y, 18px), 0) scale(var(--flip-scale, 0.88));
   opacity: 0;
 }
@@ -1659,46 +1660,36 @@ onUnmounted(() => {
   transform: translateY(8px);
 }
 
-/* ── Steam 卡片详情展开/折叠动画 ── */
-.steam-expand-enter-active,
-.steam-expand-leave-active {
-  transition: max-height 0.32s cubic-bezier(0.4, 0, 0.2, 1),
-              opacity    0.25s ease;
-  overflow: hidden;
-  max-height: 600px;
-}
-
-.steam-expand-enter-from,
-.steam-expand-leave-to {
-  max-height: 0;
-  opacity: 0;
-}
-
-
 .fade-in-leave-to {
   opacity: 0;
   transform: translateY(-8px);
 }
 
-/* 手机端 Stat Drawer 右侧抽屉动画（仿米哈游侧滑面板） */
+/* 手机端 Stat Drawer 右侧抽屉动画 */
 .stat-drawer-enter-active,
 .stat-drawer-leave-active {
   transition: opacity 0.25s ease;
 }
-.stat-drawer-enter-active :global(.stat-drawer-backdrop),
-.stat-drawer-leave-active :global(.stat-drawer-backdrop) {
+.stat-drawer-enter-active .stat-drawer-backdrop,
+.stat-drawer-leave-active .stat-drawer-backdrop {
   transition: opacity 0.25s ease;
 }
-.stat-drawer-enter-active :global(.stat-drawer-panel),
-.stat-drawer-leave-active :global(.stat-drawer-panel) {
+.stat-drawer-enter-active .stat-drawer-panel,
+.stat-drawer-leave-active .stat-drawer-panel {
   transition: transform 0.30s cubic-bezier(0.32, 0.72, 0, 1);
 }
-.stat-drawer-enter-from { opacity: 0; }
-.stat-drawer-leave-to   { opacity: 0; }
-.stat-drawer-enter-from :global(.stat-drawer-backdrop) { opacity: 0; }
-.stat-drawer-leave-to   :global(.stat-drawer-backdrop) { opacity: 0; }
-.stat-drawer-enter-from :global(.stat-drawer-panel) { transform: translateX(100%); }
-.stat-drawer-leave-to   :global(.stat-drawer-panel) { transform: translateX(100%); }
+.stat-drawer-enter-from,
+.stat-drawer-leave-to {
+  opacity: 0;
+}
+.stat-drawer-enter-from .stat-drawer-backdrop,
+.stat-drawer-leave-to .stat-drawer-backdrop {
+  opacity: 0;
+}
+.stat-drawer-enter-from .stat-drawer-panel,
+.stat-drawer-leave-to .stat-drawer-panel {
+  transform: translateX(100%);
+}
 
 /* Stat detail panel slide-down */
 .stat-detail-enter-active {
