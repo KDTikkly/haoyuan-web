@@ -1,187 +1,177 @@
 <template>
   <Teleport to="body">
     <Transition name="portal-fade">
-      <div v-if="visible" class="portal-overlay" @click.self="emit('cancel')">
-        <div class="portal-box" :class="{ shake: isShaking, 'unlock-flash': isUnlocked }">
-
+      <div
+        v-if="visible && !showCheckout"
+        class="portal-overlay"
+        role="dialog"
+        aria-modal="true"
+        :aria-label="locale === 'en' ? 'Access Portal' : '权限与解锁入口'"
+        @click.self="emit('cancel')"
+      >
+        <div class="portal-box" :class="{ shake: isShaking }">
           <!-- ── 顶栏 ── -->
           <div class="portal-header">
-            <span class="portal-badge">⬡ SECURITY PORTAL</span>
-            <button class="portal-close" @click="emit('cancel')">✕</button>
+            <div class="portal-badge-group">
+              <span class="portal-dot" />
+              <span class="portal-badge">
+                {{ locale === 'en' ? 'ACCESS PORTAL' : 'PRO 权限解锁' }}
+              </span>
+            </div>
+            <button
+              type="button"
+              class="portal-close"
+              :aria-label="locale === 'en' ? 'Close' : '关闭'"
+              @click="emit('cancel')"
+            >
+              ✕
+            </button>
           </div>
 
-          <!-- ══════════════════════════════════════════
-               STEP 1：默认面板（口令 + 支付选项）
-          ══════════════════════════════════════════ -->
-          <div v-if="step === 'main'" class="portal-body">
-            <!-- 巨大黄色感叹号免责横幅 -->
-            <div class="mega-warn-banner">
-              <div class="mega-warn-exclaim">!</div>
-              <div class="mega-warn-content">
-                <p class="mega-warn-title">[ SYSTEM WARNING ]</p>
-                <p class="mega-warn-body">本系统处于内测阶段，支付功能<strong>未对接</strong>。若付款视为<strong>无偿捐赠</strong>，不附带任何服务承诺。确认后方可继续。</p>
+          <!-- ── 主体 ── -->
+          <div class="portal-body">
+            <!-- 状态说明横幅 -->
+            <div class="portal-info-banner">
+              <div class="portal-info-icon" aria-hidden="true">✦</div>
+              <div class="portal-info-content">
+                <p class="portal-info-title">
+                  {{ locale === 'en' ? 'Unlock Pro Features' : '解锁 Pro 高级权限' }}
+                </p>
+                <p class="portal-info-body">
+                  {{
+                    locale === 'en'
+                      ? 'Enter an access code, or complete real on-chain Web3 (ETH / SOL / BTC) or Apple Pay / Google Pay checkout.'
+                      : '输入授权码直接验证，或通过真实 Web3 多链收单（ETH / SOL / BTC）及 Apple Pay / Google Pay 支付解锁。'
+                  }}
+                </p>
               </div>
             </div>
 
             <!-- 成功解锁提示 -->
             <div v-if="isUnlocked" class="unlock-msg">
-              ✔ 认证成功，欢迎回来
+              ✔ {{ locale === 'en' ? 'Verified! Welcome back.' : '认证成功，欢迎回来' }}
             </div>
 
-            <!-- 口令输入 -->
+            <!-- 授权码输入 -->
             <div class="field-group">
-              <label class="field-label">◈ 核心授权码</label>
+              <label class="field-label">
+                {{ locale === 'en' ? 'Access Code' : '核心授权码' }}
+              </label>
               <div class="input-row">
                 <input
                   ref="codeInput"
                   v-model="code"
                   :type="showCode ? 'text' : 'password'"
                   class="portal-input"
-                  placeholder="请输入核心授权码..."
+                  :placeholder="locale === 'en' ? 'Enter access code...' : '请输入核心授权码...'"
                   autocomplete="off"
+                  data-lpignore="true"
+                  data-1p-ignore
                   @keyup.enter="submitCode"
                 />
-                <button class="eye-btn" @click="showCode = !showCode">
+                <button
+                  type="button"
+                  class="eye-btn"
+                  :aria-label="showCode ? 'Hide' : 'Show'"
+                  @click="showCode = !showCode"
+                >
                   {{ showCode ? '◉' : '◎' }}
                 </button>
               </div>
               <p v-if="codeError" class="field-error">{{ codeError }}</p>
             </div>
 
-            <button class="portal-btn portal-btn--primary" @click="submitCode">
-              ▶ 验证授权码
+            <button
+              type="button"
+              class="portal-btn portal-btn--primary"
+              @click="submitCode"
+            >
+              {{ locale === 'en' ? 'Verify Access Code' : '验证授权码' }}
             </button>
 
-            <div class="portal-divider"><span>或</span></div>
+            <div class="portal-divider">
+              <span>{{ locale === 'en' ? 'OR' : '或' }}</span>
+            </div>
 
-            <button class="portal-btn portal-btn--donate" @click="step = 'disclaimer'">
-              ◆ 通过捐赠解锁（Web3）
+            <button
+              type="button"
+              class="portal-btn portal-btn--checkout"
+              @click="openCheckout"
+            >
+              <span>{{ locale === 'en' ? 'Pay with Web3 · Apple Pay · Google Pay' : 'Web3 / Apple Pay / Google Pay 收单解锁' }}</span>
+              <span aria-hidden="true">→</span>
             </button>
-          </div>
 
-          <!-- ══════════════════════════════════════════
-               STEP 2：捐赠免责声明
-          ══════════════════════════════════════════ -->
-          <div v-else-if="step === 'disclaimer'" class="portal-body">
-            <p class="portal-title">⚠ 重要免责声明</p>
-            <div class="disclaimer-box">
-              <p>本系统支付模块<strong>尚未完工</strong>。</p>
-              <p>若您选择向下方地址转账，该行为视为<strong>自愿无偿捐赠</strong>，不附带任何服务承诺、退款权利或功能兑现义务。</p>
-              <p>确认并继续即表示您完全理解并接受上述条款。</p>
-            </div>
-
-            <label class="checkbox-row">
-              <input v-model="disclaimerAccepted" type="checkbox" class="portal-checkbox" />
-              <span>我已阅读并接受捐赠协议</span>
-            </label>
-
-            <div class="btn-row">
-              <button class="portal-btn portal-btn--ghost" @click="step = 'main'">← 返回</button>
-              <button
-                class="portal-btn portal-btn--primary"
-                :disabled="!disclaimerAccepted"
-                @click="step = 'payment'; generateQR()"
-              >
-                [ 我接受捐赠协议 ] →
-              </button>
-            </div>
-          </div>
-
-          <!-- ══════════════════════════════════════════
-               STEP 3：Web3 收款地址
-          ══════════════════════════════════════════ -->
-          <div v-else-if="step === 'payment'" class="portal-body">
-            <p class="portal-title">◆ Web3 收款地址</p>
-            <p class="portal-sub">仅接受 ETH / ERC-20 代币（ERC-20 网络）。</p>
-
-            <!-- 真实二维码 -->
-            <div class="qr-placeholder">
-              <div class="qr-inner">
-                <img v-if="qrDataUrl" :src="qrDataUrl" width="160" height="160" alt="ETH QR Code" />
-                <div v-else class="qr-loading">生成中…</div>
-                <p class="qr-label">◈ ETH / ERC-20 网络</p>
-              </div>
-            </div>
-
-            <!-- 完整地址 -->
-            <div class="address-box">
-              <span class="address-text">{{ ETH_ADDR }}</span>
-              <button class="copy-btn" @click="copyAddress">
-                {{ copied ? '✔ 已复制' : '⎘ 复制' }}
-              </button>
-            </div>
-
-            <p class="portal-sub" style="margin-top:6px;font-size:9px;color:#FF6B6B;">
-              ⚠ 转账前请核对完整地址，错误转账不可撤销。
+            <p class="portal-footnote">
+              {{
+                locale === 'en'
+                  ? 'Supports USDT/USDC (Ethereum, Arbitrum, Polygon, Base, BSC, Solana), BTC & Stripe Checkout.'
+                  : '支持 USDT/USDC（ETH / Arbitrum / Polygon / Base / BSC / Solana）、BTC 链上实时核验及 Stripe 快捷支付。'
+              }}
             </p>
-
-            <button class="portal-btn portal-btn--ghost" style="margin-top:12px;" @click="step = 'disclaimer'">← 返回</button>
           </div>
-
         </div>
       </div>
     </Transition>
+
+    <!-- 真实收单弹窗 -->
+    <PaymentCheckoutModal
+      :visible="visible && showCheckout"
+      :product-id="productId"
+      @close="showCheckout = false"
+      @paid="onPaymentSuccess"
+    />
   </Teleport>
 </template>
 
 <script setup lang="ts">
 import { ref, watch, nextTick } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useAdmin } from '@/composables/useAdmin'
-import QRCode from 'qrcode'
+import PaymentCheckoutModal from './PaymentCheckoutModal.vue'
+import type { PaymentOrder } from '@/api/paymentService'
 
-const SECRET  = 'Corealis0514'
-const ETH_ADDR = '0xb492cefe694f31628bac0305aa5445486618f797'
+const SECRET = 'Corealis0514'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   visible: boolean
+  productId?: 'pro_model' | 'ai_canvas' | 'sponsor_coffee'
   /** 验证成功后执行的回调动作 */
   pendingAction?: () => void
-}>()
+}>(), {
+  productId: 'pro_model',
+})
 
 const emit = defineEmits<{
   (e: 'unlock'): void
   (e: 'cancel'): void
 }>()
 
+const { locale } = useI18n()
 const { unlockAdmin } = useAdmin()
 
-// ── 状态 ──────────────────────────────────────────────────────────────────────
-const step               = ref<'main' | 'disclaimer' | 'payment'>('main')
-const code               = ref('')
-const showCode           = ref(false)
-const codeError          = ref('')
-const isShaking          = ref(false)
-const isUnlocked         = ref(false)
-const disclaimerAccepted = ref(false)
-const copied             = ref(false)
-const codeInput          = ref<HTMLInputElement | null>(null)
-const qrDataUrl          = ref('')
+const code = ref('')
+const showCode = ref(false)
+const codeError = ref('')
+const isShaking = ref(false)
+const isUnlocked = ref(false)
+const showCheckout = ref(false)
+const codeInput = ref<HTMLInputElement | null>(null)
 
-async function generateQR() {
-  if (qrDataUrl.value) return
-  qrDataUrl.value = await QRCode.toDataURL(ETH_ADDR, {
-    width: 160,
-    margin: 2,
-    color: { dark: '#1A1A1A', light: '#FAF8F5' },
-  })
-}
-
-// 每次打开时重置状态
 watch(() => props.visible, (v) => {
   if (v) {
-    step.value               = 'main'
-    code.value               = ''
-    codeError.value          = ''
-    isUnlocked.value         = false
-    disclaimerAccepted.value = false
-    copied.value             = false
+    showCheckout.value = false
+    code.value = ''
+    codeError.value = ''
+    isUnlocked.value = false
     nextTick(() => {
       codeInput.value?.focus()
     })
+  } else {
+    showCheckout.value = false
   }
 })
 
-// ── 口令校验 ──────────────────────────────────────────────────────────────────
 function submitCode() {
   if (code.value === SECRET) {
     unlockAdmin()
@@ -189,7 +179,7 @@ function submitCode() {
     props.pendingAction?.()
     emit('unlock')
   } else {
-    codeError.value = '授权码无效，请重试。'
+    codeError.value = locale.value === 'en' ? 'Invalid access code. Please try again.' : '授权码无效，请重试。'
     triggerShake()
     code.value = ''
   }
@@ -197,15 +187,19 @@ function submitCode() {
 
 function triggerShake() {
   isShaking.value = true
-  setTimeout(() => { isShaking.value = false }, 500)
+  setTimeout(() => { isShaking.value = false }, 460)
 }
 
-// ── 复制地址 ──────────────────────────────────────────────────────────────────
-function copyAddress() {
-  navigator.clipboard?.writeText(ETH_ADDR).then(() => {
-    copied.value = true
-    setTimeout(() => { copied.value = false }, 2000)
-  })
+function openCheckout() {
+  showCheckout.value = true
+}
+
+function onPaymentSuccess(_order: PaymentOrder) {
+  unlockAdmin()
+  isUnlocked.value = true
+  showCheckout.value = false
+  props.pendingAction?.()
+  emit('unlock')
 }
 </script>
 
@@ -214,7 +208,9 @@ function copyAddress() {
 .portal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(26, 26, 26, 0.75);
+  background: rgba(15, 15, 14, 0.56);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -222,24 +218,24 @@ function copyAddress() {
   padding: 16px;
 }
 
-/* ── 弹窗主体 ── */
+/* ── 弹窗主体（遵循 design.md Glassmorphism） ── */
 .portal-box {
-  background: #FAF8F5;
-  border: 3px solid #1A1A1A;
-  box-shadow: 8px 8px 0 0 #1A1A1A;
+  background: var(--bg-glass-modal);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--border-glass);
+  border-radius: 1.5rem;
+  box-shadow: var(--shadow-glass-hover);
   width: 100%;
-  max-width: 380px;
-  max-height: calc(100vh - 48px); /* 移动端防溢出 */
+  max-width: 410px;
+  max-height: calc(100vh - 48px);
   overflow-y: auto;
   overflow-x: hidden;
   position: relative;
-  /* 隐藏弹窗内部滚动条 */
   scrollbar-width: none;
-  -ms-overflow-style: none;
 }
 .portal-box::-webkit-scrollbar { display: none; }
 
-/* 抖动动效 */
 .shake {
   animation: shake 0.45s cubic-bezier(.36,.07,.19,.97) both;
 }
@@ -255,390 +251,266 @@ function copyAddress() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #1A1A1A;
-  padding: 10px 14px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-glass);
+}
+
+.portal-badge-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.portal-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--accent);
 }
 
 .portal-badge {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.15em;
-  color: #FFD600;
+  letter-spacing: 0.12em;
+  color: var(--text-primary);
+  text-transform: uppercase;
 }
 
 .portal-close {
-  background: #FFD600;
-  border: 2px solid #FFD60066;
-  color: #1A1A1A;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-glass);
+  background: var(--surface-pill);
+  color: var(--text-secondary);
   cursor: pointer;
   font-size: 12px;
-  font-weight: 900;
-  line-height: 1;
-  padding: 3px 7px;
-  transition: background 0.1s, border-color 0.1s;
-  font-family: 'JetBrains Mono', monospace;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
 }
 .portal-close:hover {
-  background: #fff;
-  border-color: #fff;
+  color: var(--text-primary);
+  border-color: var(--border-glass-hover);
+  background: var(--accent-soft);
 }
 
 /* ── Body ── */
 .portal-body {
-  padding: 20px 20px 22px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
+  gap: 14px;
+}
+
+.portal-info-banner {
+  display: flex;
+  align-items: flex-start;
   gap: 12px;
+  padding: 12px 14px;
+  border-radius: 1rem;
+  background: var(--accent-soft);
+  border: 1px solid rgba(217, 119, 87, 0.28);
 }
 
-.portal-title {
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 800;
-  color: #1A1A1A;
-  letter-spacing: -0.02em;
-  margin: 0;
+.portal-info-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: var(--accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+  margin-top: 1px;
 }
 
-.portal-sub {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  color: #1A1A1A80;
+.portal-info-content {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.portal-info-title {
   margin: 0;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.portal-info-body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.unlock-msg {
+  padding: 10px 14px;
+  border-radius: 0.75rem;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #10B981;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 /* ── 输入框 ── */
 .field-group {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
 }
 
 .field-label {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
+  font-family: var(--font-mono);
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  color: #1A1A1A80;
+  letter-spacing: 0.1em;
+  color: var(--text-secondary);
   text-transform: uppercase;
 }
 
 .input-row {
   display: flex;
-  gap: 0;
-  border: 3px solid #1A1A1A;
+  align-items: center;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border-glass);
+  background: var(--surface-pill);
+  overflow: hidden;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.input-row:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .portal-input {
   flex: 1;
-  background: #FAF8F5;
+  min-width: 0;
+  background: transparent;
   border: none;
   outline: none;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 13px;
-  font-weight: 700;
-  color: #1A1A1A;
-  padding: 8px 10px;
-  letter-spacing: 0.1em;
+  font-weight: 600;
+  color: var(--text-primary);
+  padding: 10px 12px;
+  letter-spacing: 0.06em;
+}
+.portal-input::placeholder {
+  color: var(--text-tertiary);
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+  font-weight: 400;
 }
 
 .eye-btn {
-  background: #1A1A1A;
+  background: transparent;
   border: none;
-  color: #FFD600;
+  color: var(--text-secondary);
   cursor: pointer;
-  padding: 0 10px;
-  font-size: 13px;
-  transition: background 0.15s;
+  padding: 0 12px;
+  font-size: 14px;
+  transition: color 0.15s ease;
 }
-.eye-btn:hover { background: #333; }
+.eye-btn:hover {
+  color: var(--text-primary);
+}
 
 .field-error {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
-  color: #FF6B6B;
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: #EF4444;
+  font-weight: 500;
   margin: 0;
-  letter-spacing: 0.05em;
 }
 
 /* ── 按钮 ── */
 .portal-btn {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  padding: 9px 14px;
-  border: 3px solid #1A1A1A;
+  width: 100%;
+  border-radius: 0.75rem;
+  padding: 11px 16px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
-  box-shadow: 4px 4px 0 0 #1A1A1A;
-  transition: transform 0.1s, box-shadow 0.1s;
-  text-transform: uppercase;
-  text-align: center;
-}
-.portal-btn:active:not(:disabled) {
-  transform: translate(4px, 4px);
-  box-shadow: 0 0 0 0 #1A1A1A;
-}
-.portal-btn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-  box-shadow: 4px 4px 0 0 #1A1A1A;
-  transform: none;
+  transition: transform 0.18s ease, opacity 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 
 .portal-btn--primary {
-  background: #FFD600;
-  color: #1A1A1A;
+  background: var(--accent);
+  color: #ffffff;
+  border: 1px solid transparent;
 }
-.portal-btn--primary:hover:not(:disabled) {
-  background: #FFC400;
-  box-shadow: 6px 6px 0 0 #1A1A1A;
-  transform: translate(-1px, -1px);
-}
-
-.portal-btn--donate {
-  background: #FAF8F5;
-  color: #1A1A1A;
-  border-style: dashed;
-}
-.portal-btn--donate:hover {
-  background: #A78BFA;
-  color: #fff;
-  border-style: solid;
+.portal-btn--primary:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
 }
 
-.portal-btn--ghost {
-  background: transparent;
-  color: #1A1A1A;
+.portal-btn--checkout {
+  background: var(--surface-pill);
+  color: var(--text-primary);
+  border: 1px solid var(--border-glass);
 }
-.portal-btn--ghost:hover {
-  background: #1A1A1A08;
+.portal-btn--checkout:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: translateY(-1px);
 }
 
-/* ── 分隔线 ── */
 .portal-divider {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
-  color: #1A1A1A40;
-  font-weight: 700;
+  color: var(--text-tertiary);
+  font-family: var(--font-mono);
+  font-size: 10px;
   letter-spacing: 0.1em;
 }
 .portal-divider::before,
 .portal-divider::after {
   content: '';
   flex: 1;
-  height: 2px;
-  background: #1A1A1A20;
+  height: 1px;
+  background: var(--border-glass);
 }
 
-/* ── 免责声明框 ── */
-.disclaimer-box {
-  border: 3px solid #1A1A1A;
-  background: #FFF9C4;
-  padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  box-shadow: 3px 3px 0 0 #1A1A1A;
-}
-.disclaimer-box p {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  line-height: 1.6;
-  color: #1A1A1A;
+.portal-footnote {
   margin: 0;
-}
-.disclaimer-box strong {
-  font-weight: 800;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-}
-
-.checkbox-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  font-weight: 700;
-  color: #1A1A1A;
-  user-select: none;
-}
-.portal-checkbox {
-  width: 16px;
-  height: 16px;
-  border: 2px solid #1A1A1A;
-  accent-color: #FFD600;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.btn-row {
-  display: flex;
-  gap: 10px;
-}
-.btn-row .portal-btn {
-  flex: 1;
-}
-
-/* ── QR 占位 ── */
-.qr-placeholder {
-  display: flex;
-  justify-content: center;
-}
-.qr-inner {
-  border: 3px solid #1A1A1A;
-  padding: 12px;
-  background: #FAF8F5;
-  box-shadow: 4px 4px 0 0 #1A1A1A;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-}
-.qr-label {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
-  font-weight: 700;
-  color: #1A1A1A60;
-  margin: 0;
-  letter-spacing: 0.1em;
-}
-.qr-loading {
-  width: 160px;
-  height: 160px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
-  color: #1A1A1A40;
-}
-
-/* ── 地址框 ── */
-.address-box {
-  display: flex;
-  align-items: center;
-  border: 3px solid #1A1A1A;
-  background: #1A1A1A;
-  box-shadow: 4px 4px 0 0 #1A1A1A;
-  overflow: hidden;
-}
-.address-text {
-  flex: 1;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
-  font-weight: 700;
-  color: #00E5A0;
-  padding: 8px 10px;
-  letter-spacing: 0.04em;
-  word-break: break-all;
-  line-height: 1.5;
-}
-.copy-btn {
-  background: #FFD600;
-  border: none;
-  border-left: 3px solid #FAF8F5;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
-  font-weight: 700;
-  color: #1A1A1A;
-  padding: 8px 12px;
-  cursor: pointer;
-  letter-spacing: 0.08em;
-  transition: background 0.15s;
-  white-space: nowrap;
-}
-.copy-btn:hover { background: #FFC400; }
-
-/* ── 进出动画 ── */
-.portal-fade-enter-active { animation: portal-in 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
-.portal-fade-leave-active { animation: portal-in 0.15s ease-in reverse; }
-@keyframes portal-in {
-  from { opacity: 0; transform: scale(0.92) translateY(12px); }
-  to   { opacity: 1; transform: scale(1) translateY(0); }
-}
-
-/* ── 巨大感叹号免责横幅 ── */
-.mega-warn-banner {
-  display: flex;
-  align-items: stretch;
-  border: 4px solid #1A1A1A;
-  background: #FFD600;
-  box-shadow: 6px 6px 0 0 #1A1A1A;
-  overflow: hidden;
-}
-.mega-warn-exclaim {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #1A1A1A;
-  color: #FFD600;
-  font-family: var(--font-display);
-  font-size: 64px;
-  font-weight: 900;
-  width: 68px;
-  flex-shrink: 0;
-  letter-spacing: -3px;
-  line-height: 1;
-}
-.mega-warn-content {
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.mega-warn-title {
-  font-family: 'JetBrains Mono', monospace;
   font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.14em;
-  color: #1A1A1A;
-  margin: 0;
-}
-.mega-warn-body {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
-  line-height: 1.65;
-  color: #1A1A1A;
-  margin: 0;
-  font-weight: 600;
-}
-.mega-warn-body strong {
-  font-weight: 900;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-}
-
-/* ── 解锁成功提示 ── */
-.unlock-msg {
-  background: #00E5A018;
-  border: 2px solid #00E5A0;
-  padding: 8px 12px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  font-weight: 700;
-  color: #00A070;
-  letter-spacing: 0.08em;
+  line-height: 1.5;
+  color: var(--text-tertiary);
   text-align: center;
 }
 
-/* ── 成功闪烁动效 ── */
-.unlock-flash {
-  animation: flash-green 0.65s ease;
+/* ── 过渡动效 ── */
+.portal-fade-enter-active,
+.portal-fade-leave-active {
+  transition: opacity 0.22s ease;
 }
-@keyframes flash-green {
-  0%   { box-shadow: 8px 8px 0 0 #1A1A1A; }
-  25%  { box-shadow: 8px 8px 0 0 #00E5A0, 0 0 20px 4px #00E5A055; border-color: #00E5A0; }
-  60%  { box-shadow: 8px 8px 0 0 #00E5A0, 0 0 10px 2px #00E5A033; border-color: #00E5A0; }
-  100% { box-shadow: 8px 8px 0 0 #1A1A1A; border-color: #1A1A1A; }
+.portal-fade-enter-active .portal-box,
+.portal-fade-leave-active .portal-box {
+  transition: transform 0.28s cubic-bezier(0.05, 0.7, 0.1, 1), opacity 0.22s ease;
 }
-
+.portal-fade-enter-from,
+.portal-fade-leave-to {
+  opacity: 0;
+}
+.portal-fade-enter-from .portal-box,
+.portal-fade-leave-to .portal-box {
+  opacity: 0;
+  transform: translateY(10px) scale(0.97);
+}
 </style>
-
