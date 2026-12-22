@@ -30,7 +30,12 @@
 
     <!-- ═══ 左侧 TOOL TERMINAL — 画笔工具栏 ═══ -->
     <Transition name="panel-slide">
-      <div v-if="isDrawMode" class="tool-terminal" :class="{ 'tool-terminal--collapsed': toolPanelCollapsed }" aria-label="Tool Terminal">
+      <div
+        v-if="isDrawMode"
+        class="tool-terminal"
+        :class="{ 'tool-terminal--collapsed': toolPanelCollapsed, 'is-christmas': isChristmas }"
+        aria-label="Tool Terminal"
+      >
 
         <!-- 终端标题（可点击折叠整体面板） -->
         <div
@@ -41,11 +46,11 @@
           :aria-expanded="!toolPanelCollapsed"
           aria-controls="tool-panel-body"
         >
-          <span class="terminal-chip" aria-hidden="true">⌘</span>
+          <span class="terminal-chip" aria-hidden="true">{{ isChristmas ? '❄' : '⌘' }}</span>
           <span class="font-mono text-[10px] font-bold text-ink/40 uppercase tracking-[0.2em] flex-1">{{ t('draw.tool_terminal') }}</span>
           <!-- 折叠指示器：展开时显示当前工具图标，折叠时显示 ▸ -->
           <span class="terminal-collapse-indicator" aria-hidden="true">
-            <span v-if="toolPanelCollapsed" class="terminal-current-icon">{{ tools.find(tool => tool.id === currentTool)?.icon }}</span>
+            <span v-if="toolPanelCollapsed" class="terminal-current-icon">{{ visibleTools.find(tool => tool.id === currentTool)?.icon }}</span>
             <span class="terminal-chevron" :class="{ 'terminal-chevron--collapsed': toolPanelCollapsed }">▾</span>
           </span>
         </div>
@@ -57,7 +62,7 @@
             <!-- 画笔工具按钮组 -->
             <div class="tool-grid">
               <button
-                v-for="tool in tools"
+                v-for="tool in visibleTools"
                 :key="tool.id"
                 class="tool-btn"
                 :class="{ 'tool-btn--active': currentTool === tool.id }"
@@ -74,12 +79,14 @@
             <div class="palette-section">
               <!-- 标题行（纯信息，不可折叠） -->
               <div class="palette-header">
-                <span class="font-mono text-[10px] text-ink/40 uppercase tracking-widest">COLOR</span>
+                <span class="font-mono text-[10px] text-ink/40 uppercase tracking-widest">
+                  {{ isChristmas ? `❄ ${t('draw.palette_christmas')}` : 'COLOR' }}
+                </span>
                 <!-- 当前色预览 + hex 值 -->
                 <div class="palette-color-info">
                   <span
                     class="color-preview"
-                    :style="{ background: strokeColor, border: strokeColor === '#FAF8F5' ? '2px solid #1A1A1A' : '2px solid ' + strokeColor }"
+                    :style="{ background: strokeColor, border: strokeColor === '#FAF8F5' || strokeColor === '#F6F8F7' ? '2px solid var(--border-glass-hover)' : '2px solid ' + strokeColor }"
                   ></span>
                   <span class="color-hex-label">{{ strokeColor.toUpperCase() }}</span>
                 </div>
@@ -88,11 +95,11 @@
               <!-- 色块网格 -->
               <div class="color-swatches">
                 <button
-                  v-for="c in DESIGN_COLORS"
+                  v-for="c in activePalette"
                   :key="c.hex"
                   class="swatch-btn"
                   :class="{ 'swatch-btn--active': strokeColor === c.hex }"
-                  :style="{ background: c.hex, borderColor: c.hex === '#FAF8F5' ? '#1A1A1A' : c.hex }"
+                  :style="{ background: c.hex, borderColor: c.hex === '#FAF8F5' || c.hex === '#F6F8F7' ? 'var(--border-glass-hover)' : c.hex }"
                   :title="c.name"
                   :aria-label="c.name"
                   @click="strokeColor = c.hex"
@@ -181,7 +188,12 @@
 
     <!-- ═══ 右侧 RECOGNITION STREAM（AI 终端 + 模型选择器）═══ -->
     <Transition name="panel-slide">
-      <div v-if="isDrawMode" class="recognition-stream" ref="recognitionStreamRef" :class="{ 'recognition--flash': guessFlash }">
+      <div
+        v-if="isDrawMode"
+        class="recognition-stream"
+        ref="recognitionStreamRef"
+        :class="{ 'recognition--flash': guessFlash, 'is-christmas': isChristmas }"
+      >
         <div class="stream-inner">
           <!-- 顶部色条 -->
           <div class="stream-stripe" :style="{ background: stripeColor }"></div>
@@ -234,13 +246,18 @@
     <!-- 未进入画图模式：DRAW 入口 -->
     <Transition name="ctrl-swap">
       <div v-if="!isDrawMode && !isDeepOverlayOpen" class="draw-entry-wrap">
-        <span class="draw-hint" aria-hidden="true">{{ t('draw.hint') }}</span>
-        <button class="draw-entry-btn" @click="enterDrawMode" :aria-label="t('draw.entry_aria')">
+        <span class="draw-hint" aria-hidden="true">{{ isChristmas ? t('draw.hint_christmas') : t('draw.hint') }}</span>
+        <button
+          class="draw-entry-btn"
+          :class="{ 'is-christmas': isChristmas }"
+          @click="enterDrawMode"
+          :aria-label="isChristmas ? t('draw.entry_label_christmas') : t('draw.entry_aria')"
+        >
           <span class="btn-marquee" aria-hidden="true">
             ✎ DRAW&nbsp;&nbsp;◈&nbsp;&nbsp;✎ DRAW&nbsp;&nbsp;◈&nbsp;&nbsp;✎ DRAW&nbsp;&nbsp;◈&nbsp;&nbsp;
           </span>
-          <span class="btn-label">{{ t('draw.entry_label') }}</span>
-          <span class="btn-icon-mobile" aria-hidden="true">✎</span>
+          <span class="btn-label">{{ isChristmas ? t('draw.entry_label_christmas') : t('draw.entry_label') }}</span>
+          <span class="btn-icon-mobile" aria-hidden="true">{{ isChristmas ? '❄' : '✎' }}</span>
         </button>
       </div>
     </Transition>
@@ -280,7 +297,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, provide, nextTick } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted, provide, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import CanvasBoard from '@/components/CanvasBoard.vue'
 import type { BrushTool } from '@/types/brush'
@@ -290,6 +307,7 @@ import SecurityPortal from '@/components/SecurityPortal.vue'
 import { useAdmin } from '@/composables/useAdmin'
 import { useDeepOverlay } from '@/composables/useDeepOverlay'
 import { useEasterEgg2 } from '@/composables/useEasterEgg2'
+import { useTheme } from '@/composables/useTheme'
 import {
   analyzeImage,
   selectedVisionModel,
@@ -299,6 +317,7 @@ import {
 } from '@/api/aiService'
 
 const { t } = useI18n()
+const { isChristmas, isDark } = useTheme()
 
 // ── Admin / Portal ────────────────────────────────────────────────────────────
 const { isAdmin } = useAdmin()
@@ -352,10 +371,18 @@ provide('streamAnchor', streamAnchor)
 
 // ── 画笔工具状态 ──────────────────────────────────────────────────────────────
 const tools = Object.entries(BRUSH_META).map(([id, meta]) => ({ id: id as BrushTool, icon: meta.icon, nameKey: `draw.tool_${id}` }))
+const visibleTools = computed(() =>
+  isChristmas.value ? tools : tools.filter((tool) => tool.id !== 'snow')
+)
 const currentTool = ref<BrushTool>('pencil')
 const strokeWidth = ref(4)
 const strokeOpacity = ref(1)
 const strokeColor = ref('#1A1A1A')
+
+function pickDefaultStrokeColor(): string {
+  if (!isChristmas.value) return '#1A1A1A'
+  return isDark.value ? '#E5B85B' : '#C83E3B'
+}
 
 // ── 调色板折叠状态（已废弃，改为整体工具栏折叠）──────────────────────────────
 const paletteCollapsed = ref(false)
@@ -378,6 +405,26 @@ const DESIGN_COLORS = [
   { hex: '#795548', name: 'Brown' },
   { hex: '#607D8B', name: 'Blue Grey' },
 ]
+
+// ── 北欧暖冬圣诞色板（12 色）──────────────────────────────────────────────────
+const CHRISTMAS_COLORS = [
+  { hex: '#C83E3B', name: 'Holly Berry' },
+  { hex: '#1E6B52', name: 'Nordic Spruce' },
+  { hex: '#D4A548', name: 'Champagne Gold' },
+  { hex: '#F6F8F7', name: 'Frost White' },
+  { hex: '#7EB6C9', name: 'Glacier Blue' },
+  { hex: '#8C4A32', name: 'Cinnamon' },
+  { hex: '#8B2323', name: 'Velvet Cranberry' },
+  { hex: '#144536', name: 'Deep Pine' },
+  { hex: '#F2DCA0', name: 'Candlelight' },
+  { hex: '#D97C8B', name: 'Winter Rose' },
+  { hex: '#16211E', name: 'Pine Ink' },
+  { hex: '#94A3B8', name: 'Silver Mist' },
+]
+
+const activePalette = computed(() =>
+  isChristmas.value ? CHRISTMAS_COLORS : DESIGN_COLORS
+)
 
 function onFreeColorInput(e: Event) {
   strokeColor.value = (e.target as HTMLInputElement).value
@@ -402,8 +449,22 @@ const aiGuess = ref('')
 const statusPhase = ref<'standby' | 'drawing' | 'uploading' | 'done'>('standby')
 const guessFlash = ref(false)
 
+watch([isChristmas, isDark], ([christmas]) => {
+  if (!christmas && currentTool.value === 'snow') {
+    currentTool.value = 'pencil'
+  }
+  if (strokesCount.value === 0) {
+    strokeColor.value = pickDefaultStrokeColor()
+  }
+})
+
 const COLORS = ['#FFD600', '#FF6B6B', '#2979FF', '#00E5A0']
 const stripeColor = computed(() => {
+  if (isChristmas.value) {
+    if (statusPhase.value === 'uploading') return '#C83E3B'
+    if (statusPhase.value === 'done') return '#2FA37C'
+    return '#D4A548'
+  }
   if (statusPhase.value === 'uploading') return '#FF6B6B'
   if (statusPhase.value === 'done') return '#00E5A0'
   if (statusPhase.value === 'drawing') return '#FFD600'
@@ -432,6 +493,9 @@ function onStroke() {
 
 // ── 模式控制 ──────────────────────────────────────────────────────────────────
 function enterDrawMode() {
+  if (strokesCount.value === 0) {
+    strokeColor.value = pickDefaultStrokeColor()
+  }
   isDrawMode.value = true
   statusPhase.value = 'standby'
   emit('drawMode', true)
@@ -1107,26 +1171,31 @@ onUnmounted(() => {
    ══════════════════════════════════════════════════════════ */
 .draw-entry-wrap {
   position: fixed;
-  bottom: 24px;
-  left: 24px;
+  bottom: 18px;
+  left: 20px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: 5px;
   z-index: 50;
 }
 .draw-entry-wrap--active { z-index: 60; }
 
 .draw-hint {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 600;
   color: var(--text-tertiary);
   letter-spacing: 0.1em;
   text-transform: uppercase;
+  background: var(--bg-glass-strong);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-glass);
+  border-radius: 9999px;
+  padding: 2px 9px;
   animation: float-hint 2.4s ease-in-out infinite;
   pointer-events: none;
-  padding-left: 6px;
   user-select: none;
 }
 .draw-hint--strokes {
@@ -1348,5 +1417,21 @@ onUnmounted(() => {
     padding: 4px 22px 4px 7px;
     background-position: right 6px center;
   }
+}
+
+/* ── Nordic Winter Glass Christmas accents ── */
+.tool-terminal.is-christmas,
+.recognition-stream.is-christmas .stream-inner,
+.draw-entry-btn.is-christmas {
+  border-color: rgba(229, 184, 91, 0.34);
+  box-shadow: var(--shadow-glass-hover), 0 0 0 1px rgba(229, 184, 91, 0.14);
+}
+.tool-terminal.is-christmas .terminal-chip {
+  background: var(--festive-gold-soft);
+  color: var(--festive-gold);
+}
+.draw-entry-btn.is-christmas:hover {
+  border-color: var(--festive-gold);
+  color: var(--festive-gold);
 }
 </style>

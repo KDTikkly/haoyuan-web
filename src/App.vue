@@ -24,7 +24,7 @@
             class="logo-icon flex-shrink-0 w-[18px] h-[18px] sm:w-[20px] sm:h-[20px]"
             aria-hidden="true"
           >
-            <rect x="5" y="5" width="13" height="13" rx="3" fill="#D97757" stroke="currentColor" stroke-width="1.8"/>
+            <rect x="5" y="5" width="13" height="13" rx="3" fill="var(--accent)" stroke="currentColor" stroke-width="1.8"/>
             <rect x="2" y="2" width="13" height="13" rx="3" fill="var(--bg-canvas)" stroke="currentColor" stroke-width="2"/>
             <circle cx="8.5" cy="8.5" r="1.8" fill="currentColor"/>
           </svg>
@@ -243,6 +243,23 @@
           <button
             type="button"
             class="glass-pill px-2.5 py-1 font-mono text-xs font-semibold"
+            :class="{ active: isChristmas }"
+            :aria-pressed="isChristmas"
+            :aria-label="isChristmas ? t('theme.christmas_on') : t('theme.christmas_off')"
+            :title="isChristmas
+              ? (isUsingLocalOverride ? `${t('theme.christmas_on')} · ${t('theme.christmas_local_hint')}` : t('theme.christmas_on'))
+              : (isUsingLocalOverride ? `${t('theme.christmas_off')} · ${t('theme.christmas_local_hint')}` : t('theme.christmas_off'))"
+            @click="toggleChristmas"
+          >
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M8 1.5V14.5M2.4 4.75L13.6 11.25M13.6 4.75L2.4 11.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M6.2 3L8 4.4L9.8 3M6.2 13L8 11.6L9.8 13" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="glass-pill px-2.5 py-1 font-mono text-xs font-semibold"
             :aria-label="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
             :title="isDark ? 'Light Mode' : 'Dark Mode'"
             @click="toggleTheme"
@@ -257,7 +274,8 @@
       <transition name="mobile-search-drop">
         <div
           v-if="mobileSearchOpen"
-          class="sm:hidden w-full border-b-[2px] border-ink bg-warm-white/98"
+          class="sm:hidden w-full border-b"
+          style="background: var(--bg-glass-strong); border-color: var(--border-glass);"
           v-click-outside="closeMobileSearch"
         >
           <div class="flex items-stretch" style="height:46px;">
@@ -270,10 +288,10 @@
               :aria-expanded="searchIsOpen"
               aria-autocomplete="list"
               aria-controls="mobile-search-list"
-              class="search-input flex-1 font-mono text-[13px] font-bold bg-warm-white text-ink
-                     border-r-0 border-[2px] border-ink
-                     px-4 py-0 outline-none
-                     focus:bg-[#FFFBE8]"
+              class="search-input flex-1 font-mono text-[13px] font-medium
+                     border-r-0 border-y-0 border-l-0
+                     px-4 py-0 outline-none"
+              style="background: var(--bg-glass); color: var(--text-primary);"
               :placeholder="locale === 'en' ? 'Search...' : '搜索...'"
               autocomplete="off"
               autocorrect="off"
@@ -286,15 +304,14 @@
               @keydown="onMobileSearchKeydown"
             />
             <button
-              class="flex-shrink-0 px-5 font-mono font-black text-[11px] tracking-widest uppercase
-                     bg-memphis-yellow border-[2px] border-ink
-                     active:bg-ink active:text-warm-white"
+              class="flex-shrink-0 px-5 font-mono font-semibold text-[11px] tracking-widest uppercase border-l"
+              style="background: var(--accent-soft); border-color: var(--border-glass); color: var(--accent);"
               aria-label="Search"
               @click.prevent="doSearch"
             >
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <circle cx="6.5" cy="6.5" r="4.5" stroke="#1A1A1A" stroke-width="2.5"/>
-                <line x1="10" y1="10" x2="15" y2="15" stroke="#1A1A1A" stroke-width="2.5" stroke-linecap="square"/>
+                <circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor" stroke-width="2"/>
+                <line x1="10" y1="10" x2="15" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
               </svg>
             </button>
           </div>
@@ -305,8 +322,8 @@
               v-if="searchIsOpen"
               id="mobile-search-list"
               role="listbox"
-              class="border-t border-ink/10 overflow-hidden"
-              style="background:#FAF8F5;"
+              class="border-t overflow-hidden"
+              style="background: var(--bg-glass-strong); border-color: var(--border-glass);"
             >
               <ul>
                 <li
@@ -389,7 +406,11 @@
         </div>
       </nav>
 
+      <NavbarFairyLights v-if="isChristmas" />
     </header>
+
+    <!-- Full-screen Nordic Winter Snowfall (Christmas mode) -->
+    <ChristmasSnow v-if="isChristmas" />
 
     <!-- Draw Canvas Background (global) -->
     <MemphisGameBg ref="drawBgRef" @drawMode="onDrawMode" />
@@ -427,7 +448,7 @@
 
     <!-- Footer -->
     <footer
-      class="border-t pt-8 pb-24 md:py-8 px-6 transition-all duration-500"
+      class="border-t pt-8 pb-24 px-6 transition-all duration-500"
       style="border-color: var(--border-glass);"
       :class="isDrawActive ? 'blur-[8px] brightness-[0.55]' : ''"
     >
@@ -436,6 +457,7 @@
         <div class="flex items-center gap-3">
           <span class="inline-block w-2.5 h-2.5 rounded-full" style="background: var(--status-green);"></span>
           <span class="inline-block w-2.5 h-2.5 rounded-full" style="background: var(--accent);"></span>
+          <span v-if="isChristmas" class="inline-block w-2.5 h-2.5 rounded-full" style="background: var(--festive-gold);"></span>
         </div>
       </div>
     </footer>
@@ -451,41 +473,26 @@ import ChatWidget from '@/components/ChatWidget.vue'
 import MemphisGameBg from '@/components/MemphisGameBg.vue'
 import CookieConsent from '@/components/CookieConsent.vue'
 import DeveloperLoginModal from '@/components/admin/DeveloperLoginModal.vue'
+import ChristmasSnow from '@/components/ChristmasSnow.vue'
+import NavbarFairyLights from '@/components/NavbarFairyLights.vue'
 import { useGlobalSearch } from '@/composables/useGlobalSearch'
 import { useDeveloperAuth } from '@/composables/useDeveloperAuth'
+import { useTheme } from '@/composables/useTheme'
 
 const { t, locale } = useI18n()
 const router = useRouter()
 const { isDeveloper, initAuth, openLoginModal, logoutDeveloper } = useDeveloperAuth()
 
-// ── 明暗主题切换（同步 :root.dark 与 localStorage）──
-const THEME_KEY = 'haoyuan-theme'
-const isDark = ref(false)
-
-function applyTheme(dark) {
-  isDark.value = dark
-  if (typeof document !== 'undefined') {
-    document.documentElement.classList.toggle('dark', dark)
-  }
-}
-
-function toggleTheme() {
-  const next = !isDark.value
-  applyTheme(next)
-  try {
-    localStorage.setItem(THEME_KEY, next ? 'dark' : 'light')
-  } catch { /* ignore */ }
-}
-
-// 初始化主题（优先读用户偏好，否则跟随系统）
-try {
-  const saved = localStorage.getItem(THEME_KEY)
-  if (saved === 'dark' || saved === 'light') {
-    applyTheme(saved === 'dark')
-  } else if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
-    applyTheme(true)
-  }
-} catch { /* ignore */ }
+// ── 双维度正交主题（appearance: light/dark × skin: default/christmas）──
+const {
+  isDark,
+  isChristmas,
+  isUsingLocalOverride,
+  initTheme,
+  toggleTheme,
+  toggleChristmas,
+} = useTheme()
+initTheme()
 
 // ── 搜索框动态 placeholder ──
 // 语气低调、功能引导型，吸引力弱于画板 / AI agent 入口
@@ -697,7 +704,7 @@ const navLinks = [
     to: '/projects',
     labelKey: 'nav.projects',
     // 厚重方块叠加
-    icon: `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" class="brutalist-icon"><rect x="1" y="5" width="8" height="8" stroke="currentColor" stroke-width="2.5"/><rect x="5" y="1" width="8" height="8" stroke="currentColor" stroke-width="2.5" fill="#FAF8F5"/></svg>`,
+    icon: `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" class="brutalist-icon"><rect x="1" y="5" width="8" height="8" stroke="currentColor" stroke-width="2.5"/><rect x="5" y="1" width="8" height="8" stroke="currentColor" stroke-width="2.5" fill="var(--bg-canvas)"/></svg>`,
   },
   {
     to: '/gaming',
@@ -769,16 +776,16 @@ const navLinks = [
 }
 .gs-row:hover,
 .gs-row--active {
-  background: #FFD600;
+  background: var(--accent-soft);
 }
 .gs-row--active .font-mono,
 .gs-row--active span,
 .gs-row--active p {
-  color: #1A1A1A !important;
+  color: var(--text-primary) !important;
   opacity: 1 !important;
 }
 .gs-web-row {
-  background: #1A1A1A06;
+  background: var(--surface-pill);
 }
 .gs-web-row:hover,
 .gs-web-row.gs-row--active {

@@ -11,7 +11,7 @@
     ref="canvasRef"
     class="board-canvas"
     :class="{ 'board-canvas--active': isActive, 'board-canvas--pencil': isPencilDevice }"
-    style="touch-action: none;"
+    :style="{ touchAction: 'none', background: canvasBgColor }"
     @pointerdown="onPointerDown"
     @pointermove="onPointerMove"
     @pointerup="onPointerUp"
@@ -36,6 +36,14 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import type { BrushTool } from '@/types/brush'
+import { useTheme } from '@/composables/useTheme'
+
+const { isChristmas, isDark } = useTheme()
+
+const canvasBgColor = computed(() => {
+  if (!isChristmas.value) return '#FAF8F5'
+  return isDark.value ? '#111B18' : '#F4F8F7'
+})
 
 // ── Props ─────────────────────────────────────────────────────────────────────
 const props = withDefaults(defineProps<{
@@ -67,13 +75,15 @@ const cursorY = ref(0)
 const cursorPressure = ref(0.5)         // 实时压力（用于预览环大小）
 
 let lastX = 0; let lastY = 0
+let lastSnowX = -9999; let lastSnowY = -9999
 let strokesTotal = 0
 let lastPressure = 0.5
 let lastTiltX = 0; let lastTiltY = 0
 
 // ── 悬停光标样式（用 transform 代替 top/left，零延迟跟随）──────────────────
 const cursorStyle = computed(() => {
-  const size = Math.max(8, props.strokeWidth * (isPencilDevice.value ? cursorPressure.value * 2 + 0.5 : 1))
+  const baseMult = props.tool === 'snow' ? 2.2 : 1
+  const size = Math.max(8, props.strokeWidth * baseMult * (isPencilDevice.value ? cursorPressure.value * 2 + 0.5 : 1))
   return {
     // transform 走 GPU compositor，不触发 layout/paint，实现真正零延迟
     transform: `translate(${cursorX.value}px, ${cursorY.value}px) translate(-50%, -50%)`,
@@ -198,6 +208,81 @@ function drawEraser(ctx: CanvasRenderingContext2D, x: number, y: number, pressur
   ctx.globalCompositeOperation = 'source-over'
 }
 
+// ── 雪花星尘笔刷（圣诞季节专属）──────────────────────────────────────────────
+function drawSnowflakeGlyph(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string) {
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.rotate(Math.random() * Math.PI)
+  ctx.strokeStyle = color
+  ctx.lineWidth = Math.max(1, r * 0.14)
+  ctx.lineCap = 'round'
+  ctx.beginPath()
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3
+    const cx = Math.cos(a)
+    const sy = Math.sin(a)
+    ctx.moveTo(0, 0)
+    ctx.lineTo(cx * r, sy * r)
+    const tb = r * 0.56
+    const tl = r * 0.28
+    ctx.moveTo(cx * tb, sy * tb)
+    ctx.lineTo(cx * tb + Math.cos(a + 0.58) * tl, sy * tb + Math.sin(a + 0.58) * tl)
+    ctx.moveTo(cx * tb, sy * tb)
+    ctx.lineTo(cx * tb + Math.cos(a - 0.58) * tl, sy * tb + Math.sin(a - 0.58) * tl)
+  }
+  ctx.stroke()
+  ctx.restore()
+}
+
+function drawStarGlint(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string) {
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.fillStyle = color
+  ctx.beginPath()
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4
+    const rad = i % 2 === 0 ? r : r * 0.28
+    const px = Math.cos(a) * rad
+    const py = Math.sin(a) * rad
+    if (i === 0) ctx.moveTo(px, py)
+    else ctx.lineTo(px, py)
+  }
+  ctx.closePath()
+  ctx.fill()
+  ctx.restore()
+}
+
+function drawSnow(ctx: CanvasRenderingContext2D, x: number, y: number, pressure: number) {
+  const minGap = Math.max(10, props.strokeWidth * 2.2)
+  const dist = Math.hypot(x - lastSnowX, y - lastSnowY)
+  if (dist < minGap) return
+  lastSnowX = x
+  lastSnowY = y
+
+  const baseR = Math.max(5, props.strokeWidth * (1.2 + pressure * 1.1))
+  const spread = baseR * 0.85
+  const ox = (Math.random() - 0.5) * spread
+  const oy = (Math.random() - 0.5) * spread
+  const color = getDrawColor(props.tool)
+
+  ctx.globalCompositeOperation = 'source-over'
+  ctx.globalAlpha = Math.max(0.25, props.strokeOpacity * (0.72 + Math.random() * 0.28))
+
+  if (Math.random() < 0.7) {
+    drawSnowflakeGlyph(ctx, x + ox, y + oy, baseR, color)
+  } else {
+    drawStarGlint(ctx, x + ox, y + oy, baseR * 0.78, color)
+  }
+
+  // Soft accompanying frost speck
+  ctx.globalAlpha = props.strokeOpacity * (0.28 + Math.random() * 0.25)
+  ctx.fillStyle = isDark.value ? '#E5B85B' : '#7EB6C9'
+  ctx.beginPath()
+  ctx.arc(x - ox * 0.8, y - oy * 0.8, Math.max(1.2, baseR * 0.16), 0, Math.PI * 2)
+  ctx.fill()
+  ctx.globalAlpha = 1
+}
+
 // ── 绘制分发 ──────────────────────────────────────────────────────────────────
 function drawStroke(ctx: CanvasRenderingContext2D, x: number, y: number, pressure: number, tiltX: number, tiltY: number) {
   try {
@@ -205,6 +290,7 @@ function drawStroke(ctx: CanvasRenderingContext2D, x: number, y: number, pressur
       case 'pencil':      drawPencil(ctx, x, y, pressure, tiltX, tiltY); break
       case 'marker':      drawMarker(ctx, x, y, pressure); break
       case 'highlighter': drawHighlighter(ctx, x, y, pressure); break
+      case 'snow':        drawSnow(ctx, x, y, pressure); break
       case 'eraser':      drawEraser(ctx, x, y, pressure); break
     }
   } catch { /* ignore */ }
@@ -228,6 +314,7 @@ function onPointerDown(e: PointerEvent) {
   const ctx = getCtx(); if (!ctx) return
   const { x, y, pressure, tiltX, tiltY } = relPos(e)
   lastX = x; lastY = y; lastPressure = pressure
+  lastSnowX = -9999; lastSnowY = -9999
   lastTiltX = tiltX; lastTiltY = tiltY
   ctx.beginPath()
   ctx.moveTo(x, y)
@@ -294,7 +381,7 @@ let _dotGridH = 0
 
 function drawDotGrid(ctx: CanvasRenderingContext2D, w: number, h: number) {
   ctx.clearRect(0, 0, w, h)
-  ctx.fillStyle = '#FAF8F5'
+  ctx.fillStyle = canvasBgColor.value
   ctx.fillRect(0, 0, w, h)
   // 如果尺寸变化，重新构建 Path2D
   if (!_dotGridPath || _dotGridW !== w || _dotGridH !== h) {
@@ -309,8 +396,24 @@ function drawDotGrid(ctx: CanvasRenderingContext2D, w: number, h: number) {
     _dotGridW = w
     _dotGridH = h
   }
-  ctx.fillStyle = '#1A1A1A14'
-  ctx.fill(_dotGridPath)
+  if (isChristmas.value) {
+    ctx.fillStyle = isDark.value ? 'rgba(229, 184, 91, 0.14)' : 'rgba(30, 107, 82, 0.11)'
+    ctx.fill(_dotGridPath)
+    // Sparse, ultra-faint geometric snowflake watermarks along outer margins only
+    const watermarkColor = isDark.value ? 'rgba(229, 184, 91, 0.08)' : 'rgba(30, 107, 82, 0.07)'
+    const marks: Array<[number, number, number]> = [
+      [w * 0.12, h * 0.24, 22],
+      [w * 0.88, h * 0.22, 18],
+      [w * 0.16, h * 0.78, 16],
+      [w * 0.86, h * 0.76, 24],
+    ]
+    for (const [mx, my, mr] of marks) {
+      drawSnowflakeGlyph(ctx, mx, my, mr, watermarkColor)
+    }
+  } else {
+    ctx.fillStyle = '#1A1A1A14'
+    ctx.fill(_dotGridPath)
+  }
 }
 
 // ── Canvas 尺寸自适应 ─────────────────────────────────────────────────────────
@@ -328,10 +431,18 @@ function resizeCanvas() {
   }
 }
 
-// ── 监听工具变化 ───────────────────────────────────────────────────────────────
+// ── 监听工具与主题变化 ─────────────────────────────────────────────────────────
 watch(() => props.tool, () => {
   const c = getCanvas(); if (!c) return
   c.style.cursor = 'none' // 统一用自定义光标
+})
+
+watch([isChristmas, isDark], () => {
+  if (strokesTotal === 0) {
+    const c = getCanvas(); if (!c) return
+    const ctx = c.getContext('2d'); if (!ctx) return
+    drawDotGrid(ctx, c.width, c.height)
+  }
 })
 
 // ── 生命周期 ──────────────────────────────────────────────────────────────────

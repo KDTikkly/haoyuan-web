@@ -8,7 +8,7 @@
   -->
   <section
     ref="sectionEl"
-    class="relative h-screen grid-bg flex flex-col items-center justify-center overflow-hidden px-6"
+    class="relative min-h-[calc(100svh-100px)] pt-6 lg:pt-8 pb-24 lg:pb-28 grid-bg flex flex-col items-center justify-center overflow-hidden px-6"
   >
 
     <!-- ── Interactive SVG Memphis geometry canvas ── -->
@@ -18,38 +18,58 @@
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <g ref="dotGrid" opacity="0.25">
-        <circle v-for="(d, i) in dotGridPts" :key="`d${i}`" :cx="d.x" :cy="d.y" r="3" fill="#1A1A1A" />
+      <g ref="dotGrid" :opacity="isDark ? 0.16 : 0.22">
+        <circle v-for="(d, i) in dotGridPts" :key="`d${i}`" :cx="d.x" :cy="d.y" r="2.6" :fill="isChristmas ? 'var(--text-primary)' : '#1A1A1A'" />
       </g>
 
       <circle ref="shapeCircle" cx="80%" cy="20%" r="90"
-              fill="none" stroke="#FFD600" stroke-width="4" opacity="0.7" />
+              fill="none" :stroke="isChristmas ? 'var(--festive-gold)' : '#FFD600'" stroke-width="4" opacity="0.65" />
       <path ref="shapeHalf" d="M120,480 A80,80 0 0,1 280,480 Z"
-            fill="#FF6B6B" opacity="0.55" />
+            :fill="isChristmas ? 'var(--accent)' : '#FF6B6B'" :opacity="isChristmas ? 0.28 : 0.55" />
       <polygon ref="shapeTri" points="1140,675 1275,855 1005,855"
-               fill="none" stroke="#2979FF" stroke-width="3" opacity="0.6" />
+               fill="none" :stroke="isChristmas ? 'var(--festive-green)' : '#2979FF'" stroke-width="3" opacity="0.55" />
       <path ref="shapeWave"
             d="M-40,200 Q80,150 200,200 Q320,250 440,200 Q560,150 680,200 Q800,250 920,200 Q1040,150 1160,200 Q1280,250 1400,200"
-            fill="none" stroke="#00E5A0" stroke-width="3" stroke-dasharray="12 8" opacity="0.45" />
-      <rect ref="sq1" x="15%" y="60%" width="22" height="22" fill="#7C4DFF" stroke="#1A1A1A" stroke-width="2" opacity="0.6" />
-      <rect ref="sq2" x="60%" y="12%" width="16" height="16" fill="#FFD600" stroke="#1A1A1A" stroke-width="2" opacity="0.7" />
+            fill="none" :stroke="isChristmas ? 'var(--festive-green)' : '#00E5A0'" stroke-width="3" stroke-dasharray="12 8" opacity="0.4" />
+      <rect ref="sq1" x="15%" y="60%" width="22" height="22"
+            :fill="isChristmas ? 'var(--festive-gold)' : '#7C4DFF'"
+            :stroke="isChristmas ? 'var(--border-glass)' : '#1A1A1A'" stroke-width="2" opacity="0.55" />
+      <rect ref="sq2" x="60%" y="12%" width="16" height="16"
+            :fill="isChristmas ? 'var(--accent)' : '#FFD600'"
+            :stroke="isChristmas ? 'var(--border-glass)' : '#1A1A1A'" stroke-width="2" opacity="0.6" />
       <g ref="shapeX" :transform="`translate(${vw * 0.88}, ${vh * 0.65})`">
-        <line x1="-15" y1="0" x2="15" y2="0" stroke="#FF4081" stroke-width="3" />
-        <line x1="0" y1="-15" x2="0" y2="15" stroke="#FF4081" stroke-width="3" />
+        <line x1="-15" y1="0" x2="15" y2="0" :stroke="isChristmas ? 'var(--festive-gold)' : '#FF4081'" stroke-width="3" />
+        <line x1="0" y1="-15" x2="0" y2="15" :stroke="isChristmas ? 'var(--festive-gold)' : '#FF4081'" stroke-width="3" />
+      </g>
+
+      <!-- Subtle Nordic geometric snowflakes in Christmas mode -->
+      <g v-if="isChristmas" opacity="0.32" :stroke="isDark ? '#E5B85B' : '#7EB6C9'" stroke-linecap="round">
+        <g transform="translate(140 160) scale(1.1)">
+          <path d="M0 -18V18M-15.6 -9L15.6 9M15.6 -9L-15.6 9" stroke-width="1.6"/>
+          <circle cx="0" cy="0" r="3" fill="none" stroke-width="1.2"/>
+        </g>
+        <g transform="translate(960 120) scale(0.85)">
+          <path d="M0 -18V18M-15.6 -9L15.6 9M15.6 -9L-15.6 9" stroke-width="1.8"/>
+          <circle cx="0" cy="0" r="3.5" fill="none" stroke-width="1.2"/>
+        </g>
+        <g transform="translate(1240 420) scale(0.95)">
+          <path d="M0 -18V18M-15.6 -9L15.6 9M15.6 -9L-15.6 9" stroke-width="1.6"/>
+          <circle cx="0" cy="0" r="3" fill="none" stroke-width="1.2"/>
+        </g>
       </g>
     </svg>
 
     <!-- ── Mouse parallax overlay shapes ── -->
     <div ref="parallaxLayer" class="pointer-events-none absolute inset-0 hidden sm:block" style="will-change:transform;">
       <div ref="floatCircle"
-           class="absolute top-[18%] right-[8%] w-28 h-28 rounded-full border-4 border-memphis-yellow bg-transparent"
-           style="will-change:transform;" />
+           class="absolute top-[18%] right-[8%] w-28 h-28 rounded-full border-4 bg-transparent"
+           :style="{ borderColor: isChristmas ? 'var(--festive-gold)' : '#FFD600', opacity: isChristmas ? 0.55 : 1, willChange: 'transform' }" />
       <div ref="floatSquare"
-           class="absolute bottom-[22%] left-[6%] w-16 h-16 border-4 border-ink bg-memphis-blue"
-           style="will-change:transform; transform:rotate(20deg);" />
+           class="absolute bottom-[22%] left-[6%] w-16 h-16 border-4"
+           :style="{ borderColor: isChristmas ? 'var(--border-glass-hover)' : 'var(--text-primary)', background: isChristmas ? 'var(--festive-green)' : '#2979FF', opacity: isChristmas ? 0.45 : 1, willChange: 'transform', transform: 'rotate(20deg)' }" />
       <div ref="floatTriDot"
-           class="absolute top-[55%] right-[18%] w-8 h-8 rounded-full bg-memphis-coral border-[3px] border-ink"
-           style="will-change:transform;" />
+           class="absolute top-[55%] right-[18%] w-8 h-8 rounded-full border-[3px]"
+           :style="{ background: isChristmas ? 'var(--accent)' : '#D97757', borderColor: isChristmas ? 'var(--festive-gold)' : 'var(--text-primary)', willChange: 'transform' }" />
     </div>
 
     <!-- ── Hero copy ── -->
@@ -64,12 +84,76 @@
       <div class="flex-1 min-w-0 text-center md:text-left md:pr-12 lg:pr-20 xl:pr-28">
 
         <!-- Avatar + eyebrow row：横向紧凑布局 -->
-        <div class="flex items-center justify-center md:justify-start gap-3 mb-5">
-          <img
-            src="/assets/images/avatar.jpg"
-            alt="avatar"
-            class="w-16 h-16 md:w-24 md:h-24 lg:w-28 lg:h-28 rounded-full border-[3px] border-ink shadow-[4px_4px_0_0_#FFD600] object-cover object-top flex-shrink-0"
-          />
+        <div class="flex items-center justify-center md:justify-start gap-3 mb-4">
+          <div class="relative flex-shrink-0 group">
+            <img
+              src="/assets/images/avatar.jpg"
+              alt="avatar"
+              class="w-16 h-16 md:w-20 md:h-20 lg:w-24 lg:h-24 rounded-full object-cover object-top flex-shrink-0 transition-all duration-300"
+              :class="isChristmas
+                ? 'border-[2.5px]'
+                : 'border-[3px] border-ink shadow-[4px_4px_0_0_#FFD600]'"
+              :style="isChristmas
+                ? { borderColor: 'var(--festive-gold)', boxShadow: '0 0 0 4px var(--festive-gold-soft), 0 10px 24px -6px rgba(200, 62, 59, 0.28)' }
+                : undefined"
+            />
+            <!-- Minimalist Nordic Santa Hat (Christmas mode easter egg) -->
+            <svg
+              v-if="isChristmas"
+              class="santa-hat pointer-events-none select-none absolute -top-4 -left-2.5 md:-top-5 md:-left-3 w-11 h-11 md:w-14 md:h-14 lg:w-[66px] lg:h-[66px]"
+              viewBox="0 0 80 68"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="nordic-hat-grad" x1="16" y1="12" x2="60" y2="48" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#D64541" />
+                  <stop offset="100%" stop-color="#9B2624" />
+                </linearGradient>
+              </defs>
+              <!-- Hat crown folded gracefully to the right -->
+              <path
+                d="M14 48 C18 22, 38 10, 56 16 C64 19, 68 26, 65 34 C60 28, 52 25, 47 28 C52 34, 56 41, 56 47 Z"
+                fill="url(#nordic-hat-grad)"
+                stroke="#7A1D1B"
+                stroke-width="1.4"
+                stroke-linejoin="round"
+              />
+              <!-- Subtle highlight fold -->
+              <path
+                d="M24 41 C28 24, 41 18, 52 20"
+                stroke="rgba(255,255,255,0.22)"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+              <!-- Snow-ivory brim -->
+              <rect
+                x="10"
+                y="43"
+                width="49"
+                height="11"
+                rx="5.5"
+                fill="#F8FAF9"
+                stroke="rgba(24,42,36,0.16)"
+                stroke-width="1.2"
+              />
+              <!-- Tiny champagne-gold 4-point star pin -->
+              <path
+                d="M44 45.2 L44.9 47.6 L47.3 48.5 L44.9 49.4 L44 51.8 L43.1 49.4 L40.7 48.5 L43.1 47.6 Z"
+                fill="#E5B85B"
+              />
+              <!-- Dangling soft snow pom-pom -->
+              <circle
+                cx="66.5"
+                cy="35"
+                r="6.2"
+                fill="#F8FAF9"
+                stroke="rgba(24,42,36,0.14)"
+                stroke-width="1.2"
+              />
+            </svg>
+          </div>
           <div class="flex flex-col items-start gap-1">
             <div class="glass-pill active px-3 py-1 font-mono text-xs font-semibold">
               <span class="w-1.5 h-1.5 rounded-full animate-pulse" style="background: var(--status-green);"></span>
@@ -82,7 +166,7 @@
         </div>
 
         <!-- Main heading — ScrambleText targets -->
-        <h1 class="font-display font-bold text-5xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl leading-[0.92] tracking-tight text-ink mb-4">
+        <h1 class="font-display font-bold text-5xl sm:text-6xl md:text-6xl lg:text-7xl xl:text-[5.25rem] leading-[0.94] tracking-tight text-ink mb-4">
           <span ref="sloganLine1" class="block" style="opacity:0;">{{ $t('hero.line1') }}</span>
           <span class="block" style="opacity:0;" ref="sloganLine2">{{ $t('hero.line2') }}</span>
           <span class="block relative">
@@ -92,7 +176,7 @@
         </h1>
 
         <!-- Sub-headline -->
-        <p ref="subText" class="font-sans text-sm sm:text-base md:text-lg lg:text-xl text-ink-light max-w-sm mx-auto md:mx-0 md:max-w-lg leading-relaxed mb-6" style="opacity:0;">
+        <p ref="subText" class="font-sans text-sm sm:text-base md:text-lg lg:text-xl text-ink-light max-w-sm mx-auto md:mx-0 md:max-w-lg leading-relaxed mb-5" style="opacity:0;">
           {{ $t('hero.sub1') }}<br/>{{ $t('hero.sub2') }}
         </p>
 
@@ -203,7 +287,7 @@
     </div>
 
     <!-- ── Scroll hint ── -->
-    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 hidden sm:flex flex-col items-center gap-2 font-mono text-xs" style="color: var(--text-muted);">
+    <div class="absolute bottom-5 left-1/2 -translate-x-1/2 hidden sm:flex flex-col items-center gap-2 font-mono text-xs" style="color: var(--text-muted);">
       <span>{{ $t('hero.scroll') }}</span>
       <span class="w-2 h-6 rounded-full border relative overflow-hidden" style="border-color: var(--border-glass-hover);">
         <span class="absolute top-0.5 left-0.5 right-0.5 h-2 rounded-full animate-bounce" style="background: var(--accent);"></span>
@@ -218,10 +302,12 @@ import { useWindowSize } from '@vueuse/core'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useI18n } from 'vue-i18n'
+import { useTheme } from '@/composables/useTheme'
 
 gsap.registerPlugin(ScrollTrigger)
 
 const { t, locale } = useI18n()
+const { isDark, isChristmas } = useTheme()
 const { width: vw, height: vh } = useWindowSize()
 
 // ── Refs ──────────────────────────────────────────────────────────────
@@ -247,9 +333,9 @@ const floatTriDot  = ref(null)
 
 // ── Info panel data ───────────────────────────────────────────────────
 const heroStats = computed(() => [
-  { value: '8+', label: locale.value === 'en' ? 'Projects' : '项目',      color: '#FFD600' },
-  { value: '3+', label: locale.value === 'en' ? 'Years Exp' : '年经验',   color: '#2979FF' },
-  { value: '5K+', label: locale.value === 'en' ? 'Code Hrs' : '代码时长', color: '#00E5A0' },
+  { value: '8+', label: locale.value === 'en' ? 'Projects' : '项目',      color: isChristmas.value ? 'var(--festive-gold)' : '#FFD600' },
+  { value: '3+', label: locale.value === 'en' ? 'Years Exp' : '年经验',   color: isChristmas.value ? 'var(--accent)' : '#2979FF' },
+  { value: '5K+', label: locale.value === 'en' ? 'Code Hrs' : '代码时长', color: isChristmas.value ? 'var(--status-green)' : '#00E5A0' },
 ])
 
 const techTags = [
@@ -275,7 +361,7 @@ const quickLinks = [
     to: '/projects',
     label: '作品集',
     labelEn: 'Projects',
-    icon: `<svg width="12" height="12" viewBox="0 0 14 14" fill="none"><rect x="1" y="5" width="8" height="8" stroke="currentColor" stroke-width="2.5"/><rect x="5" y="1" width="8" height="8" stroke="currentColor" stroke-width="2.5" fill="#FAF8F5"/></svg>`,
+    icon: `<svg width="12" height="12" viewBox="0 0 14 14" fill="none"><rect x="1" y="5" width="8" height="8" stroke="currentColor" stroke-width="2.5"/><rect x="5" y="1" width="8" height="8" stroke="currentColor" stroke-width="2.5" fill="var(--bg-canvas)"/></svg>`,
   },
   {
     to: '/gaming',
@@ -445,3 +531,24 @@ function onMouseMove(e) {
 onMounted(() => window.addEventListener('mousemove', onMouseMove))
 onUnmounted(() => window.removeEventListener('mousemove', onMouseMove))
 </script>
+
+<style scoped>
+.santa-hat {
+  transform: rotate(-14deg);
+  transform-origin: 42% 82%;
+  filter: drop-shadow(0 3px 6px rgba(24, 42, 36, 0.22));
+  transition: transform 0.28s var(--ease-spring, cubic-bezier(0.22, 1.18, 0.36, 1));
+}
+
+.group:hover .santa-hat {
+  transform: rotate(-8deg) translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .santa-hat,
+  .group:hover .santa-hat {
+    transform: rotate(-14deg);
+    transition: none;
+  }
+}
+</style>

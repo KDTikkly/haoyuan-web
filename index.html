@@ -34,6 +34,26 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('haoyuan-theme');
+          var dark = saved === 'dark' || (saved !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) document.documentElement.classList.add('dark');
+          var globalSkin = localStorage.getItem('haoyuan-global-skin-cache');
+          if (globalSkin !== 'default' && globalSkin !== 'christmas') globalSkin = 'default';
+          var skin = globalSkin;
+          var rawOverride = localStorage.getItem('haoyuan-skin-override');
+          if (rawOverride) {
+            var ov = JSON.parse(rawOverride);
+            if (ov && (ov.skin === 'default' || ov.skin === 'christmas') && ov.baseGlobal === globalSkin) {
+              skin = ov.skin;
+            }
+          }
+          if (skin === 'christmas') document.documentElement.setAttribute('data-theme', 'christmas');
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="app"></div>

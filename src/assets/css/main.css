@@ -24,6 +24,10 @@
   --status-green: #10B981;
   --status-amber: #F59E0B;
   --status-red: #EF4444;
+  --festive-gold: #D97757;
+  --festive-gold-soft: rgba(217, 119, 87, 0.16);
+  --festive-green: #10B981;
+  --festive-green-soft: rgba(16, 185, 129, 0.14);
   --shadow-glass: 0 4px 20px -2px rgba(24, 24, 27, 0.06), 0 1px 3px rgba(24, 24, 27, 0.04);
   --shadow-glass-hover: 0 12px 28px -4px rgba(24, 24, 27, 0.10), 0 4px 12px -2px rgba(217, 119, 87, 0.12);
 
@@ -57,8 +61,63 @@
   --accent: #D97757;
   --accent-soft: rgba(217, 119, 87, 0.16);
   --status-green: #10B981;
+  --festive-gold: #D97757;
+  --festive-gold-soft: rgba(217, 119, 87, 0.16);
+  --festive-green: #10B981;
+  --festive-green-soft: rgba(16, 185, 129, 0.14);
   --shadow-glass: 0 4px 24px -2px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   --shadow-glass-hover: 0 14px 32px -4px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+/* ════════════════════════════════════════════
+   Nordic Winter Glass — Christmas Skin (Option A)
+   Light: Snow-Day Frosted Paper (#F5F8F7)
+   Dark : Hearth & Deep Pine Night (#0F1614)
+════════════════════════════════════════════ */
+:root[data-theme="christmas"] {
+  --bg-canvas: #F5F8F7;
+  --bg-glass: rgba(255, 255, 255, 0.76);
+  --bg-glass-strong: rgba(250, 252, 251, 0.88);
+  --bg-glass-modal: rgba(252, 254, 253, 0.92);
+  --surface-pill: rgba(24, 38, 34, 0.048);
+  --border-glass: rgba(24, 42, 36, 0.09);
+  --border-glass-hover: rgba(200, 62, 59, 0.42);
+  --text-primary: #16211E;
+  --text-secondary: #465651;
+  --text-muted: #6B7B76;
+  --text-tertiary: #6B7B76;
+  --accent: #C83E3B;
+  --accent-soft: rgba(200, 62, 59, 0.13);
+  --status-green: #1E6B52;
+  --festive-gold: #C69749;
+  --festive-gold-soft: rgba(198, 151, 73, 0.18);
+  --festive-green: #1E6B52;
+  --festive-green-soft: rgba(30, 107, 82, 0.14);
+  --shadow-glass: 0 4px 20px -2px rgba(20, 42, 36, 0.06), 0 1px 3px rgba(20, 42, 36, 0.04);
+  --shadow-glass-hover: 0 12px 28px -4px rgba(20, 42, 36, 0.10), 0 4px 12px -2px rgba(198, 151, 73, 0.16);
+}
+
+:root.dark[data-theme="christmas"] {
+  --bg-canvas: #0F1614;
+  --bg-glass: rgba(22, 33, 29, 0.72);
+  --bg-glass-strong: rgba(19, 29, 26, 0.86);
+  --bg-glass-modal: rgba(17, 26, 23, 0.90);
+  --surface-pill: rgba(244, 247, 245, 0.065);
+  --border-glass: rgba(229, 184, 91, 0.14);
+  --border-glass-hover: rgba(224, 90, 84, 0.50);
+  --text-primary: #F3F5F2;
+  --text-secondary: #A9B7B2;
+  --text-muted: #74857F;
+  --text-tertiary: #83948E;
+  --accent: #E05A54;
+  --accent-soft: rgba(224, 90, 84, 0.18);
+  --status-green: #2FA37C;
+  --festive-gold: #E5B85B;
+  --festive-gold-soft: rgba(229, 184, 91, 0.20);
+  --festive-green: #2FA37C;
+  --festive-green-soft: rgba(47, 163, 124, 0.18);
+  --shadow-glass: 0 4px 24px -2px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(229, 184, 91, 0.08);
+  --shadow-glass-hover: 0 14px 32px -4px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(229, 184, 91, 0.16), 0 0 20px -6px rgba(229, 184, 91, 0.18);
 }
 
 /* ── Global base ── */
@@ -87,6 +146,22 @@ body {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
+/* Subtle Nordic Winter atmospheric canvas washes */
+:root[data-theme="christmas"] body {
+  background-image:
+    radial-gradient(ellipse 80% 42% at 15% -6%, rgba(30, 107, 82, 0.06), transparent 65%),
+    radial-gradient(ellipse 70% 38% at 88% 0%, rgba(198, 151, 73, 0.08), transparent 60%);
+  background-attachment: fixed;
+}
+
+:root.dark[data-theme="christmas"] body {
+  background-image:
+    radial-gradient(ellipse 85% 46% at 18% -8%, rgba(47, 163, 124, 0.11), transparent 65%),
+    radial-gradient(ellipse 72% 40% at 85% 0%, rgba(229, 184, 91, 0.09), transparent 60%),
+    radial-gradient(ellipse 60% 35% at 50% 108%, rgba(224, 90, 84, 0.06), transparent 65%);
+  background-attachment: fixed;
+}
+
 /* Dark mode compatibility overrides for legacy Tailwind utilities */
 :root.dark .text-ink { color: var(--text-primary); }
 :root.dark .text-ink\/80 { color: rgba(244, 244, 240, 0.85); }
@@ -97,6 +172,27 @@ body {
 :root.dark .bg-warm-white { background-color: #1C1C1A; }
 :root.dark .bg-warm-beige { background-color: #222220; }
 :root.dark .border-ink { border-color: rgba(255, 255, 255, 0.14); }
+
+/* Christmas theme compatibility overrides for legacy Tailwind utilities */
+:root[data-theme="christmas"] .text-ink { color: var(--text-primary); }
+:root[data-theme="christmas"] .text-ink\/80 { color: rgba(22, 33, 30, 0.84); }
+:root[data-theme="christmas"] .text-ink\/70 { color: rgba(22, 33, 30, 0.72); }
+:root[data-theme="christmas"] .text-ink\/60 { color: rgba(22, 33, 30, 0.62); }
+:root[data-theme="christmas"] .text-ink\/50 { color: rgba(22, 33, 30, 0.52); }
+:root[data-theme="christmas"] .text-ink\/40 { color: rgba(22, 33, 30, 0.42); }
+:root[data-theme="christmas"] .bg-warm-white { background-color: #F5F8F7; }
+:root[data-theme="christmas"] .bg-warm-beige { background-color: #EBF1EF; }
+:root[data-theme="christmas"] .border-ink { border-color: rgba(24, 42, 36, 0.14); }
+
+:root.dark[data-theme="christmas"] .text-ink { color: var(--text-primary); }
+:root.dark[data-theme="christmas"] .text-ink\/80 { color: rgba(243, 245, 242, 0.86); }
+:root.dark[data-theme="christmas"] .text-ink\/70 { color: rgba(243, 245, 242, 0.74); }
+:root.dark[data-theme="christmas"] .text-ink\/60 { color: rgba(243, 245, 242, 0.64); }
+:root.dark[data-theme="christmas"] .text-ink\/50 { color: rgba(243, 245, 242, 0.54); }
+:root.dark[data-theme="christmas"] .text-ink\/40 { color: rgba(243, 245, 242, 0.44); }
+:root.dark[data-theme="christmas"] .bg-warm-white { background-color: #16211D; }
+:root.dark[data-theme="christmas"] .bg-warm-beige { background-color: #1B2823; }
+:root.dark[data-theme="christmas"] .border-ink { border-color: rgba(229, 184, 91, 0.18); }
 
 /* ════════════════════════════════════════════
    Glassmorphism Utility Classes

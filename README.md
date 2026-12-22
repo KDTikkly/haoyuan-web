@@ -58,6 +58,12 @@ Configured exclusively on Fly.io (`fly secrets set --app haoyuan-api ...`):
 
 ## 3. Release Highlights
 
+### v1.3.0 (2026-12-22)
+- **Nordic Winter Glass Christmas Theme (`data-theme="christmas"`)**: Added an orthogonal seasonal skin supporting both Snow-Day Light (`#F5F8F7`) and Hearth & Pine Night Dark (`#0F1614`) palettes with berry crimson, spruce green, and champagne gold accents, FOUC-prevention head script, and visitor local override toggle (`src/composables/useTheme.ts`, `src/api/settingsService.ts`).
+- **Global Admin Theme Control (`/admin`)**: Connected `AdminView.vue` to `haoyuan-api` (`GET /api/v1/settings/theme` / `PUT /api/v1/admin/settings/theme`) so admins can switch the live site skin globally and automatically clear stale visitor overrides.
+- **Festive Easter Eggs & Atmospheric Layer**: Added full-viewport `ChristmasSnow.vue` canvas, scalloped warm-gold `NavbarFairyLights.vue` garland, minimalist Nordic Santa hat on the Hero avatar, `ProjectGlobe.vue` winter WebGL palette sync, and Christmas-atmosphere Drawing Board (`snow` brush tool, 12-color Nordic Holiday swatch palette, frost dot-grid with corner watermarks, and festive `PhysicsCharm.vue`), all respecting `prefers-reduced-motion`.
+- **1280×800 Hero & Floating Controls Clearance Fix**: Sized `HeroSection.vue` below the fixed 100px navbar (`min-h-[calc(100svh-100px)]`), tightened headline/avatar vertical proportions, removed the duplicate fixed `SCROLL` indicator from `HomeView.vue`, styled `.draw-hint` as a frosted glass pill, and kept `pb-24` footer clearance on desktop so nothing overlaps the bottom-left draw button or Lyria FAB.
+
 ### v1.2.1 (2026-12-18)
 - **Official Payment Brand Marks & Micro-Pricing (`PaymentCheckoutModal.vue` & `haoyuan-api`)**: Lowered acquiring catalog tiers to accessible micro-pricing (`$2.99` Pro AI / `$1.99` AI Canvas / `$0.99` Sponsor), replaced the broken cross-platform `` glyph and plain text pills with official-style inline SVG brand marks for **Apple Pay**, **Google Pay** (4-color `G`), **Visa**, and **Mastercard**.
 

@@ -48,6 +48,105 @@
         </button>
       </div>
 
+      <!-- Global Site Theme Switch (persisted in SQLite via haoyuan-api) -->
+      <section class="glass-card rounded-3xl p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="font-mono text-[10px] uppercase tracking-widest" style="color: var(--text-muted);">
+                {{ locale === 'en' ? 'SITE APPEARANCE · GLOBAL' : '全站主题皮肤 · 全局开关' }}
+              </span>
+              <span class="glass-pill active px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase">
+                <span class="w-1.5 h-1.5 rounded-full" :style="{ background: globalSkin === 'christmas' ? 'var(--festive-gold)' : 'var(--accent)' }"></span>
+                LIVE: {{ globalSkin.toUpperCase() }}
+              </span>
+            </div>
+            <h2 class="font-display font-bold text-lg" style="color: var(--text-primary);">
+              {{ locale === 'en' ? 'Global Seasonal Theme' : '全局节日主题控制' }}
+            </h2>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span v-if="formattedGlobalUpdated" class="font-mono text-[11px] tabular-nums" style="color: var(--text-muted);">
+              {{ formattedGlobalUpdated }}
+            </span>
+            <button
+              v-if="isUsingLocalOverride"
+              type="button"
+              class="glass-pill px-3 py-1 font-mono text-[10px] font-semibold"
+              @click="resetLocalOverride"
+            >
+              {{ locale === 'en' ? 'Sync to Global' : '恢复跟随全局' }}
+            </button>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3">
+          <button
+            type="button"
+            class="theme-option-card text-left rounded-2xl border p-4 transition-all"
+            :style="{
+              background: globalSkin === 'default' ? 'var(--accent-soft)' : 'var(--surface-pill)',
+              borderColor: globalSkin === 'default' ? 'var(--accent)' : 'var(--border-glass)',
+            }"
+            :disabled="savingGlobal"
+            @click="handleSelectGlobalSkin('default')"
+          >
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="font-display font-bold text-sm" style="color: var(--text-primary);">
+                {{ locale === 'en' ? 'Default · Warm Terracotta' : '常规 · 暖中性赤陶' }}
+              </span>
+              <span class="flex items-center gap-1" aria-hidden="true">
+                <span class="w-2.5 h-2.5 rounded-full" style="background: #FAF9F6; border: 1px solid rgba(24,24,27,0.18);"></span>
+                <span class="w-2.5 h-2.5 rounded-full" style="background: #D97757;"></span>
+                <span class="w-2.5 h-2.5 rounded-full" style="background: #10B981;"></span>
+              </span>
+            </div>
+            <p class="font-mono text-[11px]" style="color: var(--text-muted);">
+              {{ locale === 'en' ? 'Clean warm paper & matte charcoal baseline.' : '日常暖白毛玻璃 + 哑光炭黑基线视觉。' }}
+            </p>
+          </button>
+
+          <button
+            type="button"
+            class="theme-option-card text-left rounded-2xl border p-4 transition-all"
+            :style="{
+              background: globalSkin === 'christmas' ? 'var(--festive-gold-soft)' : 'var(--surface-pill)',
+              borderColor: globalSkin === 'christmas' ? 'var(--festive-gold)' : 'var(--border-glass)',
+            }"
+            :disabled="savingGlobal"
+            @click="handleSelectGlobalSkin('christmas')"
+          >
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="font-display font-bold text-sm" style="color: var(--text-primary);">
+                {{ locale === 'en' ? 'Christmas · Nordic Winter' : '圣诞 · 北欧暖冬毛玻璃' }}
+              </span>
+              <span class="flex items-center gap-1" aria-hidden="true">
+                <span class="w-2.5 h-2.5 rounded-full" style="background: #C83E3B;"></span>
+                <span class="w-2.5 h-2.5 rounded-full" style="background: #1E6B52;"></span>
+                <span class="w-2.5 h-2.5 rounded-full" style="background: #E5B85B;"></span>
+              </span>
+            </div>
+            <p class="font-mono text-[11px]" style="color: var(--text-muted);">
+              {{ locale === 'en' ? 'Snowfall, champagne lights, Santa hat & winter canvas.' : '飘雪动效、暖金彩灯、头像圣诞帽与冬日涂鸦板。' }}
+            </p>
+          </button>
+        </div>
+
+        <div
+          v-if="themeFeedback"
+          class="rounded-xl border px-3.5 py-2 font-mono text-xs flex items-center justify-between"
+          :style="{
+            borderColor: themeFeedback.type === 'error' ? '#EF4444' : 'var(--status-green)',
+            background: themeFeedback.type === 'error' ? 'rgba(239, 68, 68, 0.10)' : 'var(--festive-green-soft)',
+            color: themeFeedback.type === 'error' ? '#EF4444' : 'var(--text-primary)',
+          }"
+        >
+          <span>{{ themeFeedback.message }}</span>
+          <button type="button" class="text-[11px] opacity-70 hover:opacity-100" @click="themeFeedback = null">✕</button>
+        </div>
+      </section>
+
       <!-- Tabs + Primary Add Action -->
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2">
@@ -190,18 +289,64 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ProjectEditorDrawer from '@/components/admin/ProjectEditorDrawer.vue'
 import ExperienceEditorDrawer from '@/components/admin/ExperienceEditorDrawer.vue'
 import { fetchProjects } from '@/api/projectService'
 import { updateAdminProject, deleteAdminProject } from '@/api/adminService'
 import { fetchExperiences, deleteExperience, type ExperienceItem } from '@/api/experienceService'
+import type { SiteSkin } from '@/api/settingsService'
 import { useDeveloperAuth } from '@/composables/useDeveloperAuth'
+import { useTheme } from '@/composables/useTheme'
 import type { Project } from '@/types/project'
 
 const { locale } = useI18n()
 const { isDeveloper, username, openLoginModal, logoutDeveloper } = useDeveloperAuth()
+const {
+  globalSkin,
+  globalUpdatedAt,
+  isUsingLocalOverride,
+  savingGlobal,
+  syncGlobalSkin,
+  saveGlobalSkin,
+  resetLocalOverride,
+} = useTheme()
+
+const themeFeedback = ref<{ type: 'ok' | 'error'; message: string } | null>(null)
+const formattedGlobalUpdated = computed(() => {
+  if (!globalUpdatedAt.value) return ''
+  const d = new Date(globalUpdatedAt.value)
+  if (Number.isNaN(d.getTime())) return ''
+  return d.toLocaleString(locale.value === 'en' ? 'en-US' : 'zh-CN', {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+})
+
+async function handleSelectGlobalSkin(skin: SiteSkin) {
+  if (savingGlobal.value) return
+  themeFeedback.value = null
+  try {
+    await saveGlobalSkin(skin)
+    themeFeedback.value = {
+      type: 'ok',
+      message:
+        locale.value === 'en'
+          ? `Global site theme updated to ${skin.toUpperCase()}.`
+          : `全站主题已切换为「${skin === 'christmas' ? '圣诞 · 北欧暖冬毛玻璃' : '常规 · 暖中性赤陶'}」并持久化保存。`,
+    }
+  } catch (err: any) {
+    themeFeedback.value = {
+      type: 'error',
+      message:
+        err?.message ||
+        (locale.value === 'en' ? 'Failed to update global theme.' : '更新全局主题失败，请检查后端连接。'),
+    }
+  }
+}
 
 const activeTab = ref<'projects' | 'experiences'>('projects')
 
@@ -290,6 +435,7 @@ async function removeExperience(exp: ExperienceItem) {
 
 watch(isDeveloper, (authed) => {
   if (authed) {
+    syncGlobalSkin()
     loadProjects()
     loadExperiences()
   }
@@ -297,6 +443,7 @@ watch(isDeveloper, (authed) => {
 
 onMounted(() => {
   if (isDeveloper.value) {
+    syncGlobalSkin()
     loadProjects()
     loadExperiences()
   }

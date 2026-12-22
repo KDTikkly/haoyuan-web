@@ -55,6 +55,21 @@ All theme colors live in [`src/assets/css/main.css`](src/assets/css/main.css) as
 | `--status-amber` | `#F59E0B` | Warning / degraded state |
 | `--status-red` | `#EF4444` | Destructive action / error state |
 
+### Seasonal Skin: Nordic Winter Glass (`data-theme="christmas"`)
+Activated orthogonally alongside Light/Dark appearance (`:root[data-theme="christmas"]` and `:root.dark[data-theme="christmas"]`). Controlled globally via `haoyuan-api` (`GET /api/v1/settings/theme`, `PUT /api/v1/admin/settings/theme`) with local visitor override support.
+
+| Token | Light (Snow-Day) | Dark (Hearth & Pine Night) | Usage |
+| --- | --- | --- | --- |
+| `--bg-canvas` | `#F5F8F7` | `#0F1614` | Page background with subtle atmospheric radial wash |
+| `--bg-glass` | `rgba(255, 255, 255, 0.76)` | `rgba(22, 33, 29, 0.72)` | Standard glass cards & pills |
+| `--bg-glass-strong` | `rgba(250, 252, 251, 0.88)` | `rgba(19, 29, 26, 0.86)` | Sticky navbar, dropdowns, modals |
+| `--border-glass` | `rgba(24, 42, 36, 0.09)` | `rgba(229, 184, 91, 0.14)` | `1px` frost / champagne hairline |
+| `--accent` | `#C83E3B` | `#E05A54` | Holly / Warm Berry primary accent |
+| `--status-green` / `--festive-green` | `#1E6B52` | `#2FA37C` | Spruce / Pine needle green |
+| `--festive-gold` | `#C69749` | `#E5B85B` | Champagne gold fairy lights, glow & accents |
+
+> All seasonal ambient animations (snowfall canvas, navbar fairy-light twinkle, Santa hat hover nudge) **must** respect `@media (prefers-reduced-motion: reduce)` by halting continuous animation.
+
 ---
 
 ## 3. Typography Scale

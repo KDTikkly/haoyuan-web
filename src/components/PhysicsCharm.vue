@@ -28,9 +28,9 @@
         opacity="0.85"
       />
       <!-- 锚点螺钉 -->
-      <circle :cx="anchorX" :cy="anchorY" r="5.5" fill="var(--accent)" stroke="var(--bg-canvas)" stroke-width="2"/>
+      <circle :cx="anchorX" :cy="anchorY" r="5.5" :fill="isChristmas ? 'var(--festive-gold)' : 'var(--accent)'" stroke="var(--bg-canvas)" stroke-width="2"/>
       <!-- 绳端挂钩点 -->
-      <circle :cx="px" :cy="ropeEndY" r="4.5" fill="var(--bg-canvas)" stroke="var(--accent)" stroke-width="2.2"/>
+      <circle :cx="px" :cy="ropeEndY" r="4.5" fill="var(--bg-canvas)" :stroke="isChristmas ? 'var(--festive-gold)' : 'var(--accent)'" stroke-width="2.2"/>
     </svg>
   </Teleport>
 
@@ -47,19 +47,19 @@
       <div class="drag-hitarea" aria-hidden="true" @pointerdown="startDrag"></div>
       <!-- 柔光几何装饰 -->
       <svg class="charm-deco" width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-        <circle cx="5" cy="5" r="4" fill="var(--accent)" opacity="0.85"/>
-        <circle cx="15" cy="6" r="2.5" fill="#2979FF" opacity="0.75"/>
-        <circle cx="42" cy="5" r="4" fill="#10B981" opacity="0.8"/>
+        <circle cx="5" cy="5" r="4" fill="var(--accent)" opacity="0.88"/>
+        <circle cx="15" cy="6" r="2.5" :fill="isChristmas ? 'var(--festive-green)' : '#2979FF'" opacity="0.8"/>
+        <circle cx="42" cy="5" r="4" :fill="isChristmas ? 'var(--festive-gold)' : '#10B981'" opacity="0.85"/>
       </svg>
 
-      <div class="charm-card" @pointerdown="startDrag">
+      <div class="charm-card" :style="isChristmas ? { borderColor: 'var(--border-glass)' } : undefined" @pointerdown="startDrag">
         <div class="charm-header">
-          <span class="charm-tag">{{ modelTag }}</span>
+          <span class="charm-tag">{{ isChristmas ? `❄ ${modelTag}` : modelTag }}</span>
           <span class="charm-dot" aria-label="active" title="AI Ready"></span>
         </div>
         <span class="charm-title">AI LAB</span>
         <div class="charm-footer">
-          <span class="charm-sub">DRAW · ANALYZE · GUESS</span>
+          <span class="charm-sub">{{ isChristmas ? 'SNOW · DRAW · GUESS' : 'DRAW · ANALYZE · GUESS' }}</span>
           <span class="charm-hint" aria-hidden="true">↕ DRAG</span>
         </div>
       </div>
@@ -72,6 +72,9 @@
 <script setup lang="ts">
 import { ref, computed, inject, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import { selectedVisionModel, MODEL_META } from '@/api/aiService'
+import { useTheme } from '@/composables/useTheme'
+
+const { isChristmas } = useTheme()
 
 const props = defineProps<{
   /** 始终为 true：组件一直挂载，绳索一直可见 */

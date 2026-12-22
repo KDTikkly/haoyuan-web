@@ -54,6 +54,7 @@ const wrapRef = ref<HTMLElement | null>(null)
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 const ready = ref(false)
 const isDark = ref(false)
+const isChristmas = ref(false)
 
 // Default orientation: East Asia (Shenzhen / HK / Shanghai / Tokyo)
 const DEFAULT_PHI = 2.88
@@ -136,7 +137,32 @@ function readTheme(): boolean {
   return document.documentElement.classList.contains('dark')
 }
 
-function getThemeOptions(dark: boolean) {
+function readChristmas(): boolean {
+  if (typeof document === 'undefined') return false
+  return document.documentElement.getAttribute('data-theme') === 'christmas'
+}
+
+function getThemeOptions(dark: boolean, christmas: boolean) {
+  if (christmas) {
+    if (dark) {
+      return {
+        dark: 1,
+        diffuse: 1.35,
+        mapBrightness: 6.2,
+        baseColor: [0.10, 0.17, 0.15] as [number, number, number],
+        markerColor: [0.90, 0.72, 0.36] as [number, number, number], // Champagne Gold #E5B85B
+        glowColor: [0.16, 0.32, 0.26] as [number, number, number],
+      }
+    }
+    return {
+      dark: 0,
+      diffuse: 1.25,
+      mapBrightness: 1.9,
+      baseColor: [0.94, 0.96, 0.95] as [number, number, number],
+      markerColor: [0.78, 0.24, 0.23] as [number, number, number], // Holly Red #C83E3B
+      glowColor: [0.96, 0.92, 0.84] as [number, number, number],
+    }
+  }
   return {
     dark: dark ? 1 : 0,
     diffuse: dark ? 1.3 : 1.2,
@@ -245,7 +271,7 @@ function mountGlobe() {
     phi: currentPhi,
     theta: currentTheta,
     mapSamples: 16000,
-    ...getThemeOptions(isDark.value),
+    ...getThemeOptions(isDark.value, isChristmas.value),
     markers: buildCobeMarkers(),
   })
 
@@ -321,6 +347,7 @@ watch(
 
 onMounted(() => {
   isDark.value = readTheme()
+  isChristmas.value = readChristmas()
   syncFocusTarget()
   mountGlobe()
 
@@ -344,10 +371,12 @@ onMounted(() => {
   if (typeof MutationObserver !== 'undefined') {
     themeObserver = new MutationObserver(() => {
       const nextDark = readTheme()
-      if (nextDark !== isDark.value) {
+      const nextChristmas = readChristmas()
+      if (nextDark !== isDark.value || nextChristmas !== isChristmas.value) {
         isDark.value = nextDark
+        isChristmas.value = nextChristmas
         if (globe) {
-          globe.update(getThemeOptions(isDark.value))
+          globe.update(getThemeOptions(isDark.value, isChristmas.value))
         } else {
           mountGlobe()
         }
@@ -355,7 +384,7 @@ onMounted(() => {
     })
     themeObserver.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ['class'],
+      attributeFilter: ['class', 'data-theme'],
     })
   }
 })
